@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradeJournal — Trades &amp; Entry Models Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #07080d;
+      --bg-shell: #0c0e17;
+      --bg-card: #121522;
+      --bg-card-elevated: #171b2d;
+      --bg-input: #0e111b;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(139, 92, 246, 0.35);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-violet: #8b5cf6;
+      --accent-indigo: #6366f1;
+      --win: #22c55e;
+      --win-bg: rgba(34, 197, 94, 0.14);
+      --loss: #ef4444;
+      --loss-bg: rgba(239, 68, 68, 0.14);
+      --be: #38bdf8;
+      --be-bg: rgba(56, 189, 248, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(79, 70, 229, 0.12), transparent 40%),
+        var(--bg-void);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Layout Shell: Left Sidebar + Main Terminal Canvas */
+    .terminal-app {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #0d0f1a 0%, #090b12 100%);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+      transition: transform 0.22s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 6px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 55%, #22c55e 140%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .brand-title span {
+      color: #a78bfa;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .menu-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      padding: 10px 10px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 4px;
+    }
+
+    .nav-item-btn:hover {
+      background: rgba(139, 92, 246, 0.08);
+      color: #fff;
+    }
+
+    .nav-item-btn.active {
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.24) 0%, rgba(79, 70, 229, 0.14) 100%);
+      border-color: rgba(139, 92, 246, 0.45);
+      color: #fff;
+      box-shadow: inset 3px 0 0 #8b5cf6;
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+
+    .nav-item-btn.active .nav-badge {
+      background: rgba(139, 92, 246, 0.3);
+      color: #ede9fe;
+    }
+
+    .main-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(10, 12, 20, 0.84);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .workspace-container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 22px 24px 80px;
+    }
+
+    /* Terminal Cards & Surfaces */
+    .term-card {
+      background: linear-gradient(180deg, rgba(20, 24, 38, 0.92) 0%, rgba(15, 18, 30, 0.96) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .term-card:hover {
+      border-color: rgba(139, 92, 246, 0.28);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(160deg, rgba(24, 28, 45, 0.95) 0%, rgba(14, 17, 29, 0.98) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 15px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, #8b5cf6, #38bdf8);
+      opacity: 0.7;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 5px;
+      color: #fff;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .pos-text { color: var(--win); }
+    .neg-text { color: var(--loss); }
+    .be-text { color: var(--be); }
+
+    /* Buttons & Inputs */
+    button, .btn-ui {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-elevated);
+      color: #e2e8f0;
+      padding: 7px 12px;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover, .btn-ui:hover {
+      background: #222740;
+      border-color: rgba(139, 92, 246, 0.45);
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+      border-color: rgba(167, 139, 250, 0.5);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(109, 40, 217, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #fff;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-violet);
+      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+    }
+
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* Calendar Grid */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: rgba(23, 27, 45, 0.9);
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 9px 0;
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .cal-cell {
+      min-height: 118px;
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(14, 17, 29, 0.72);
+    }
+
+    .cal-cell:nth-child(7n) {
+      border-right: none;
+    }
+
+    .cal-cell.other-month {
+      background: rgba(8, 10, 17, 0.65);
+      color: #475569;
+    }
+
+    .cal-day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cal-trade-chip {
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(25, 30, 50, 0.9);
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .cal-trade-chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(167, 139, 250, 0.55);
+    }
+
+    /* Tag Chips */
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(23, 27, 45, 0.85);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .tag-pill.active-aplus {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #86efac;
+    }
+
+    .tag-pill.active-mistake {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+    }
+
+    .tag-pill.active-session {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #ddd6fe;
+    }
+
+    /* Data Table */
+    .term-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .term-table th {
+      background: rgba(23, 27, 45, 0.95);
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .term-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    .term-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .term-table tr:hover td {
+      background: rgba(139, 92, 246, 0.06);
+    }
+
+    /* Modals & Drawing Studio */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 9, 0.78);
+      backdrop-filter: blur(5px);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: #121523;
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .studio-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 11, 0.96);
+      z-index: 120;
+      flex-direction: column;
+      color: #fff;
+    }
+
+    .studio-backdrop.open {
+      display: flex;
+    }
+
+    .studio-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #0f121e;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .studio-stage {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      background: #1e1b4b;
+      border: 1px solid rgba(167, 139, 250, 0.5);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: none;
+      max-width: 360px;
+    }
+
+    .toast-msg.show {
+      display: block;
+    }
+
+    .toast-msg.error {
+      background: #450a0a;
+      border-color: #f87171;
+    }
+
+    /* Mobile Drawer */
+    .mobile-sidebar-toggle {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .mobile-sidebar-toggle {
+        display: inline-flex;
+      }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      }
+      .cal-cell {
+        min-height: 86px;
+        padding: 4px;
+      }
+      .workspace-container {
+        padding: 16px 14px 72px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal-app">
+    <!-- Left Sidebar with Two Distinct Menu Sections: TRADES & ENTRY MODELS -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Terminal Navigation">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">TJ</div>
+          <div>
+            <div class="brand-title">Trade<span>Journal</span></div>
+            <div class="brand-sub">Execution &amp; Playbook Terminal</div>
+          </div>
+        </div>
+
+        <!-- 1. TRADES MENU -->
+        <div class="menu-section-label">
+          <span>1. Trades Menu</span>
+        </div>
+        <button type="button" class="nav-item-btn active" id="navTradesDashboard" onclick="switchSection('trades')">
+          <span>📊 Trades Dashboard</span>
+          <span class="nav-badge" id="sidebarTradeCount">0</span>
+        </button>
+
+        <!-- 2. ENTRY MODELS MENU -->
+        <div class="menu-section-label" style="margin-top:12px;">
+          <span>2. Entry Models Menu</span>
+        </div>
+        <button type="button" class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')">
+          <span>📘 Entry Models Dashboard</span>
+          <span class="nav-badge" id="sidebarModelCount">0</span>
+        </button>
+
+        <div class="mt-5 pt-4 border-t border-slate-800/80 px-1 flex flex-col gap-2">
+          <button type="button" class="btn-primary w-full" onclick="openTradeModal()">+ Log New Trade</button>
+          <button type="button" class="btn-sm w-full" onclick="openModelEditor()">+ New Entry Model</button>
+        </div>
+      </div>
+
+      <!-- Backup & Export Controls -->
+      <div class="pt-4 border-t border-slate-800/80 flex flex-col gap-1.5">
+        <div class="menu-section-label" style="padding:0 2px 4px;">Data &amp; Backup</div>
+        <button type="button" class="btn-sm w-full justify-start" onclick="exportJSON()">💾 Export JSON Backup</button>
+        <button type="button" class="btn-sm w-full justify-start" onclick="triggerImportJSON()">📂 Import JSON Restore</button>
+        <button type="button" class="btn-sm w-full justify-start" onclick="exportCSV()">⬇ Export CSV</button>
+        <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none;" onchange="handleImportJSONFile(event)" />
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-column">
+      <header class="top-header">
+        <div class="flex items-center gap-3 flex-wrap">
+          <button type="button" class="mobile-sidebar-toggle btn-sm" onclick="toggleMobileSidebar()">☰ Menu</button>
+          <div>
+            <h1 id="topPageTitle" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Trades Dashboard</h1>
+            <p id="topPageSubtitle" class="text-xs text-slate-400">All trades, performance stats, equity curve, tag breakdown &amp; multi-timeframe log</p>
+          </div>
+        </div>
+
+        <!-- Shared Date Range Selector -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" class="btn-sm pill-btn active" id="presetCalendarMonth" onclick="setRangePreset('calendarMonth')">Month</button>
+          <button type="button" class="btn-sm pill-btn" id="presetLast3Months" onclick="setRangePreset('last3Months')">3M</button>
+          <button type="button" class="btn-sm pill-btn" id="presetLast6Months" onclick="setRangePreset('last6Months')">6M</button>
+          <button type="button" class="btn-sm pill-btn" id="presetAllTime" onclick="setRangePreset('allTime')">All Time</button>
+          <button type="button" class="btn-sm pill-btn" id="presetCustom" onclick="setRangePreset('custom')">Custom</button>
+          <div id="customDatesBox" style="display:none;" class="flex items-center gap-1.5">
+            <input type="date" id="filterStart" onchange="renderAll()" style="width:auto; padding:4px 8px; font-size:11.5px;" />
+            <input type="date" id="filterEnd" onchange="renderAll()" style="width:auto; padding:4px 8px; font-size:11.5px;" />
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace-container">
+        <!-- ==================== SECTION 1: TRADES DASHBOARD ==================== -->
+        <section id="tradesSection" aria-label="Trades Dashboard">
+          <!-- Primary & Secondary KPI Stats -->
+          <div class="kpi-grid" id="tradesKpiGrid"></div>
+
+          <!-- Equity Curve + Session & Mistake Tag Analytics -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+            <div class="term-card lg:col-span-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div>
+                  <h2 class="text-base font-bold text-white">📈 Equity Curve &amp; Drawdown</h2>
+                  <p class="text-xs text-slate-400" id="equityRangeCaption">Cumulative PnL progression across selected range</p>
+                </div>
+                <span class="tag-pill active-mistake" style="cursor:default;">
+                  Max Drawdown: <strong id="maxDrawdownStat">$0</strong>
+                </span>
+              </div>
+              <div id="equityChartContainer" style="width:100%; overflow-x:auto;"></div>
+            </div>
+
+            <div class="term-card flex flex-col justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-white">🏷️ Sessions &amp; Execution Tags</h2>
+                <p class="text-xs text-slate-400 mb-3">Click a session or execution tag to filter trades</p>
+                <div class="mb-3">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Sessions</div>
+                  <div class="flex flex-wrap gap-1.5" id="sessionFilterChips"></div>
+                </div>
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Execution / Mistake Tags</div>
+                  <div class="flex flex-wrap gap-1.5" id="mistakeFilterChips"></div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                <span id="activeFilterReadout">No tag filter active</span>
+                <button type="button" class="btn-sm" onclick="clearTradeFilters()">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calendar & Month Navigation -->
+          <div class="term-card mb-5" style="padding:0; overflow:hidden;">
+            <div class="p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" class="btn-sm" onclick="changeMonth(-1)">◀ Prev</button>
+                <span id="calendarMonthTitle" class="text-base font-bold text-white px-2"></span>
+                <button type="button" class="btn-sm" onclick="changeMonth(1)">Next ▶</button>
+                <button type="button" class="btn-sm" onclick="goToday()">Today</button>
+              </div>
+              <button type="button" class="btn-primary btn-sm" onclick="openTradeModal()">+ Add Trade</button>
+            </div>
+            <div class="cal-weekdays">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="cal-days" id="calendarDaysGrid"></div>
+          </div>
+
+          <!-- Filtered Trade Log Table -->
+          <div class="term-card" style="padding:0; overflow:hidden;">
+            <div class="p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">📋 Filtered Trade Log</h2>
+                <p class="text-xs text-slate-400" id="tradeLogCaption">Click any row to edit notes, tags, or HTF/MTF/LTF charts</p>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="term-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Pair</th>
+                    <th>Side</th>
+                    <th>Session</th>
+                    <th>Entry Model</th>
+                    <th>R:R</th>
+                    <th>PnL ($)</th>
+                    <th>Tags</th>
+                  </tr>
+                </thead>
+                <tbody id="tradeLogTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 2: ENTRY MODELS DASHBOARD ==================== -->
+        <section id="modelsSection" style="display:none;" aria-label="Entry Models Dashboard">
+          <!-- Entry Models KPI Overview -->
+          <div class="kpi-grid" id="modelsKpiGrid"></div>
+
+          <!-- Entry Model Performance Cards + Model Comparison Table -->
+          <div class="term-card mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-white">📘 Playbook Models &amp; Performance</h2>
+                <p class="text-xs text-slate-400">Win rate, average R:R, checklist adherence, and net PnL per Entry Model</p>
+              </div>
+              <button type="button" class="btn-primary btn-sm" onclick="openModelEditor()">+ Create Entry Model</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-5" id="modelCardsGrid"></div>
+
+            <div class="overflow-x-auto border border-slate-800/80 rounded-xl">
+              <table class="term-table">
+                <thead>
+                  <tr>
+                    <th>Entry Model</th>
+                    <th>Trades</th>
+                    <th>Win Rate</th>
+                    <th>Avg R:R</th>
+                    <th>Checklist Adherence</th>
+                    <th>Net PnL ($)</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="modelComparisonBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Linked LTF Trade Examples Explorer with Multi-Criteria Filtering -->
+          <div class="term-card">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-base font-bold text-white">🖼️ Linked LTF Trade Examples</h2>
+                <p class="text-xs text-slate-400">Filter linked trade setups by Entry Model, outcome, pair/asset, or keyword</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+              <div>
+                <label for="exFilterModel">Entry Model</label>
+                <select id="exFilterModel" onchange="renderModelExamplesDashboard()"></select>
+              </div>
+              <div>
+                <label for="exFilterOutcome">Outcome</label>
+                <select id="exFilterOutcome" onchange="renderModelExamplesDashboard()">
+                  <option value="all">All Outcomes</option>
+                  <option value="wins">Wins Only</option>
+                  <option value="losses">Losses Only</option>
+                  <option value="be">Breakeven</option>
+                </select>
+              </div>
+              <div>
+                <label for="exFilterPair">Pair / Asset</label>
+                <select id="exFilterPair" onchange="renderModelExamplesDashboard()">
+                  <option value="">All Pairs / Assets</option>
+                </select>
+              </div>
+              <div>
+                <label for="exFilterSearch">Keyword Search</label>
+                <input type="text" id="exFilterSearch" placeholder="Search situation, notes, pair..." oninput="renderModelExamplesDashboard()" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="modelExamplesGrid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== TRADE MODAL ==================== -->
+  <div class="modal-backdrop" id="tradeModalBackdrop" onclick="if(event.target===this) closeTradeModal()">
+    <div class="modal-panel">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+        <h2 id="tradeModalTitle" class="text-lg font-bold text-white">Trade Entry</h2>
+        <div class="flex items-center gap-2">
+          <button type="button" id="deleteTradeBtn" class="btn-danger btn-sm" style="display:none;" onclick="deleteTrade()">Delete</button>
+          <button type="button" class="btn-sm" onclick="closeTradeModal()">✕</button>
+        </div>
+      </div>
+
+      <input type="hidden" id="tradeId" />
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-4">
+        <div>
+          <label for="tPair">Pair / Asset</label>
+          <input type="text" id="tPair" placeholder="e.g., XAUUSD, EURUSD, NAS100" />
+        </div>
+        <div>
+          <label for="tDir">Direction</label>
+          <select id="tDir">
+            <option value="LONG">LONG</option>
+            <option value="SHORT">SHORT</option>
+          </select>
+        </div>
+        <div>
+          <label for="tDate">Date</label>
+          <input type="date" id="tDate" />
+        </div>
+        <div>
+          <label for="tPnl">PnL ($)</label>
+          <input type="text" inputmode="decimal" id="tPnl" placeholder="e.g., 450 or -150" />
+        </div>
+        <div>
+          <label for="tRr">Risk : Reward</label>
+          <input type="text" id="tRr" placeholder="e.g., 1:3 or 2.5R" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div>
+          <label for="tSession">Session</label>
+          <select id="tSession">
+            <option value="">— Select Session —</option>
+            <option value="London Open">London Open</option>
+            <option value="NY Open">NY Open</option>
+            <option value="Session Overlap">Session Overlap</option>
+            <option value="Asian Session">Asian Session</option>
+          </select>
+        </div>
+        <div>
+          <label for="tModelId">Entry Model</label>
+          <select id="tModelId" onchange="renderTradeChecklistInModal()"></select>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label>Execution &amp; Mistake Tags</label>
+        <div class="flex flex-wrap gap-1.5" id="modalTradeTags"></div>
+      </div>
+
+      <div id="modalChecklistBox" class="mb-4 p-3 rounded-xl bg-slate-900/80 border border-slate-800" style="display:none;">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-300 mb-2">
+          <span id="modalChecklistTitle">Model Checklist</span>
+          <span id="modalChecklistRatio" class="text-violet-400">0/0</span>
+        </div>
+        <div id="modalChecklistList" class="flex flex-col gap-1.5"></div>
+      </div>
+
+      <div class="mb-4">
+        <label for="tSituation">Setup Situation / Summary</label>
+        <input type="text" id="tSituation" placeholder="e.g., Sweep of London session low into 1H demand with 5m BOS..." />
+      </div>
+
+      <!-- HTF / MTF / LTF Slots -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+          <div class="text-xs font-bold text-violet-300 mb-1.5">HTF Chart &amp; Notes</div>
+          <textarea id="tHtfNotes" placeholder="Higher timeframe bias..." style="min-height:68px; margin-bottom:8px;"></textarea>
+          <input type="file" id="t_htfFile" accept="image/*" onchange="handleSlotFile(event, 'htf')" class="text-xs" />
+          <div id="t_htfBox" style="display:none;" class="mt-2">
+            <img id="t_htfPreview" alt="HTF preview" class="w-full max-h-36 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('htf')" />
+            <div class="flex gap-2 mt-1.5">
+              <button type="button" class="btn-sm" onclick="openStudio('htf')">✏️ Draw / Zoom</button>
+              <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('htf')">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+          <div class="text-xs font-bold text-indigo-300 mb-1.5">MTF Chart &amp; Notes</div>
+          <textarea id="tMtfNotes" placeholder="Medium timeframe POI &amp; structure..." style="min-height:68px; margin-bottom:8px;"></textarea>
+          <input type="file" id="t_mtfFile" accept="image/*" onchange="handleSlotFile(event, 'mtf')" class="text-xs" />
+          <div id="t_mtfBox" style="display:none;" class="mt-2">
+            <img id="t_mtfPreview" alt="MTF preview" class="w-full max-h-36 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('mtf')" />
+            <div class="flex gap-2 mt-1.5">
+              <button type="button" class="btn-sm" onclick="openStudio('mtf')">✏️ Draw / Zoom</button>
+              <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('mtf')">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+          <div class="text-xs font-bold text-emerald-300 mb-1.5">LTF Chart &amp; Execution</div>
+          <textarea id="tLtfNotes" placeholder="Lower timeframe entry &amp; management..." style="min-height:68px; margin-bottom:8px;"></textarea>
+          <input type="file" id="t_ltfFile" accept="image/*" onchange="handleSlotFile(event, 'ltf')" class="text-xs" />
+          <div id="t_ltfBox" style="display:none;" class="mt-2">
+            <img id="t_ltfPreview" alt="LTF preview" class="w-full max-h-36 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('ltf')" />
+            <div class="flex gap-2 mt-1.5">
+              <button type="button" class="btn-sm" onclick="openStudio('ltf')">✏️ Draw / Zoom</button>
+              <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('ltf')">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+        <button type="button" onclick="closeTradeModal()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveTrade()">Save Trade</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ENTRY MODEL EDITOR MODAL ==================== -->
+  <div class="modal-backdrop" id="modelEditorBackdrop" onclick="if(event.target===this) closeModelEditor()">
+    <div class="modal-panel" style="max-width:760px;">
+      <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+        <h2 id="modelEditorTitle" class="text-lg font-bold text-white">Entry Model</h2>
+        <div class="flex items-center gap-2">
+          <button type="button" id="deleteModelBtn" class="btn-danger btn-sm" style="display:none;" onclick="deleteModel()">Delete Model</button>
+          <button type="button" class="btn-sm" onclick="closeModelEditor()">✕</button>
+        </div>
+      </div>
+
+      <input type="hidden" id="mId" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div>
+          <label for="mName">Model Name</label>
+          <input type="text" id="mName" placeholder="e.g., Session Sweep + CISD" />
+        </div>
+        <div>
+          <label for="mConditions">Ideal Market Conditions</label>
+          <input type="text" id="mConditions" placeholder="e.g., Trending / London & NY Open" />
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="mRules">Core Rules &amp; Narrative</label>
+        <textarea id="mRules" placeholder="Step-by-step rules required before taking this model..."></textarea>
+      </div>
+
+      <div class="mb-4">
+        <label for="mEntrySl">Entry, Stop-Loss &amp; Take-Profit Rules</label>
+        <textarea id="mEntrySl" placeholder="Entry trigger, invalidation / stop placement, target logic..."></textarea>
+      </div>
+
+      <div class="mb-4">
+        <label>Checklist Conditions (Up to 4)</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input type="text" id="mCond1" placeholder="Condition 1" />
+          <input type="text" id="mCond2" placeholder="Condition 2" />
+          <input type="text" id="mCond3" placeholder="Condition 3" />
+          <input type="text" id="mCond4" placeholder="Condition 4" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+        <button type="button" onclick="closeModelEditor()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveModel()">Save Entry Model</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JSON IMPORT MODE MODAL ==================== -->
+  <div class="modal-backdrop" id="jsonImportBackdrop" style="z-index:110;" onclick="if(event.target===this) closeJsonImportModal()">
+    <div class="modal-panel" style="max-width:480px;">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+        <h3 class="text-base font-bold text-white">Restore JSON Backup</h3>
+        <button type="button" class="btn-sm" onclick="closeJsonImportModal()">✕</button>
+      </div>
+      <p id="jsonImportSummary" class="text-xs text-slate-300 mb-4"></p>
+      <div class="flex flex-col gap-2">
+        <button type="button" class="btn-primary" onclick="confirmImportJSON('merge')">🔀 Merge with Current Data</button>
+        <button type="button" class="btn-danger" onclick="confirmImportJSON('replace')">♻ Replace Current Data</button>
+        <button type="button" onclick="closeJsonImportModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHART ZOOM & ANNOTATION STUDIO ==================== -->
+  <div class="studio-backdrop" id="studioBackdrop">
+    <div class="studio-toolbar">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <strong id="studioTitle" class="text-xs font-bold text-violet-300 mr-2">Chart Studio</strong>
+        <button type="button" id="toolPan" class="btn-sm active-tool" onclick="setTool('pan')">✋ Pan/Zoom</button>
+        <button type="button" id="toolLine" class="btn-sm" onclick="setTool('line')">📏 Line</button>
+        <button type="button" id="toolHline" class="btn-sm" onclick="setTool('hline')">➖ H-Level</button>
+        <button type="button" id="toolZone" class="btn-sm" onclick="setTool('zone')">▭ Zone</button>
+        <button type="button" id="toolFree" class="btn-sm" onclick="setTool('free')">✏️ Freehand</button>
+        <input type="color" id="drawColor" value="#a78bfa" style="width:32px; height:28px; padding:1px;" />
+        <select id="drawWidth" style="width:auto; padding:4px 8px; font-size:12px;">
+          <option value="2">Thin</option>
+          <option value="3.5" selected>Medium</option>
+          <option value="6">Thick</option>
+        </select>
+        <button type="button" class="btn-sm" onclick="undoShape()">↩ Undo</button>
+        <button type="button" class="btn-sm" onclick="clearShapes()">🗑 Clear</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" class="btn-sm" onclick="zoomBy(-0.25)">－</button>
+        <span id="zoomReadout" class="text-xs font-bold text-violet-300 px-1">100%</span>
+        <button type="button" class="btn-sm" onclick="zoomBy(0.25)">＋</button>
+        <button type="button" class="btn-sm" onclick="resetView()">Reset</button>
+        <button type="button" class="btn-primary btn-sm" onclick="applyAndCloseStudio()">✔ Done</button>
+      </div>
+    </div>
+
+    <div class="studio-stage" id="studioStage" onwheel="handleWheel(event)">
+      <div id="canvasWrap" style="position:relative; transform-origin:center center;">
+        <canvas id="chartCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <script>
+    const TRADES_STORAGE_KEY = 'tj_dark_trades_v1';
+    const MODELS_STORAGE_KEY = 'tj_dark_models_v1';
+
+    const SESSION_OPTIONS = ['London Open', 'NY Open', 'Session Overlap', 'Asian Session'];
+    const MISTAKE_TAG_OPTIONS = ['A+ Execution', 'FOMO / Early Entry', 'Moved SL Early', 'Chased Move', 'No Confirmation'];
+
+    let activeSection = 'trades';
+    let currentCalDate = new Date();
+    let activeRangePreset = 'calendarMonth';
+    let selectedSessionFilter = '';
+    let selectedMistakeFilter = '';
+    let toastTimer = null;
+    let pendingJsonData = null;
+
+    function showToast(message, isError = false) {
+      const el = document.getElementById('toastMsg');
+      if (!el) return;
+      el.textContent = message;
+      el.className = `toast-msg show${isError ? ' error' : ''}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.className = 'toast-msg';
+      }, 3000);
+    }
+
+    function saveStorage(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+        return true;
+      } catch (err) {
+        console.error('Storage save failed:', err);
+        showToast('Storage quota reached—export JSON backup or remove large chart images.', true);
+        return false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function formatCurrency(val, showPlus = true) {
+      const num = Number(val || 0);
+      const abs = Math.abs(num);
+      const formatted = abs.toLocaleString('en-US', {
+        minimumFractionDigits: Number.isInteger(abs) ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+      if (num > 0) return `${showPlus ? '+' : ''}$${formatted}`;
+      if (num < 0) return `-$${formatted}`;
+      return '$0';
+    }
+
+    function parseNumberInput(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      const cleaned = String(raw).replace(/[$,\s+]/g, '');
+      if (!cleaned || cleaned === '-' || cleaned === '.') return NaN;
+      return parseFloat(cleaned);
+    }
+
+    function parseRrValue(raw) {
+      if (!raw) return NaN;
+      const clean = String(raw).trim().toUpperCase().replace(/R/g, '').replace(/\s+/g, '');
+      if (!clean) return NaN;
+      if (clean.includes(':')) {
+        const [riskStr, rewardStr] = clean.split(':');
+        const risk = parseFloat(riskStr);
+        const reward = parseFloat(rewardStr);
+        if (!isNaN(risk) && risk > 0 && !isNaN(reward)) return reward / risk;
+        return NaN;
+      }
+      const n = parseFloat(clean);
+      return !isNaN(n) && n >= 0 ? n : NaN;
+    }
+
+    function formatRr(raw) {
+      const v = parseRrValue(raw);
+      if (isNaN(v)) return String(raw || '').trim();
+      return `1:${Number.isInteger(v) ? v : Number(v.toFixed(2))}`;
+    }
+
+    // Seed Starter Entry Models & Trades
+    let entryModels = JSON.parse(localStorage.getItem(MODELS_STORAGE_KEY) || 'null');
+    if (!Array.isArray(entryModels) || entryModels.length === 0) {
+      entryModels = [
+        {
+          id: 'model_sweep_cisd',
+          name: 'Liquidity Sweep + CISD',
+          conditions: 'London & NY Killzones / Key Levels',
+          rules: '1. Identify clear session high/low liquidity resting near an HTF zone.\n2. Wait for price to sweep liquidity and print a strong displacement candle breaking structure (CISD).\n3. Enter on pullback into displacement FVG / OB.',
+          entrySl: 'Entry: FVG 50% or candle open on confirmation.\nStop Loss: Beyond sweep wick extreme.\nTarget: Opposing liquidity pool or 1:3+ R:R.',
+          checklist: [
+            'HTF bias & draw on liquidity clear',
+            'Session high/low sweep completed',
+            'Displacement + CISD confirmed',
+            'Within active trading session'
+          ]
+        },
+        {
+          id: 'model_trend_pullback',
+          name: 'HTF Trend Pullback',
+          conditions: 'Strong Directional Trend / Post-BOS',
+          rules: '1. Confirm HTF structural expansion with clean swing highs/lows.\n2. Wait for price to retrace into an unmitigated MTF demand/supply zone.\n3. Execute on LTF continuation shift.',
+          entrySl: 'Entry: LTF micro-BOS retest.\nStop Loss: Below/above MTF POI.\nTarget: Next swing liquidity.',
+          checklist: [
+            'Clear HTF trend alignment',
+            'Unmitigated MTF zone tapped',
+            'LTF structure shift aligned'
+          ]
+        }
+      ];
+      saveStorage(MODELS_STORAGE_KEY, entryModels);
+    }
+
+    let trades = JSON.parse(localStorage.getItem(TRADES_STORAGE_KEY) || 'null');
+    if (!Array.isArray(trades) || trades.length === 0) {
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      trades = [
+        {
+          id: 't_seed_1',
+          pair: 'XAUUSD',
+          dir: 'LONG',
+          date: `${ym}-03`,
+          pnl: 640,
+          rr: '1:3.2',
+          session: 'London Open',
+          modelId: 'model_sweep_cisd',
+          checkedConditions: [0, 1, 2, 3],
+          tags: ['A+ Execution'],
+          situation: 'Swept Asian low into 1H bullish POI with clean 5m displacement and FVG entry.',
+          htf: 'Bullish daily bias targeting buy-side liquidity.',
+          mtf: '1H demand zone held.',
+          ltf: '5m CISD + FVG entry, scaled at 1:2 and held runner.',
+          htfImg: '', mtfImg: '', ltfImg: '',
+          htfRawImg: '', mtfRawImg: '', ltfRawImg: '',
+          htfShapes: [], mtfShapes: [], ltfShapes: []
+        },
+        {
+          id: 't_seed_2',
+          pair: 'EURUSD',
+          dir: 'SHORT',
+          date: `${ym}-07`,
+          pnl: 420,
+          rr: '1:2.8',
+          session: 'NY Open',
+          modelId: 'model_trend_pullback',
+          checkedConditions: [0, 1, 2],
+          tags: ['A+ Execution'],
+          situation: 'Clean NY open pullback into 15m supply after bearish BOS.',
+          htf: 'Bearish structure intact.',
+          mtf: '15m supply retest.',
+          ltf: '1m rejection candle at zone.',
+          htfImg: '', mtfImg: '', ltfImg: '',
+          htfRawImg: '', mtfRawImg: '', ltfRawImg: '',
+          htfShapes: [], mtfShapes: [], ltfShapes: []
+        },
+        {
+          id: 't_seed_3',
+          pair: 'NAS100',
+          dir: 'LONG',
+          date: `${ym}-11`,
+          pnl: -200,
+          rr: '1:2.5',
+          session: 'NY Open',
+          modelId: 'model_sweep_cisd',
+          checkedConditions: [0, 1],
+          tags: ['FOMO / Early Entry'],
+          situation: 'Entered before full 5m candle close after opening range sweep.',
+          htf: 'Mixed open volatility.',
+          mtf: 'Opening range low sweep.',
+          ltf: 'Early entry before confirmation closed.',
+          htfImg: '', mtfImg: '', ltfImg: '',
+          htfRawImg: '', mtfRawImg: '', ltfRawImg: '',
+          htfShapes: [], mtfShapes: [], ltfShapes: []
+        },
+        {
+          id: 't_seed_4',
+          pair: 'GBPUSD',
+          dir: 'LONG',
+          date: `${ym}-15`,
+          pnl: 880,
+          rr: '1:4.0',
+          session: 'London Open',
+          modelId: 'model_sweep_cisd',
+          checkedConditions: [0, 1, 2, 3],
+          tags: ['A+ Execution'],
+          situation: 'London session swept previous session low and expanded cleanly to target.',
+          htf: 'Strong upward draw on liquidity.',
+          mtf: 'Clean displacement leg.',
+          ltf: 'Textbook FVG entry.',
+          htfImg: '', mtfImg: '', ltfImg: '',
+          htfRawImg: '', mtfRawImg: '', ltfRawImg: '',
+          htfShapes: [], mtfShapes: [], ltfShapes: []
+        }
+      ];
+      saveStorage(TRADES_STORAGE_KEY, trades);
+    }
+
+    // Navigation & Mobile Sidebar
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('mobile-open');
+    }
+
+    function switchSection(section) {
+      activeSection = section;
+      const isTrades = section === 'trades';
+      document.getElementById('tradesSection').style.display = isTrades ? 'block' : 'none';
+      document.getElementById('modelsSection').style.display = isTrades ? 'none' : 'block';
+
+      document.getElementById('navTradesDashboard').classList.toggle('active', isTrades);
+      document.getElementById('navModelsDashboard').classList.toggle('active', !isTrades);
+
+      document.getElementById('topPageTitle').textContent = isTrades ? 'Trades Dashboard' : 'Entry Models Dashboard';
+      document.getElementById('topPageSubtitle').textContent = isTrades
+        ? 'All trades, performance stats, equity curve, tag breakdown & multi-timeframe log'
+        : 'Entry model analytics, checklist adherence & filtered LTF setup examples';
+
+      document.getElementById('sidebar').classList.remove('mobile-open');
+      renderAll();
+    }
+
+    // Date Range Filtering
+    function setRangePreset(preset) {
+      activeRangePreset = preset;
+      ['calendarMonth', 'last3Months', 'last6Months', 'allTime', 'custom'].forEach(p => {
+        const id = 'preset' + p.charAt(0).toUpperCase() + p.slice(1);
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.toggle('active', p === preset);
+      });
+      const customBox = document.getElementById('customDatesBox');
+      customBox.style.display = preset === 'custom' ? 'flex' : 'none';
+
+      if (preset === 'custom') {
+        const startEl = document.getElementById('filterStart');
+        const endEl = document.getElementById('filterEnd');
+        if (!startEl.value || !endEl.value) {
+          const end = new Date();
+          const start = new Date();
+          start.setMonth(start.getMonth() - 2);
+          start.setDate(1);
+          startEl.value = start.toISOString().slice(0, 10);
+          endEl.value = end.toISOString().slice(0, 10);
+        }
+      }
+      renderAll();
+    }
+
+    function getTradesInSelectedRange() {
+      const year = currentCalDate.getFullYear();
+      const month = currentCalDate.getMonth();
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      let base = [...trades];
+      let rangeLabel = 'All Time';
+
+      if (activeRangePreset === 'calendarMonth') {
+        const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+        base = trades.filter(t => t.date && t.date.startsWith(prefix));
+        rangeLabel = `${monthNames[month]} ${year}`;
+      } else if (activeRangePreset === 'last3Months' || activeRangePreset === 'last6Months') {
+        const back = activeRangePreset === 'last3Months' ? 2 : 5;
+        const startObj = new Date(year, month - back, 1);
+        const endObj = new Date(year, month + 1, 0);
+        const startStr = `${startObj.getFullYear()}-${String(startObj.getMonth() + 1).padStart(2, '0')}-01`;
+        const endStr = `${endObj.getFullYear()}-${String(endObj.getMonth() + 1).padStart(2, '0')}-${String(endObj.getDate()).padStart(2, '0')}`;
+        base = trades.filter(t => t.date >= startStr && t.date <= endStr);
+        rangeLabel = `${monthNames[startObj.getMonth()]} ${startObj.getFullYear()} – ${monthNames[endObj.getMonth()]} ${endObj.getFullYear()}`;
+      } else if (activeRangePreset === 'custom') {
+        const s = document.getElementById('filterStart').value;
+        const e = document.getElementById('filterEnd').value;
+        base = trades.filter(t => (!s || t.date >= s) && (!e || t.date <= e));
+        rangeLabel = `${s || 'Start'} → ${e || 'Now'}`;
+      }
+
+      return { base, rangeLabel };
+    }
+
+    function getFilteredTradesForDashboard() {
+      const { base, rangeLabel } = getTradesInSelectedRange();
+      const filtered = base.filter(t => {
+        if (selectedSessionFilter && (t.session || '') !== selectedSessionFilter) return false;
+        if (selectedMistakeFilter && !(Array.isArray(t.tags) && t.tags.includes(selectedMistakeFilter))) return false;
+        return true;
+      });
+      return { filtered, rangeLabel };
+    }
+
+    function toggleSessionFilter(sess) {
+      selectedSessionFilter = selectedSessionFilter === sess ? '' : sess;
+      renderTradesDashboard();
+    }
+
+    function toggleMistakeFilter(tag) {
+      selectedMistakeFilter = selectedMistakeFilter === tag ? '' : tag;
+      renderTradesDashboard();
+    }
+
+    function clearTradeFilters() {
+      selectedSessionFilter = '';
+      selectedMistakeFilter = '';
+      renderTradesDashboard();
+    }
+
+    // Trades Dashboard Calculations & Rendering
+    function renderTradesDashboard() {
+      const { filtered, rangeLabel } = getFilteredTradesForDashboard();
+
+      const totalPnl = filtered.reduce((acc, t) => acc + Number(t.pnl || 0), 0);
+      const winsList = filtered.filter(t => Number(t.pnl) > 0);
+      const lossesList = filtered.filter(t => Number(t.pnl) < 0);
+      const wins = winsList.length;
+      const losses = lossesList.length;
+      const decisive = wins + losses;
+      const winRate = decisive ? ((wins / decisive) * 100).toFixed(1) : '0.0';
+
+      const grossProfit = winsList.reduce((s, t) => s + Number(t.pnl || 0), 0);
+      const grossLoss = Math.abs(lossesList.reduce((s, t) => s + Number(t.pnl || 0), 0));
+      const profitFactor = grossLoss > 0 ? (grossProfit / grossLoss).toFixed(2) : (grossProfit > 0 ? '∞' : '0.00');
+
+      const rrNums = filtered.map(t => parseRrValue(t.rr)).filter(v => !isNaN(v));
+      const avgRr = rrNums.length
+        ? `1:${(rrNums.reduce((a, b) => a + b, 0) / rrNums.length).toFixed(2).replace(/\.00$/, '')}`
+        : '—';
+
+      const ordered = [...filtered].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      let bestWin = 0;
+      ordered.forEach(t => {
+        const p = Number(t.pnl || 0);
+        if (p > bestWin) bestWin = p;
+      });
+
+      const byDay = {};
+      ordered.forEach(t => {
+        byDay[t.date] = (byDay[t.date] || 0) + Number(t.pnl || 0);
+      });
+      let bestDayVal = 0;
+      let bestDayDate = '';
+      Object.entries(byDay).forEach(([d, val]) => {
+        if (val > bestDayVal) {
+          bestDayVal = val;
+          bestDayDate = d;
+        }
+      });
+
+      let currentStreak = 0;
+      for (let i = ordered.length - 1; i >= 0; i--) {
+        const p = Number(ordered[i].pnl || 0);
+        if (p > 0) {
+          if (currentStreak >= 0) currentStreak++;
+          else break;
+        } else if (p < 0) {
+          if (currentStreak <= 0) currentStreak--;
+          else break;
+        }
+      }
+      const streakLabel = currentStreak > 0
+        ? `${currentStreak} Win${currentStreak > 1 ? 's' : ''}`
+        : (currentStreak < 0 ? `${Math.abs(currentStreak)} Loss${Math.abs(currentStreak) > 1 ? 'es' : ''}` : '0');
+
+      document.getElementById('tradesKpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Total PnL</div>
+          <div class="kpi-value ${totalPnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(totalPnl, true)}</div>
+          <div class="kpi-sub">${escapeHtml(rangeLabel)} • ${filtered.length} trades</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Win Rate</div>
+          <div class="kpi-value">${winRate}%</div>
+          <div class="kpi-sub">${wins}W • ${losses}L • ${filtered.length - decisive}BE</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg R:R</div>
+          <div class="kpi-value">${avgRr}</div>
+          <div class="kpi-sub">Profit Factor: ${profitFactor}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Streak</div>
+          <div class="kpi-value ${currentStreak > 0 ? 'pos-text' : (currentStreak < 0 ? 'neg-text' : '')}">${streakLabel}</div>
+          <div class="kpi-sub">Latest momentum</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Biggest Win / Best Day</div>
+          <div class="kpi-value pos-text">${bestWin > 0 ? formatCurrency(bestWin, true) : '$0'}</div>
+          <div class="kpi-sub">Best Day: ${bestDayVal > 0 ? `${formatCurrency(bestDayVal, true)} (${bestDayDate})` : '—'}</div>
+        </div>
+      `;
+
+      renderEquityCurveSvg(ordered, rangeLabel);
+      renderTagFilterChips();
+      renderCalendarGrid();
+      renderTradeLogTable(ordered);
+    }
+
+    function renderEquityCurveSvg(orderedTrades, rangeLabel) {
+      const container = document.getElementById('equityChartContainer');
+      const ddStat = document.getElementById('maxDrawdownStat');
+      document.getElementById('equityRangeCaption').textContent = `${rangeLabel} • ${orderedTrades.length} trades in sequence`;
+
+      if (!orderedTrades.length) {
+        ddStat.textContent = '$0';
+        container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">No trades in this range to plot equity curve.</div>`;
+        return;
+      }
+
+      let cum = 0;
+      let peak = 0;
+      let maxDd = 0;
+      const pts = orderedTrades.map((t, idx) => {
+        cum += Number(t.pnl || 0);
+        if (cum > peak) peak = cum;
+        const dd = peak - cum;
+        if (dd > maxDd) maxDd = dd;
+        return { idx: idx + 1, cum, pair: t.pair, date: t.date };
+      });
+
+      ddStat.textContent = maxDd > 0 ? `-${formatCurrency(maxDd, false)}` : '$0';
+
+      const w = 820;
+      const h = 195;
+      const padL = 62;
+      const padR = 20;
+      const padT = 18;
+      const padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const vals = pts.map(p => p.cum).concat([0]);
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = maxV - minV || 1;
+
+      const xAt = i => padL + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
+      const yAt = v => padT + plotH - ((v - minV) / span) * plotH;
+
+      const poly = pts.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.cum).toFixed(1)}`).join(' ');
+      const zeroY = yAt(0).toFixed(1);
+      const last = pts[pts.length - 1];
+      const lineColor = last.cum >= 0 ? '#a78bfa' : '#f87171';
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" style="min-width:520px; display:block;">
+          <line x1="${padL}" y1="${zeroY}" x2="${w - padR}" y2="${zeroY}" stroke="rgba(148,163,184,0.28)" stroke-dasharray="4,4" stroke-width="1.2" />
+          <polyline fill="none" stroke="${lineColor}" stroke-width="2.6" stroke-linejoin="round" points="${poly}" />
+          ${pts.map((p, i) => `
+            <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.cum).toFixed(1)}" r="3.8" fill="${p.cum >= 0 ? '#22c55e' : '#ef4444'}">
+              <title>#${p.idx} ${escapeHtml(p.pair)} (${escapeHtml(p.date)}): ${formatCurrency(p.cum, true)}</title>
+            </circle>
+          `).join('')}
+          <text x="${padL - 8}" y="${padT + 8}" text-anchor="end" font-size="10.5" fill="#94a3b8">${formatCurrency(maxV, true)}</text>
+          <text x="${padL - 8}" y="${h - padB}" text-anchor="end" font-size="10.5" fill="#94a3b8">${formatCurrency(minV, true)}</text>
+          <text x="${padL}" y="${h - 8}" font-size="10.5" fill="#94a3b8">#1 (${escapeHtml(pts[0].date)})</text>
+          <text x="${w - padR}" y="${h - 8}" text-anchor="end" font-size="10.5" fill="#94a3b8">#${pts.length} (${formatCurrency(last.cum, true)})</text>
+        </svg>
+      `;
+    }
+
+    function renderTagFilterChips() {
+      const sessBox = document.getElementById('sessionFilterChips');
+      const misBox = document.getElementById('mistakeFilterChips');
+
+      sessBox.innerHTML = SESSION_OPTIONS.map(s => {
+        const active = selectedSessionFilter === s;
+        return `<button type="button" class="tag-pill ${active ? 'active-session' : ''}" onclick="toggleSessionFilter('${escapeHtml(s)}')">${escapeHtml(s)}</button>`;
+      }).join('');
+
+      misBox.innerHTML = MISTAKE_TAG_OPTIONS.map(tag => {
+        const active = selectedMistakeFilter === tag;
+        const cls = active ? (tag === 'A+ Execution' ? 'active-aplus' : 'active-mistake') : '';
+        return `<button type="button" class="tag-pill ${cls}" onclick="toggleMistakeFilter('${escapeHtml(tag)}')">${escapeHtml(tag)}</button>`;
+      }).join('');
+
+      const activeParts = [];
+      if (selectedSessionFilter) activeParts.push(`Session: ${selectedSessionFilter}`);
+      if (selectedMistakeFilter) activeParts.push(`Tag: ${selectedMistakeFilter}`);
+      document.getElementById('activeFilterReadout').textContent = activeParts.length ? activeParts.join(' • ') : 'No tag filter active';
+    }
+
+    function changeMonth(delta) {
+      currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+      renderAll();
+    }
+
+    function goToday() {
+      currentCalDate = new Date();
+      renderAll();
+    }
+
+    function renderCalendarGrid() {
+      const year = currentCalDate.getFullYear();
+      const month = currentCalDate.getMonth();
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      document.getElementById('calendarMonthTitle').textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevDays = new Date(year, month, 0).getDate();
+      const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+      const grid = document.getElementById('calendarDaysGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < totalCells; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        let dayNum, dateStr;
+
+        if (i < firstDay) {
+          dayNum = prevDays - firstDay + i + 1;
+          cell.classList.add('other-month');
+          const pm = month === 0 ? 12 : month;
+          const py = month === 0 ? year - 1 : year;
+          dateStr = `${py}-${String(pm).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+        } else if (i >= firstDay + daysInMonth) {
+          dayNum = i - (firstDay + daysInMonth) + 1;
+          cell.classList.add('other-month');
+          const nm = month === 11 ? 1 : month + 2;
+          const ny = month === 11 ? year + 1 : year;
+          dateStr = `${ny}-${String(nm).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+        } else {
+          dayNum = i - firstDay + 1;
+          dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+        }
+
+        const dayTrades = trades.filter(t => {
+          if (t.date !== dateStr) return false;
+          if (selectedSessionFilter && (t.session || '') !== selectedSessionFilter) return false;
+          if (selectedMistakeFilter && !(Array.isArray(t.tags) && t.tags.includes(selectedMistakeFilter))) return false;
+          return true;
+        });
+
+        const dayNet = dayTrades.reduce((s, t) => s + Number(t.pnl || 0), 0);
+        const netBadge = dayTrades.length > 0
+          ? `<span class="text-[10.5px] font-bold ${dayNet >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(dayNet, true)}</span>`
+          : '';
+
+        cell.innerHTML = `
+          <div class="cal-day-top">
+            <span>${dayNum}</span>
+            <div class="flex items-center gap-1.5">
+              ${netBadge}
+              <button type="button" class="btn-sm" style="padding:1px 6px; font-size:11px;" title="Add trade on ${dateStr}" onclick="openTradeModal(null, '${dateStr}')">+</button>
+            </div>
+          </div>
+        `;
+
+        dayTrades.forEach(t => {
+          const pnl = Number(t.pnl || 0);
+          const colorCls = pnl > 0 ? 'pos-text' : (pnl < 0 ? 'neg-text' : 'be-text');
+          const chip = document.createElement('div');
+          chip.className = 'cal-trade-chip';
+          chip.onclick = () => openTradeModal(t.id);
+          chip.innerHTML = `
+            <div class="flex items-center justify-between gap-1 font-bold">
+              <span>${escapeHtml(t.pair)}</span>
+              <span class="${colorCls}">${formatCurrency(pnl, true)}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 truncate">${escapeHtml(t.dir)}${t.rr ? ` • ${escapeHtml(formatRr(t.rr))}` : ''}</div>
+          `;
+          cell.appendChild(chip);
+        });
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderTradeLogTable(orderedTrades) {
+      const tbody = document.getElementById('tradeLogTableBody');
+      if (!orderedTrades.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-400 py-6">No trades match the current range or filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = [...orderedTrades].reverse().map(t => {
+        const model = entryModels.find(m => m.id === t.modelId);
+        const pnl = Number(t.pnl || 0);
+        const pnlCls = pnl > 0 ? 'pos-text' : (pnl < 0 ? 'neg-text' : 'be-text');
+        const tagsHtml = (t.tags || []).map(tag => {
+          const cls = tag === 'A+ Execution' ? 'active-aplus' : 'active-mistake';
+          return `<span class="tag-pill ${cls}" style="cursor:default; padding:2px 7px; font-size:10.5px;">${escapeHtml(tag)}</span>`;
+        }).join(' ');
+
+        return `
+          <tr onclick="openTradeModal('${t.id}')" style="cursor:pointer;">
+            <td class="whitespace-nowrap text-slate-300">${escapeHtml(t.date)}</td>
+            <td class="font-bold text-white">${escapeHtml(t.pair)}</td>
+            <td><span class="text-xs font-semibold ${t.dir === 'LONG' ? 'pos-text' : 'neg-text'}">${escapeHtml(t.dir)}</span></td>
+            <td class="text-slate-300 text-xs">${escapeHtml(t.session || '—')}</td>
+            <td class="text-violet-300 text-xs font-semibold">${escapeHtml(model ? model.name : 'Unassigned')}</td>
+            <td class="text-slate-300 text-xs">${escapeHtml(t.rr ? formatRr(t.rr) : '—')}</td>
+            <td class="font-bold ${pnlCls}">${formatCurrency(pnl, true)}</td>
+            <td>${tagsHtml || '<span class="text-slate-500 text-xs">—</span>'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Entry Models Dashboard Calculations & Rendering
+    function computeModelStats(model, tradeSubset) {
+      const list = tradeSubset.filter(t => t.modelId === model.id);
+      const netPnl = list.reduce((s, t) => s + Number(t.pnl || 0), 0);
+      const wins = list.filter(t => Number(t.pnl) > 0).length;
+      const losses = list.filter(t => Number(t.pnl) < 0).length;
+      const decisive = wins + losses;
+      const winRate = decisive ? ((wins / decisive) * 100).toFixed(1) : '0.0';
+
+      const rrNums = list.map(t => parseRrValue(t.rr)).filter(v => !isNaN(v));
+      const avgRr = rrNums.length
+        ? `1:${(rrNums.reduce((a, b) => a + b, 0) / rrNums.length).toFixed(2).replace(/\.00$/, '')}`
+        : '—';
+
+      const totalRules = (model.checklist || []).length;
+      let adherence = '—';
+      if (list.length > 0 && totalRules > 0) {
+        const avgRatio = list.reduce((sum, t) => sum + Math.min((t.checkedConditions || []).length, totalRules) / totalRules, 0) / list.length;
+        adherence = `${Math.round(avgRatio * 100)}%`;
+      }
+
+      return { count: list.length, wins, losses, winRate, avgRr, netPnl, adherence };
+    }
+
+    function renderModelsDashboard() {
+      const { base, rangeLabel } = getTradesInSelectedRange();
+      const totalModelTrades = base.filter(t => entryModels.some(m => m.id === t.modelId)).length;
+      const modelNetPnl = base.filter(t => entryModels.some(m => m.id === t.modelId)).reduce((s, t) => s + Number(t.pnl || 0), 0);
+
+      let topModelName = '—';
+      let topModelPnl = -Infinity;
+      entryModels.forEach(m => {
+        const st = computeModelStats(m, base);
+        if (st.count > 0 && st.netPnl > topModelPnl) {
+          topModelPnl = st.netPnl;
+          topModelName = m.name;
+        }
+      });
+
+      document.getElementById('modelsKpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Active Entry Models</div>
+          <div class="kpi-value">${entryModels.length}</div>
+          <div class="kpi-sub">Playbook strategies</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Model-Tagged Trades</div>
+          <div class="kpi-value">${totalModelTrades}</div>
+          <div class="kpi-sub">In ${escapeHtml(rangeLabel)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Playbook Net PnL</div>
+          <div class="kpi-value ${modelNetPnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(modelNetPnl, true)}</div>
+          <div class="kpi-sub">Across all models</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Top Performing Model</div>
+          <div class="kpi-value text-lg truncate">${escapeHtml(topModelName)}</div>
+          <div class="kpi-sub">${topModelPnl > -Infinity ? formatCurrency(topModelPnl, true) : 'No trades yet'}</div>
+        </div>
+      `;
+
+      // Model Cards Grid
+      const cardsGrid = document.getElementById('modelCardsGrid');
+      cardsGrid.innerHTML = entryModels.map(m => {
+        const st = computeModelStats(m, base);
+        const pnlCls = st.netPnl > 0 ? 'pos-text' : (st.netPnl < 0 ? 'neg-text' : '');
+        return `
+          <div class="term-card flex flex-col justify-between gap-3" style="background: rgba(18, 22, 38, 0.85);">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-base font-bold text-white">${escapeHtml(m.name)}</h3>
+                <span class="tag-pill active-session" style="cursor:default;">${st.count} Trades</span>
+              </div>
+              <p class="text-xs text-violet-300 mt-1">${escapeHtml(m.conditions || 'All Market Conditions')}</p>
+
+              <div class="grid grid-cols-3 gap-2 mt-3 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80">
+                <div>
+                  <div class="text-[10px] uppercase font-bold text-slate-400">Win Rate</div>
+                  <div class="text-sm font-bold text-white">${st.count ? st.winRate + '%' : '—'}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase font-bold text-slate-400">Avg R:R</div>
+                  <div class="text-sm font-bold text-white">${st.avgRr}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] uppercase font-bold text-slate-400">Net PnL</div>
+                  <div class="text-sm font-bold ${pnlCls}">${formatCurrency(st.netPnl, true)}</div>
+                </div>
+              </div>
+
+              <p class="text-xs text-slate-300 mt-3 whitespace-pre-line line-clamp-3">${escapeHtml(m.rules || 'No rules added.')}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+              <button type="button" class="btn-sm" onclick="focusModelInExamples('${m.id}')">🔍 View LTF Examples</button>
+              <button type="button" class="btn-sm" onclick="openModelEditor('${m.id}')">✎ Edit</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Model Comparison Table
+      const compBody = document.getElementById('modelComparisonBody');
+      compBody.innerHTML = entryModels.map(m => {
+        const st = computeModelStats(m, base);
+        const pnlCls = st.netPnl > 0 ? 'pos-text' : (st.netPnl < 0 ? 'neg-text' : '');
+        return `
+          <tr>
+            <td class="font-bold text-white">${escapeHtml(m.name)}</td>
+            <td>${st.count}</td>
+            <td>${st.count ? st.winRate + '%' : '—'}</td>
+            <td>${st.avgRr}</td>
+            <td>${st.adherence}</td>
+            <td class="font-bold ${pnlCls}">${formatCurrency(st.netPnl, true)}</td>
+            <td>
+              <button type="button" class="btn-sm" onclick="openModelEditor('${m.id}')">Edit</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      populateExampleFilters();
+      renderModelExamplesDashboard();
+    }
+
+    function focusModelInExamples(modelId) {
+      const sel = document.getElementById('exFilterModel');
+      if (sel) sel.value = modelId;
+      renderModelExamplesDashboard();
+      document.getElementById('modelExamplesGrid').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function populateExampleFilters() {
+      const modelSel = document.getElementById('exFilterModel');
+      const prevModel = modelSel.value;
+      modelSel.innerHTML = `<option value="">All Entry Models</option>` +
+        entryModels.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      if ([...modelSel.options].some(o => o.value === prevModel)) {
+        modelSel.value = prevModel;
+      }
+
+      const pairSel = document.getElementById('exFilterPair');
+      const prevPair = pairSel.value;
+      const pairs = Array.from(new Set(trades.map(t => t.pair).filter(Boolean))).sort();
+      pairSel.innerHTML = `<option value="">All Pairs / Assets</option>` +
+        pairs.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      if ([...pairSel.options].some(o => o.value === prevPair)) {
+        pairSel.value = prevPair;
+      }
+    }
+
+    function renderModelExamplesDashboard() {
+      const grid = document.getElementById('modelExamplesGrid');
+      const modelFilter = document.getElementById('exFilterModel').value;
+      const outcomeFilter = document.getElementById('exFilterOutcome').value;
+      const pairFilter = document.getElementById('exFilterPair').value;
+      const query = (document.getElementById('exFilterSearch').value || '').trim().toLowerCase();
+
+      const linked = trades.filter(t => {
+        if (!t.modelId) return false;
+        if (modelFilter && t.modelId !== modelFilter) return false;
+        const pnl = Number(t.pnl || 0);
+        if (outcomeFilter === 'wins' && !(pnl > 0)) return false;
+        if (outcomeFilter === 'losses' && !(pnl < 0)) return false;
+        if (outcomeFilter === 'be' && pnl !== 0) return false;
+        if (pairFilter && t.pair !== pairFilter) return false;
+        if (query) {
+          const modelName = (entryModels.find(m => m.id === t.modelId) || {}).name || '';
+          const hay = `${t.pair} ${t.situation} ${t.ltf} ${t.htf} ${modelName}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (!linked.length) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">No linked LTF trade examples match these filters.</div>`;
+        return;
+      }
+
+      grid.innerHTML = linked.map(t => {
+        const model = entryModels.find(m => m.id === t.modelId);
+        const pnl = Number(t.pnl || 0);
+        const pnlCls = pnl > 0 ? 'pos-text' : (pnl < 0 ? 'neg-text' : 'be-text');
+        const chartSrc = t.ltfImg || t.ltfRawImg || t.mtfImg || t.htfImg || '';
+        const noteText = t.situation || t.ltf || 'No setup notes recorded.';
+
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-sm text-white">${escapeHtml(t.pair)} <span class="text-xs font-semibold text-slate-400">${escapeHtml(t.dir)}</span></div>
+                <span class="font-bold text-sm ${pnlCls}">${formatCurrency(pnl, true)}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px] text-violet-300 mt-1">
+                <span>${escapeHtml(model ? model.name : 'Model')}</span>
+                <span class="text-slate-400">${escapeHtml(t.date)}${t.rr ? ` • ${escapeHtml(formatRr(t.rr))}` : ''}</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-2">${escapeHtml(noteText)}</p>
+            </div>
+
+            ${chartSrc
+              ? `<img src="${chartSrc}" alt="Chart for ${escapeHtml(t.pair)}" class="w-full h-40 object-contain rounded-lg bg-black border border-slate-800 cursor-pointer" onclick="openTradeModal('${t.id}')" title="Click to open trade" />`
+              : `<button type="button" class="btn-sm w-full" onclick="openTradeModal('${t.id}')">Open Trade / Add Chart</button>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Trade Modal Logic
+    const slotState = {
+      htf: { rawSrc: '', shapes: [], composedSrc: '' },
+      mtf: { rawSrc: '', shapes: [], composedSrc: '' },
+      ltf: { rawSrc: '', shapes: [], composedSrc: '' }
+    };
+    let modalSelectedTags = [];
+    let modalCheckedConditions = [];
+
+    function renderModalTagButtons() {
+      const box = document.getElementById('modalTradeTags');
+      box.innerHTML = MISTAKE_TAG_OPTIONS.map(tag => {
+        const active = modalSelectedTags.includes(tag);
+        const cls = active ? (tag === 'A+ Execution' ? 'active-aplus' : 'active-mistake') : '';
+        return `<button type="button" class="tag-pill ${cls}" onclick="toggleModalTag('${escapeHtml(tag)}')">${escapeHtml(tag)}</button>`;
+      }).join('');
+    }
+
+    function toggleModalTag(tag) {
+      if (modalSelectedTags.includes(tag)) {
+        modalSelectedTags = modalSelectedTags.filter(x => x !== tag);
+      } else {
+        modalSelectedTags.push(tag);
+      }
+      renderModalTagButtons();
+    }
+
+    function populateTradeModelDropdown(selectedId = '') {
+      const sel = document.getElementById('tModelId');
+      sel.innerHTML = `<option value="">— No Entry Model —</option>` +
+        entryModels.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      sel.value = selectedId || '';
+    }
+
+    function renderTradeChecklistInModal() {
+      const modelId = document.getElementById('tModelId').value;
+      const model = entryModels.find(m => m.id === modelId);
+      const box = document.getElementById('modalChecklistBox');
+      if (!model || !Array.isArray(model.checklist) || model.checklist.length === 0) {
+        box.style.display = 'none';
+        return;
+      }
+
+      box.style.display = 'block';
+      document.getElementById('modalChecklistTitle').textContent = `${model.name} Checklist`;
+      const listEl = document.getElementById('modalChecklistList');
+      listEl.innerHTML = model.checklist.map((item, idx) => {
+        const checked = modalCheckedConditions.includes(idx);
+        return `
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer m-0">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleModalCondition(${idx}, this.checked)" style="width:15px; height:15px;" />
+            <span>${escapeHtml(item)}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('modalChecklistRatio').textContent = `${modalCheckedConditions.length}/${model.checklist.length}`;
+    }
+
+    function toggleModalCondition(idx, isChecked) {
+      if (isChecked && !modalCheckedConditions.includes(idx)) modalCheckedConditions.push(idx);
+      else if (!isChecked) modalCheckedConditions = modalCheckedConditions.filter(i => i !== idx);
+      renderTradeChecklistInModal();
+    }
+
+    function setSlotData(tf, rawSrc, shapes = []) {
+      const s = slotState[tf];
+      s.rawSrc = rawSrc || '';
+      s.shapes = JSON.parse(JSON.stringify(shapes || []));
+      const box = document.getElementById(`t_${tf}Box`);
+      const img = document.getElementById(`t_${tf}Preview`);
+      if (!rawSrc) {
+        s.composedSrc = '';
+        img.src = '';
+        box.style.display = 'none';
+        return;
+      }
+      renderShapesOnImage(rawSrc, s.shapes, composed => {
+        s.composedSrc = composed;
+        img.src = composed;
+        box.style.display = 'block';
+      });
+    }
+
+    function handleSlotFile(e, tf) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => setSlotData(tf, reader.result, []);
+      reader.readAsDataURL(file);
+    }
+
+    function clearSlotFile(tf) {
+      document.getElementById(`t_${tf}File`).value = '';
+      setSlotData(tf, '', []);
+    }
+
+    function openTradeModal(id = null, presetDate = '') {
+      ['t_htfFile', 't_mtfFile', 't_ltfFile'].forEach(fid => {
+        const el = document.getElementById(fid);
+        if (el) el.value = '';
+      });
+
+      if (id) {
+        const t = trades.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('tradeModalTitle').textContent = `Edit Trade — ${t.pair} (${t.dir})`;
+        document.getElementById('tradeId').value = t.id;
+        document.getElementById('tPair').value = t.pair || '';
+        document.getElementById('tDir').value = t.dir || 'LONG';
+        document.getElementById('tDate').value = t.date || '';
+        document.getElementById('tPnl').value = t.pnl ?? '';
+        document.getElementById('tRr').value = t.rr || '';
+        document.getElementById('tSession').value = t.session || '';
+        document.getElementById('tSituation').value = t.situation || '';
+        document.getElementById('tHtfNotes').value = t.htf || '';
+        document.getElementById('tMtfNotes').value = t.mtf || '';
+        document.getElementById('tLtfNotes').value = t.ltf || '';
+
+        modalSelectedTags = Array.isArray(t.tags) ? [...t.tags] : [];
+        modalCheckedConditions = Array.isArray(t.checkedConditions) ? [...t.checkedConditions] : [];
+        populateTradeModelDropdown(t.modelId || '');
+        renderModalTagButtons();
+        renderTradeChecklistInModal();
+
+        setSlotData('htf', t.htfRawImg || t.htfImg || '', t.htfShapes || []);
+        setSlotData('mtf', t.mtfRawImg || t.mtfImg || '', t.mtfShapes || []);
+        setSlotData('ltf', t.ltfRawImg || t.ltfImg || '', t.ltfShapes || []);
+        document.getElementById('deleteTradeBtn').style.display = 'inline-flex';
+      } else {
+        document.getElementById('tradeModalTitle').textContent = 'Log New Trade';
+        document.getElementById('tradeId').value = '';
+        document.getElementById('tPair').value = '';
+        document.getElementById('tDir').value = 'LONG';
+        document.getElementById('tDate').value = presetDate || new Date().toISOString().slice(0, 10);
+        document.getElementById('tPnl').value = '';
+        document.getElementById('tRr').value = '';
+        document.getElementById('tSession').value = '';
+        document.getElementById('tSituation').value = '';
+        document.getElementById('tHtfNotes').value = '';
+        document.getElementById('tMtfNotes').value = '';
+        document.getElementById('tLtfNotes').value = '';
+
+        modalSelectedTags = [];
+        modalCheckedConditions = [];
+        populateTradeModelDropdown('');
+        renderModalTagButtons();
+        renderTradeChecklistInModal();
+
+        setSlotData('htf', '', []);
+        setSlotData('mtf', '', []);
+        setSlotData('ltf', '', []);
+        document.getElementById('deleteTradeBtn').style.display = 'none';
+      }
+
+      document.getElementById('tradeModalBackdrop').classList.add('open');
+    }
+
+    function closeTradeModal() {
+      document.getElementById('tradeModalBackdrop').classList.remove('open');
+    }
+
+    function saveTrade() {
+      const id = document.getElementById('tradeId').value;
+      const pair = document.getElementById('tPair').value.trim().toUpperCase();
+      const dir = document.getElementById('tDir').value;
+      const date = document.getElementById('tDate').value;
+      const pnl = parseNumberInput(document.getElementById('tPnl').value);
+      const rr = document.getElementById('tRr').value.trim();
+
+      if (!pair || !date || isNaN(pnl)) {
+        showToast('Please enter Pair, Date, and valid PnL ($).', true);
+        return;
+      }
+
+      const record = {
+        id: id || 'tr_' + Date.now(),
+        pair,
+        dir,
+        date,
+        pnl,
+        rr,
+        session: document.getElementById('tSession').value,
+        modelId: document.getElementById('tModelId').value,
+        checkedConditions: [...modalCheckedConditions],
+        tags: [...modalSelectedTags],
+        situation: document.getElementById('tSituation').value.trim(),
+        htf: document.getElementById('tHtfNotes').value,
+        mtf: document.getElementById('tMtfNotes').value,
+        ltf: document.getElementById('tLtfNotes').value,
+        htfImg: slotState.htf.composedSrc || slotState.htf.rawSrc || '',
+        mtfImg: slotState.mtf.composedSrc || slotState.mtf.rawSrc || '',
+        ltfImg: slotState.ltf.composedSrc || slotState.ltf.rawSrc || '',
+        htfRawImg: slotState.htf.rawSrc || '',
+        mtfRawImg: slotState.mtf.rawSrc || '',
+        ltfRawImg: slotState.ltf.rawSrc || '',
+        htfShapes: slotState.htf.shapes || [],
+        mtfShapes: slotState.mtf.shapes || [],
+        ltfShapes: slotState.ltf.shapes || []
+      };
+
+      if (id) {
+        const idx = trades.findIndex(x => x.id === id);
+        if (idx !== -1) trades[idx] = record;
+      } else {
+        trades.push(record);
+      }
+
+      if (!saveStorage(TRADES_STORAGE_KEY, trades)) return;
+      closeTradeModal();
+      renderAll();
+      showToast(id ? 'Trade updated.' : 'Trade saved.');
+    }
+
+    function deleteTrade() {
+      const id = document.getElementById('tradeId').value;
+      if (!id) return;
+      trades = trades.filter(x => x.id !== id);
+      saveStorage(TRADES_STORAGE_KEY, trades);
+      closeTradeModal();
+      renderAll();
+      showToast('Trade deleted.');
+    }
+
+    // Entry Model Editor Logic
+    function openModelEditor(id = null) {
+      const delBtn = document.getElementById('deleteModelBtn');
+      if (id) {
+        const m = entryModels.find(x => x.id === id);
+        if (!m) return;
+        document.getElementById('modelEditorTitle').textContent = `Edit Entry Model — ${m.name}`;
+        document.getElementById('mId').value = m.id;
+        document.getElementById('mName').value = m.name || '';
+        document.getElementById('mConditions').value = m.conditions || '';
+        document.getElementById('mRules').value = m.rules || '';
+        document.getElementById('mEntrySl').value = m.entrySl || '';
+        const c = m.checklist || [];
+        document.getElementById('mCond1').value = c[0] || '';
+        document.getElementById('mCond2').value = c[1] || '';
+        document.getElementById('mCond3').value = c[2] || '';
+        document.getElementById('mCond4').value = c[3] || '';
+        delBtn.style.display = 'inline-flex';
+      } else {
+        document.getElementById('modelEditorTitle').textContent = 'Create Entry Model';
+        document.getElementById('mId').value = '';
+        document.getElementById('mName').value = '';
+        document.getElementById('mConditions').value = '';
+        document.getElementById('mRules').value = '';
+        document.getElementById('mEntrySl').value = '';
+        ['mCond1', 'mCond2', 'mCond3', 'mCond4'].forEach(cid => {
+          document.getElementById(cid).value = '';
+        });
+        delBtn.style.display = 'none';
+      }
+      document.getElementById('modelEditorBackdrop').classList.add('open');
+    }
+
+    function closeModelEditor() {
+      document.getElementById('modelEditorBackdrop').classList.remove('open');
+    }
+
+    function saveModel() {
+      const id = document.getElementById('mId').value;
+      const name = document.getElementById('mName').value.trim();
+      if (!name) {
+        showToast('Please enter an Entry Model name.', true);
+        return;
+      }
+
+      const checklist = ['mCond1', 'mCond2', 'mCond3', 'mCond4']
+        .map(cid => document.getElementById(cid).value.trim())
+        .filter(Boolean);
+
+      const obj = {
+        id: id || 'model_' + Date.now(),
+        name,
+        conditions: document.getElementById('mConditions').value.trim(),
+        rules: document.getElementById('mRules').value.trim(),
+        entrySl: document.getElementById('mEntrySl').value.trim(),
+        checklist
+      };
+
+      if (id) {
+        const idx = entryModels.findIndex(x => x.id === id);
+        if (idx !== -1) entryModels[idx] = obj;
+      } else {
+        entryModels.push(obj);
+      }
+
+      saveStorage(MODELS_STORAGE_KEY, entryModels);
+      closeModelEditor();
+      renderAll();
+      showToast('Entry Model saved.');
+    }
+
+    function deleteModel() {
+      const id = document.getElementById('mId').value;
+      if (!id) return;
+      entryModels = entryModels.filter(x => x.id !== id);
+      saveStorage(MODELS_STORAGE_KEY, entryModels);
+      closeModelEditor();
+      renderAll();
+      showToast('Entry Model deleted.');
+    }
+
+    // Chart Zoom & Annotation Studio
+    const canvas = document.getElementById('chartCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrap = document.getElementById('canvasWrap');
+    let studioTf = null;
+    let studioImg = null;
+    let studioShapes = [];
+    let studioTool = 'pan';
+    let zoomVal = 1;
+    let panX = 0;
+    let panY = 0;
+    let dragging = false;
+    let dragOrigin = { x: 0, y: 0 };
+    let activeDraft = null;
+
+    function paintShape(targetCtx, w, h, s) {
+      targetCtx.save();
+      targetCtx.strokeStyle = s.color || '#a78bfa';
+      targetCtx.lineWidth = Number(s.width || 3.5);
+      targetCtx.lineCap = 'round';
+      targetCtx.lineJoin = 'round';
+
+      if (s.type === 'line') {
+        targetCtx.beginPath();
+        targetCtx.moveTo(s.x1 * w, s.y1 * h);
+        targetCtx.lineTo(s.x2 * w, s.y2 * h);
+        targetCtx.stroke();
+      } else if (s.type === 'hline') {
+        const y = s.y1 * h;
+        targetCtx.setLineDash([7, 5]);
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, y);
+        targetCtx.lineTo(w, y);
+        targetCtx.stroke();
+      } else if (s.type === 'zone') {
+        const x = Math.min(s.x1, s.x2) * w;
+        const y = Math.min(s.y1, s.y2) * h;
+        const rw = Math.abs(s.x2 - s.x1) * w;
+        const rh = Math.abs(s.y2 - s.y1) * h;
+        targetCtx.fillStyle = (s.color || '#a78bfa') + '26';
+        targetCtx.fillRect(x, y, rw, rh);
+        targetCtx.strokeRect(x, y, rw, rh);
+      } else if (s.type === 'free' && Array.isArray(s.pts) && s.pts.length > 1) {
+        targetCtx.beginPath();
+        targetCtx.moveTo(s.pts[0].x * w, s.pts[0].y * h);
+        for (let i = 1; i < s.pts.length; i++) {
+          targetCtx.lineTo(s.pts[i].x * w, s.pts[i].y * h);
+        }
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    }
+
+    function renderShapesOnImage(rawSrc, shapes, doneCb) {
+      const img = new Image();
+      img.onload = () => {
+        const off = document.createElement('canvas');
+        off.width = img.naturalWidth || img.width;
+        off.height = img.naturalHeight || img.height;
+        const octx = off.getContext('2d');
+        octx.drawImage(img, 0, 0, off.width, off.height);
+        shapes.forEach(sh => paintShape(octx, off.width, off.height, sh));
+        doneCb(off.toDataURL('image/jpeg', 0.88));
+      };
+      img.src = rawSrc;
+    }
+
+    function openStudio(tf) {
+      const st = slotState[tf];
+      if (!st || !st.rawSrc) return;
+      studioTf = tf;
+      studioShapes = JSON.parse(JSON.stringify(st.shapes || []));
+      document.getElementById('studioTitle').textContent = `${tf.toUpperCase()} Chart Studio`;
+
+      const img = new Image();
+      img.onload = () => {
+        studioImg = img;
+        const maxW = Math.min(window.innerWidth * 0.85, 1240);
+        const maxH = Math.min(window.innerHeight * 0.74, 720);
+        const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1);
+        canvas.width = Math.max(300, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(200, Math.round(img.naturalHeight * scale));
+        resetView();
+        redrawStudio();
+        document.getElementById('studioBackdrop').classList.add('open');
+      };
+      img.src = st.rawSrc;
+    }
+
+    function redrawStudio() {
+      if (!studioImg) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(studioImg, 0, 0, canvas.width, canvas.height);
+      studioShapes.forEach(s => paintShape(ctx, canvas.width, canvas.height, s));
+      if (activeDraft) paintShape(ctx, canvas.width, canvas.height, activeDraft);
+    }
+
+    function updateStudioTransform() {
+      canvasWrap.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomVal})`;
+      document.getElementById('zoomReadout').textContent = `${Math.round(zoomVal * 100)}%`;
+    }
+
+    function zoomBy(delta) {
+      zoomVal = Math.min(5, Math.max(0.5, Number((zoomVal + delta).toFixed(2))));
+      if (zoomVal === 1) {
+        panX = 0;
+        panY = 0;
+      }
+      updateStudioTransform();
+    }
+
+    function resetView() {
+      zoomVal = 1;
+      panX = 0;
+      panY = 0;
+      updateStudioTransform();
+    }
+
+    function handleWheel(e) {
+      e.preventDefault();
+      zoomBy(e.deltaY < 0 ? 0.2 : -0.2);
+    }
+
+    function setTool(tool) {
+      studioTool = tool;
+      ['pan', 'line', 'hline', 'zone', 'free'].forEach(t => {
+        const btn = document.getElementById('tool' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (btn) btn.classList.toggle('active-tool', t === tool);
+      });
+      canvas.style.cursor = tool === 'pan' ? 'grab' : 'crosshair';
+    }
+
+    function normPoint(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: Math.min(1, Math.max(0, (clientX - rect.left) / rect.width)),
+        y: Math.min(1, Math.max(0, (clientY - rect.top) / rect.height))
+      };
+    }
+
+    canvas.addEventListener('mousedown', e => {
+      dragging = true;
+      dragOrigin = { x: e.clientX, y: e.clientY };
+      if (studioTool === 'pan') {
+        if (zoomVal === 1) zoomBy(0.75);
+        return;
+      }
+      const p = normPoint(e.clientX, e.clientY);
+      const color = document.getElementById('drawColor').value;
+      const width = Number(document.getElementById('drawWidth').value);
+      if (studioTool === 'free') activeDraft = { type: 'free', color, width, pts: [p] };
+      else if (studioTool === 'hline') activeDraft = { type: 'hline', color, width, x1: 0, y1: p.y, x2: 1, y2: p.y };
+      else activeDraft = { type: studioTool, color, width, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+      redrawStudio();
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      if (studioTool === 'pan') {
+        panX += e.clientX - dragOrigin.x;
+        panY += e.clientY - dragOrigin.y;
+        dragOrigin = { x: e.clientX, y: e.clientY };
+        updateStudioTransform();
+        return;
+      }
+      if (!activeDraft) return;
+      const p = normPoint(e.clientX, e.clientY);
+      if (activeDraft.type === 'free') activeDraft.pts.push(p);
+      else if (activeDraft.type === 'hline') { activeDraft.y1 = p.y; activeDraft.y2 = p.y; }
+      else { activeDraft.x2 = p.x; activeDraft.y2 = p.y; }
+      redrawStudio();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      if (studioTool !== 'pan' && activeDraft) {
+        studioShapes.push(activeDraft);
+        activeDraft = null;
+        redrawStudio();
+      }
+    });
+
+    function undoShape() {
+      studioShapes.pop();
+      redrawStudio();
+    }
+
+    function clearShapes() {
+      studioShapes = [];
+      redrawStudio();
+    }
+
+    function applyAndCloseStudio() {
+      if (studioTf) {
+        setSlotData(studioTf, slotState[studioTf].rawSrc, studioShapes);
+      }
+      document.getElementById('studioBackdrop').classList.remove('open');
+      studioTf = null;
+    }
+
+    // Backup & Export Functions (JSON & CSV)
+    function exportJSON() {
+      const payload = {
+        app: 'TradeJournal',
+        exportedAt: new Date().toISOString(),
+        trades,
+        entryModels
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tradejournal_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded.');
+    }
+
+    function triggerImportJSON() {
+      const inp = document.getElementById('jsonImportInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function handleImportJSONFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const incomingTrades = Array.isArray(parsed.trades) ? parsed.trades : (Array.isArray(parsed) ? parsed : null);
+          const incomingModels = Array.isArray(parsed.entryModels) ? parsed.entryModels : [];
+          if (!incomingTrades) {
+            showToast('Invalid JSON backup file.', true);
+            return;
+          }
+          pendingJsonData = { trades: incomingTrades, entryModels: incomingModels };
+          document.getElementById('jsonImportSummary').textContent =
+            `Found ${incomingTrades.length} trades and ${incomingModels.length} entry models in "${file.name}".`;
+          document.getElementById('jsonImportBackdrop').classList.add('open');
+        } catch (err) {
+          console.error('JSON import error:', err);
+          showToast('Could not parse JSON file.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function closeJsonImportModal() {
+      pendingJsonData = null;
+      document.getElementById('jsonImportBackdrop').classList.remove('open');
+    }
+
+    function confirmImportJSON(mode) {
+      if (!pendingJsonData) return;
+      if (mode === 'replace') {
+        trades = pendingJsonData.trades;
+        entryModels = pendingJsonData.entryModels;
+      } else {
+        const tMap = new Map(trades.map(t => [t.id, t]));
+        pendingJsonData.trades.forEach(t => tMap.set(t.id, t));
+        trades = Array.from(tMap.values());
+
+        const mMap = new Map(entryModels.map(m => [m.id, m]));
+        pendingJsonData.entryModels.forEach(m => mMap.set(m.id, m));
+        entryModels = Array.from(mMap.values());
+      }
+      saveStorage(TRADES_STORAGE_KEY, trades);
+      saveStorage(MODELS_STORAGE_KEY, entryModels);
+      closeJsonImportModal();
+      renderAll();
+      showToast(`Backup restored (${mode}).`);
+    }
+
+    function exportCSV() {
+      const headers = ['Date', 'Pair', 'Direction', 'PnL_USD', 'RR', 'Session', 'Entry_Model', 'Tags', 'Situation'];
+      const rows = trades.map(t => {
+        const m = entryModels.find(x => x.id === t.modelId);
+        return [
+          t.date,
+          t.pair,
+          t.dir,
+          formatCurrency(t.pnl, false),
+          t.rr || '',
+          t.session || '',
+          m ? m.name : '',
+          (t.tags || []).join('; '),
+          t.situation || ''
+        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tradejournal_trades_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported.');
+    }
+
+    function renderAll() {
+      document.getElementById('sidebarTradeCount').textContent = String(trades.length);
+      document.getElementById('sidebarModelCount').textContent = String(entryModels.length);
+
+      if (activeSection === 'trades') {
+        renderTradesDashboard();
+      } else {
+        renderModelsDashboard();
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
