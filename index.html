@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TradeJournal — Trades &amp; Entry Models Terminal</title>
-  <script src="https://<script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)"></script>"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -634,9 +635,13 @@
       <!-- Backup & Export Controls -->
       <div class="pt-4 border-t border-slate-800/80 flex flex-col gap-1.5">
         <div class="menu-section-label" style="padding:0 2px 4px;">Data &amp; Backup</div>
+        <button type="button" class="btn-primary btn-sm w-full justify-start" id="cloudSyncNavBtn" onclick="openCloudModal()">
+          <span>☁️ Cloud Sync</span>
+          <span id="cloudStatusDot" class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-black/30">Local</span>
+        </button>
         <button type="button" class="btn-sm w-full justify-start" onclick="exportJSON()">💾 Export JSON Backup</button>
         <button type="button" class="btn-sm w-full justify-start" onclick="triggerImportJSON()">📂 Import JSON Restore</button>
-        <button type="button" class="btn-sm w-full justify-start" onclick="<button id="cloudSyncNavBtn" ...>">⬇ Export CSV</button>
+        <button type="button" class="btn-sm w-full justify-start" onclick="exportCSV()">⬇ Export CSV</button>
         <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none;" onchange="handleImportJSONFile(event)" />
       </div>
     </aside>
@@ -1051,11 +1056,75 @@
     </div>
   </div>
 
-  <div class="toast-msg" id="<div class="modal-backdrop" id="cloudModalBackdrop">...</div>" role="status" aria-live="polite"></div>
+  <!-- ==================== SUPABASE CLOUD SYNC MODAL ==================== -->
+  <div class="modal-backdrop" id="cloudModalBackdrop" onclick="if(event.target===this) closeCloudModal()">
+    <div class="modal-panel" style="max-width:620px;">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+        <div>
+          <h3 class="text-lg font-bold text-white">☁️ Supabase Cloud Sync</h3>
+          <p class="text-xs text-slate-400">Sync trades &amp; entry models across desktop and phone</p>
+        </div>
+        <button type="button" class="btn-sm" onclick="closeCloudModal()">✕</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold text-white" id="cloudSessionStateText">Local Storage Mode (Offline / Unconfigured)</div>
+          <div class="text-[11px] text-slate-400" id="cloudLastSyncText">Changes save locally and sync to cloud when signed in.</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn-sm" onclick="syncNowFromCloud(true)">🔄 Sync Now</button>
+          <button type="button" class="btn-danger btn-sm" id="signOutBtn" style="display:none;" onclick="signOutCloud()">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-violet-300 mb-2">1. Supabase Project Credentials</div>
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label for="sbUrlInput">Project URL</label>
+            <input type="url" id="sbUrlInput" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+          </div>
+          <div>
+            <label for="sbAnonKeyInput">Anon / Publishable Key</label>
+            <input type="password" id="sbAnonKeyInput" placeholder="eyJhbGciOi..." />
+          </div>
+        </div>
+        <div class="flex justify-end mt-2.5">
+          <button type="button" class="btn-sm btn-primary" onclick="saveSupabaseConfig()">Save &amp; Connect Project</button>
+        </div>
+      </div>
+
+      <div class="mb-4 pt-3 border-t border-slate-800">
+        <div class="text-xs font-bold uppercase tracking-wider text-violet-300 mb-2">2. Trader Account Sign-In</div>
+        <div id="cloudAuthForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sbEmailInput">Email</label>
+            <input type="email" id="sbEmailInput" placeholder="trader@example.com" />
+          </div>
+          <div>
+            <label for="sbPasswordInput">Password</label>
+            <input type="password" id="sbPasswordInput" placeholder="••••••••" />
+          </div>
+          <div class="sm:col-span-2 flex flex-wrap gap-2 justify-end">
+            <button type="button" class="btn-sm" onclick="signUpCloud()">Create Account</button>
+            <button type="button" class="btn-primary btn-sm" onclick="signInCloud()">Sign In</button>
+          </div>
+        </div>
+        <div id="cloudSignedInBox" style="display:none;" class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-700/40 text-xs text-emerald-200 flex items-center justify-between">
+          <span>Signed in as <strong id="cloudUserEmail"></strong></span>
+          <span class="text-[11px] text-emerald-300">Auto-sync active</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
 
   <script>
     const TRADES_STORAGE_KEY = 'tj_dark_trades_v1';
     const MODELS_STORAGE_KEY = 'tj_dark_models_v1';
+    const SB_CONFIG_KEY = 'tj_supabase_cfg_v1';
 
     const SESSION_OPTIONS = ['London Open', 'NY Open', 'Session Overlap', 'Asian Session'];
     const MISTAKE_TAG_OPTIONS = ['A+ Execution', 'FOMO / Early Entry', 'Moved SL Early', 'Chased Move', 'No Confirmation'];
@@ -1067,6 +1136,19 @@
     let selectedMistakeFilter = '';
     let toastTimer = null;
     let pendingJsonData = null;
+
+    let sbClient = null;
+    let sbUser = null;
+    let sbConfig = { url: '', anonKey: '' };
+
+    try {
+      const savedSb = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || 'null');
+      if (savedSb && typeof savedSb === 'object') {
+        sbConfig = { url: savedSb.url || '', anonKey: savedSb.anonKey || '' };
+      }
+    } catch (err) {
+      console.error('Failed to read saved Supabase config:', err);
+    }
 
     function showToast(message, isError = false) {
       const el = document.getElementById('toastMsg');
@@ -1140,7 +1222,6 @@
       return `1:${Number.isInteger(v) ? v : Number(v.toFixed(2))}`;
     }
 
-    // Seed Starter Entry Models & Trades
     let entryModels = JSON.parse(localStorage.getItem(MODELS_STORAGE_KEY) || 'null');
     if (!Array.isArray(entryModels) || entryModels.length === 0) {
       entryModels = [
@@ -1258,7 +1339,9 @@
       saveStorage(TRADES_STORAGE_KEY, trades);
     }
 
-    // Navigation & Mobile Sidebar
+    window.trades = trades;
+    window.entryModels = entryModels;
+
     function toggleMobileSidebar() {
       document.getElementById('sidebar').classList.toggle('mobile-open');
     }
@@ -1281,7 +1364,6 @@
       renderAll();
     }
 
-    // Date Range Filtering
     function setRangePreset(preset) {
       activeRangePreset = preset;
       ['calendarMonth', 'last3Months', 'last6Months', 'allTime', 'custom'].forEach(p => {
@@ -1363,7 +1445,6 @@
       renderTradesDashboard();
     }
 
-    // Trades Dashboard Calculations & Rendering
     function renderTradesDashboard() {
       const { filtered, rangeLabel } = getFilteredTradesForDashboard();
 
@@ -1656,7 +1737,6 @@
       }).join('');
     }
 
-    // Entry Models Dashboard Calculations & Rendering
     function computeModelStats(model, tradeSubset) {
       const list = tradeSubset.filter(t => t.modelId === model.id);
       const netPnl = list.reduce((s, t) => s + Number(t.pnl || 0), 0);
@@ -1718,7 +1798,6 @@
         </div>
       `;
 
-      // Model Cards Grid
       const cardsGrid = document.getElementById('modelCardsGrid');
       cardsGrid.innerHTML = entryModels.map(m => {
         const st = computeModelStats(m, base);
@@ -1757,7 +1836,6 @@
         `;
       }).join('');
 
-      // Model Comparison Table
       const compBody = document.getElementById('modelComparisonBody');
       compBody.innerHTML = entryModels.map(m => {
         const st = computeModelStats(m, base);
@@ -1865,7 +1943,6 @@
       }).join('');
     }
 
-    // Trade Modal Logic
     const slotState = {
       htf: { rawSrc: '', shapes: [], composedSrc: '' },
       mtf: { rawSrc: '', shapes: [], composedSrc: '' },
@@ -2071,6 +2148,7 @@
       } else {
         trades.push(record);
       }
+      window.trades = trades;
 
       if (!saveStorage(TRADES_STORAGE_KEY, trades)) return;
       closeTradeModal();
@@ -2082,13 +2160,13 @@
       const id = document.getElementById('tradeId').value;
       if (!id) return;
       trades = trades.filter(x => x.id !== id);
+      window.trades = trades;
       saveStorage(TRADES_STORAGE_KEY, trades);
       closeTradeModal();
       renderAll();
       showToast('Trade deleted.');
     }
 
-    // Entry Model Editor Logic
     function openModelEditor(id = null) {
       const delBtn = document.getElementById('deleteModelBtn');
       if (id) {
@@ -2152,6 +2230,7 @@
       } else {
         entryModels.push(obj);
       }
+      window.entryModels = entryModels;
 
       saveStorage(MODELS_STORAGE_KEY, entryModels);
       closeModelEditor();
@@ -2163,13 +2242,13 @@
       const id = document.getElementById('mId').value;
       if (!id) return;
       entryModels = entryModels.filter(x => x.id !== id);
+      window.entryModels = entryModels;
       saveStorage(MODELS_STORAGE_KEY, entryModels);
       closeModelEditor();
       renderAll();
       showToast('Entry Model deleted.');
     }
 
-    // Chart Zoom & Annotation Studio
     const canvas = document.getElementById('chartCanvas');
     const ctx = canvas.getContext('2d');
     const canvasWrap = document.getElementById('canvasWrap');
@@ -2370,7 +2449,6 @@
       studioTf = null;
     }
 
-    // Backup & Export Functions (JSON & CSV)
     function exportJSON() {
       const payload = {
         app: 'TradeJournal',
@@ -2442,6 +2520,8 @@
         pendingJsonData.entryModels.forEach(m => mMap.set(m.id, m));
         entryModels = Array.from(mMap.values());
       }
+      window.trades = trades;
+      window.entryModels = entryModels;
       saveStorage(TRADES_STORAGE_KEY, trades);
       saveStorage(MODELS_STORAGE_KEY, entryModels);
       closeJsonImportModal();
@@ -2478,7 +2558,235 @@
       showToast('CSV exported.');
     }
 
+    function updateCloudBadge() {
+      const dot = document.getElementById('cloudStatusDot');
+      const stateText = document.getElementById('cloudSessionStateText');
+      const authForm = document.getElementById('cloudAuthForm');
+      const signedBox = document.getElementById('cloudSignedInBox');
+      const userEmailEl = document.getElementById('cloudUserEmail');
+      const signOutBtn = document.getElementById('signOutBtn');
+
+      if (!dot) return;
+
+      if (sbClient && sbUser) {
+        dot.textContent = 'Synced';
+        dot.style.background = 'rgba(34, 197, 94, 0.28)';
+        dot.style.color = '#86efac';
+        if (stateText) stateText.textContent = 'Connected to Supabase Cloud';
+        if (authForm) authForm.style.display = 'none';
+        if (signedBox) signedBox.style.display = 'flex';
+        if (userEmailEl) userEmailEl.textContent = sbUser.email || 'Authenticated Trader';
+        if (signOutBtn) signOutBtn.style.display = 'inline-flex';
+      } else if (sbConfig.url && sbConfig.anonKey) {
+        dot.textContent = 'Sign In';
+        dot.style.background = 'rgba(250, 204, 21, 0.22)';
+        dot.style.color = '#fde047';
+        if (stateText) stateText.textContent = 'Supabase Configured — Sign In to Sync';
+        if (authForm) authForm.style.display = 'grid';
+        if (signedBox) signedBox.style.display = 'none';
+        if (signOutBtn) signOutBtn.style.display = 'none';
+      } else {
+        dot.textContent = 'Local';
+        dot.style.background = 'rgba(148, 163, 184, 0.22)';
+        dot.style.color = '#e2e8f0';
+        if (stateText) stateText.textContent = 'Local Storage Mode (Offline / Unconfigured)';
+        if (authForm) authForm.style.display = 'grid';
+        if (signedBox) signedBox.style.display = 'none';
+        if (signOutBtn) signOutBtn.style.display = 'none';
+      }
+    }
+
+    function openCloudModal() {
+      document.getElementById('sbUrlInput').value = sbConfig.url || '';
+      document.getElementById('sbAnonKeyInput').value = sbConfig.anonKey || '';
+      updateCloudBadge();
+      document.getElementById('cloudModalBackdrop').classList.add('open');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModalBackdrop').classList.remove('open');
+    }
+
+    async function initSupabaseClient() {
+      if (!sbConfig.url || !sbConfig.anonKey || !window.supabase || !window.supabase.createClient) {
+        sbClient = null;
+        sbUser = null;
+        updateCloudBadge();
+        return;
+      }
+      try {
+        sbClient = window.supabase.createClient(sbConfig.url, sbConfig.anonKey);
+        const { data } = await sbClient.auth.getSession();
+        sbUser = (data && data.session && data.session.user) ? data.session.user : null;
+
+        sbClient.auth.onAuthStateChange((_event, session) => {
+          sbUser = (session && session.user) ? session.user : null;
+          updateCloudBadge();
+        });
+
+        updateCloudBadge();
+      } catch (err) {
+        console.error('Supabase init failed:', err);
+        sbClient = null;
+        updateCloudBadge();
+      }
+    }
+
+    async function saveSupabaseConfig() {
+      const url = (document.getElementById('sbUrlInput').value || '').trim().replace(/\/+$/, '');
+      const anonKey = (document.getElementById('sbAnonKeyInput').value || '').trim();
+      if (!url || !anonKey) {
+        showToast('Enter both Supabase Project URL and Anon Key.', true);
+        return;
+      }
+      sbConfig = { url, anonKey };
+      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
+      await initSupabaseClient();
+      showToast('Supabase configuration saved.');
+    }
+
+    async function signInCloud() {
+      if (!sbClient) await saveSupabaseConfig();
+      if (!sbClient) return;
+      const email = (document.getElementById('sbEmailInput').value || '').trim();
+      const password = (document.getElementById('sbPasswordInput').value || '').trim();
+      if (!email || !password) {
+        showToast('Please enter email and password.', true);
+        return;
+      }
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast(error.message || 'Sign-in failed.', true);
+        return;
+      }
+      sbUser = data.user;
+      updateCloudBadge();
+      showToast('Signed in to Supabase.');
+      await syncNowFromCloud(true);
+    }
+
+    async function signUpCloud() {
+      if (!sbClient) await saveSupabaseConfig();
+      if (!sbClient) return;
+      const email = (document.getElementById('sbEmailInput').value || '').trim();
+      const password = (document.getElementById('sbPasswordInput').value || '').trim();
+      if (!email || !password) {
+        showToast('Please enter email and password.', true);
+        return;
+      }
+      const { error } = await sbClient.auth.signUp({ email, password });
+      if (error) {
+        showToast(error.message || 'Sign-up failed.', true);
+        return;
+      }
+      showToast('Account created. Check email if confirmation is enabled, then sign in.');
+    }
+
+    async function signOutCloud() {
+      if (!sbClient) return;
+      await sbClient.auth.signOut();
+      sbUser = null;
+      updateCloudBadge();
+      showToast('Signed out of cloud sync.');
+    }
+
+    async function syncNowFromCloud(notifyUser = true) {
+      if (!sbClient || !sbUser) {
+        if (notifyUser) showToast('Configure Supabase and sign in first.', true);
+        return;
+      }
+      try {
+        let localTrades = Array.isArray(window.trades)
+          ? window.trades
+          : JSON.parse(localStorage.getItem(TRADES_STORAGE_KEY) || '[]');
+        let localModels = Array.isArray(window.entryModels)
+          ? window.entryModels
+          : JSON.parse(localStorage.getItem(MODELS_STORAGE_KEY) || '[]');
+
+        for (const m of localModels) {
+          if (m && m.id) {
+            await sbClient.from('entry_models').upsert({
+              id: m.id,
+              user_id: sbUser.id,
+              data: m,
+              updated_at: new Date().toISOString()
+            });
+          }
+        }
+
+        for (const t of localTrades) {
+          if (t && t.id) {
+            await sbClient.from('trades').upsert({
+              id: t.id,
+              user_id: sbUser.id,
+              trade_date: t.date || '',
+              data: t,
+              updated_at: new Date().toISOString()
+            });
+          }
+        }
+
+        const { data: cloudModels } = await sbClient
+          .from('entry_models')
+          .select('id, data')
+          .eq('user_id', sbUser.id);
+
+        if (Array.isArray(cloudModels) && cloudModels.length > 0) {
+          const mMap = new Map(localModels.map(m => [m.id, m]));
+          cloudModels.forEach(row => {
+            if (row && row.data && row.data.id) {
+              mMap.set(row.data.id, row.data);
+            }
+          });
+          localModels = Array.from(mMap.values());
+          localStorage.setItem(MODELS_STORAGE_KEY, JSON.stringify(localModels));
+          window.entryModels = localModels;
+          entryModels = localModels;
+        }
+
+        const { data: cloudTrades } = await sbClient
+          .from('trades')
+          .select('id, data')
+          .eq('user_id', sbUser.id);
+
+        if (Array.isArray(cloudTrades) && cloudTrades.length > 0) {
+          const tMap = new Map(localTrades.map(t => [t.id, t]));
+          cloudTrades.forEach(row => {
+            if (row && row.data && row.data.id) {
+              tMap.set(row.data.id, row.data);
+            }
+          });
+          localTrades = Array.from(tMap.values());
+          localStorage.setItem(TRADES_STORAGE_KEY, JSON.stringify(localTrades));
+          window.trades = localTrades;
+          trades = localTrades;
+        }
+
+        const syncTimeEl = document.getElementById('cloudLastSyncText');
+        if (syncTimeEl) {
+          syncTimeEl.textContent = `Last synced at ${new Date().toLocaleTimeString()}`;
+        }
+        renderAll();
+        if (notifyUser) showToast('Synced with Supabase Cloud.');
+      } catch (err) {
+        console.error('Cloud sync error:', err);
+        if (notifyUser) showToast('Cloud sync failed—verify SQL tables & policies.', true);
+      }
+    }
+
     function renderAll() {
+      const activeTrades = Array.isArray(window.trades)
+        ? window.trades
+        : JSON.parse(localStorage.getItem(TRADES_STORAGE_KEY) || '[]');
+      const activeModels = Array.isArray(window.entryModels)
+        ? window.entryModels
+        : JSON.parse(localStorage.getItem(MODELS_STORAGE_KEY) || '[]');
+
+      window.trades = activeTrades;
+      window.entryModels = activeModels;
+      trades = activeTrades;
+      entryModels = activeModels;
+
       document.getElementById('sidebarTradeCount').textContent = String(trades.length);
       document.getElementById('sidebarModelCount').textContent = String(entryModels.length);
 
@@ -2489,6 +2797,7 @@
       }
     }
 
+    initSupabaseClient();
     renderAll();
   </script>
 </body>
