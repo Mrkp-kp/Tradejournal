@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradeJournal — Trades &amp; Entry Models Terminal</title>
+  <title>TradeJournal — Trades, Entry Models &amp; Chart Reading Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -605,7 +605,7 @@
 </head>
 <body>
   <div class="terminal-app">
-    <!-- Left Sidebar with Two Distinct Menu Sections: TRADES & ENTRY MODELS -->
+    <!-- Left Sidebar with Clean Menus: TRADES, ENTRY MODELS & CHART READING -->
     <aside class="sidebar" id="sidebar" aria-label="Primary Terminal Navigation">
       <div>
         <div class="sidebar-brand">
@@ -621,6 +621,9 @@
 
         <!-- 2. ENTRY MODELS MENU -->
         <button type="button" class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')">Entry Models</button>
+
+        <!-- 3. CHART READING MENU -->
+        <button type="button" class="nav-item-btn" id="navChartReadingDashboard" onclick="switchSection('chartReading')">Chart Reading</button>
       </div>
 
       <!-- Collapsible Backup & Export Controls -->
@@ -657,7 +660,8 @@
         <div class="flex items-center gap-2 flex-wrap">
           <button type="button" class="btn-primary btn-sm" id="headerLogTradeBtn" onclick="openTradeModal()">+ Log New Trade</button>
           <button type="button" class="btn-primary btn-sm" id="headerNewModelBtn" style="display:none;" onclick="openModelEditor()">+ New Entry Model</button>
-          <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" class="btn-primary btn-sm" id="headerNewArticleBtn" style="display:none;" onclick="openArticleEditor()">+ New Article</button>
+          <div class="flex items-center gap-1.5 flex-wrap" id="headerRangeBar">
             <button type="button" class="btn-sm pill-btn active" id="presetCalendarMonth" onclick="setRangePreset('calendarMonth')">Month</button>
             <button type="button" class="btn-sm pill-btn" id="presetLast3Months" onclick="setRangePreset('last3Months')">3M</button>
             <button type="button" class="btn-sm pill-btn" id="presetLast6Months" onclick="setRangePreset('last6Months')">6M</button>
@@ -780,7 +784,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="text-base font-bold text-white">📘 Playbook Models &amp; Performance</h2>
-                <p class="text-xs text-slate-400">Win rate, average R:R, checklist adherence, and net PnL per Entry Model</p>
+                <p class="text-sm text-slate-400">Win rate, average R:R, checklist adherence, and net PnL per Entry Model</p>
               </div>
               <button type="button" class="btn-primary btn-sm" onclick="openModelEditor()">+ Create Entry Model</button>
             </div>
@@ -809,7 +813,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <h2 class="text-base font-bold text-white">🖼️ Linked LTF Trade Examples</h2>
-                <p class="text-xs text-slate-400">Filter linked trade setups by Entry Model, outcome, pair/asset, or keyword</p>
+                <p class="text-sm text-slate-400">Filter linked trade setups by Entry Model, outcome, pair/asset, or keyword</p>
               </div>
             </div>
 
@@ -841,6 +845,28 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="modelExamplesGrid"></div>
           </div>
+        </section>
+
+        <!-- ==================== SECTION 3: CHART READING BLOG & THEORY ==================== -->
+        <section id="chartReadingSection" style="display:none;" aria-label="Chart Reading Knowledge Base">
+          <div class="term-card mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-white">📚 Chart Reading &amp; Market Mechanics Library</h2>
+                <p class="text-sm text-slate-400">Write and study structured notes on market structure, liquidity, price delivery, and chart case studies</p>
+              </div>
+              <button type="button" class="btn-primary btn-sm" onclick="openArticleEditor()">+ Write New Article</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+              <div class="md:col-span-8 flex flex-wrap gap-2" id="articleCategoryChips"></div>
+              <div class="md:col-span-4">
+                <input type="text" id="articleSearchInput" placeholder="Search articles, concepts, tags..." oninput="renderChartReadingDashboard()" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="articlesGrid"></div>
         </section>
       </main>
     </div>
@@ -923,7 +949,7 @@
         <textarea id="tSituation" rows="2" style="min-height:72px;" placeholder="e.g., Sweep of London session low into 1H demand with 5m BOS..."></textarea>
       </div>
 
-      <!-- HTF / MTF / LTF Slots (Stacked Wide Layout for Clear Note Reading) -->
+      <!-- HTF / MTF / LTF Slots -->
       <div class="flex flex-col gap-4 mb-5">
         <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
@@ -990,8 +1016,8 @@
       </div>
 
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
-        <button type="button" onclick="closeTradeModal()">Cancel</button>
-        <button type="button" class="btn-primary" onclick="saveTrade()">Save Trade</button>
+        <button type="button" class="btn-sm" onclick="closeTradeModal()">Cancel</button>
+        <button type="button" class="btn-primary btn-sm" onclick="saveTrade()">Save Trade</button>
       </div>
     </div>
   </div>
@@ -1040,9 +1066,112 @@
       </div>
 
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
-        <button type="button" onclick="closeModelEditor()">Cancel</button>
-        <button type="button" class="btn-primary" onclick="saveModel()">Save Model</button>
+        <button type="button" class="btn-sm" onclick="closeModelEditor()">Cancel</button>
+        <button type="button" class="btn-primary btn-sm" onclick="saveModel()">Save Model</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHART READING ARTICLE EDITOR MODAL ==================== -->
+  <div class="modal-backdrop" id="articleEditorBackdrop" onclick="if(event.target===this) closeArticleEditor()">
+    <div class="modal-panel" style="max-width:900px;">
+      <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+        <h2 id="articleEditorTitle" class="text-lg font-bold text-white">Write Chart Reading Article</h2>
+        <div class="flex items-center gap-2">
+          <button type="button" id="deleteArticleBtn" class="btn-danger btn-sm" style="display:none;" onclick="deleteArticle()">Delete Article</button>
+          <button type="button" class="btn-sm" onclick="closeArticleEditor()">✕</button>
+        </div>
+      </div>
+
+      <input type="hidden" id="artId" />
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div class="sm:col-span-2">
+          <label for="artTitle">Article Title</label>
+          <input type="text" id="artTitle" placeholder="e.g., How Internal vs. Swing Structure Governs Orderflow" />
+        </div>
+        <div>
+          <label for="artCategory">Topic Category</label>
+          <select id="artCategory">
+            <option value="Market Structure">Market Structure</option>
+            <option value="Liquidity & POI">Liquidity &amp; POI</option>
+            <option value="Market Mechanics">Market Mechanics</option>
+            <option value="Session & Timing">Session &amp; Timing</option>
+            <option value="Case Study">Case Study</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="artSummary">Core Thesis / Summary</label>
+        <input type="text" id="artSummary" placeholder="One-sentence takeaway or concept overview..." />
+      </div>
+
+      <div class="mb-4">
+        <label for="artBody">Article Notes &amp; Market Mechanics Explanation</label>
+        <textarea id="artBody" rows="9" style="min-height:210px;" placeholder="Explain how to read price action, structure shifts, liquidity sweeps, or market mechanics in detail..."></textarea>
+      </div>
+
+      <div class="mb-5">
+        <label for="artKeyTakeaways">Key Rules / Bullet Takeaways</label>
+        <textarea id="artKeyTakeaways" rows="3" style="min-height:84px;" placeholder="• Never anticipate a BOS before candle body closure&#10;• External liquidity targets fuel internal pullbacks"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 p-4 rounded-xl bg-slate-900/75 border border-slate-800">
+        <div>
+          <label for="artLinkedModel">Related Entry Model (Optional)</label>
+          <select id="artLinkedModel">
+            <option value="">— None —</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <label class="flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer select-none mb-2">
+            <input type="checkbox" id="artPinned" style="width:auto;" />
+            <span>Pin Article to Top (Must-Review)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Optional Annotated Chart Diagrams (Dynamic / Unlimited) -->
+      <div class="mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <label class="mb-0">Chart Diagrams &amp; Step Walkthroughs</label>
+            <p class="text-xs text-slate-400">Add as many annotated chart diagrams as you need (HTF, MTF, LTF, examples &amp; counter-examples)</p>
+          </div>
+          <button type="button" class="btn-sm" onclick="addArticleDiagramSlot()">+ Add Chart Diagram</button>
+        </div>
+        <div id="articleDiagramsEditorList" class="flex flex-col gap-4"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+        <button type="button" class="btn-sm" onclick="closeArticleEditor()">Cancel</button>
+        <button type="button" class="btn-primary btn-sm" onclick="saveArticle()">Publish Article</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHART READING ARTICLE READER MODAL ==================== -->
+  <div class="modal-backdrop" id="articleReaderBackdrop" onclick="if(event.target===this) closeArticleReader()">
+    <div class="modal-panel" style="max-width:900px;">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+        <div>
+          <span id="readerCategoryBadge" class="tag-pill active-session" style="cursor:default;">Market Structure</span>
+          <h2 id="readerTitle" class="text-xl font-extrabold text-white mt-2">Article Title</h2>
+          <p id="readerMeta" class="text-sm text-slate-400 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn-sm" id="readerEditBtn">✎ Edit Article</button>
+          <button type="button" class="btn-sm" onclick="closeArticleReader()">✕</button>
+        </div>
+      </div>
+
+      <div id="readerSummaryBox" class="p-4 rounded-xl bg-violet-950/25 border border-violet-700/35 text-sm text-violet-100 mb-5"></div>
+      <div id="readerBodyText" class="text-sm text-slate-200 whitespace-pre-line leading-relaxed mb-5"></div>
+      <div id="readerTakeawaysBox" style="display:none;" class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 mb-5">
+        <div class="text-sm font-bold text-emerald-300 mb-2">Key Takeaways</div>
+        <div id="readerTakeawaysText" class="text-sm text-slate-200 whitespace-pre-line"></div>
+      </div>
+      <div id="readerChartsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </div>
   </div>
 
@@ -1122,7 +1251,7 @@
       <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
         <div>
           <h3 class="text-lg font-bold text-white">☁️ Supabase Cloud Sync</h3>
-          <p class="text-xs text-slate-400">Sync trades &amp; entry models across desktop and phone</p>
+          <p class="text-xs text-slate-400">Sync trades, entry models &amp; chart reading articles across desktop and phone</p>
         </div>
         <button type="button" class="btn-sm" onclick="closeCloudModal()">✕</button>
       </div>
@@ -1184,17 +1313,20 @@
   <script>
     const TRADES_STORAGE_KEY = 'tj_dark_trades_v1';
     const MODELS_STORAGE_KEY = 'tj_dark_models_v1';
+    const ARTICLES_STORAGE_KEY = 'tj_dark_articles_v1';
     const SB_CONFIG_KEY = 'tj_supabase_cfg_v1';
     const CHART_BUCKET_NAME = 'trade-charts';
 
     const SESSION_OPTIONS = ['London Open', 'NY Open', 'Session Overlap', 'Asian Session'];
     const MISTAKE_TAG_OPTIONS = ['A+ Execution', 'FOMO / Early Entry', 'Moved SL Early', 'Chased Move', 'No Confirmation'];
+    const ARTICLE_CATEGORIES = ['All', 'Pinned', 'Market Structure', 'Liquidity & POI', 'Market Mechanics', 'Session & Timing', 'Case Study'];
 
     let activeSection = 'trades';
     let currentCalDate = new Date();
     let activeRangePreset = 'calendarMonth';
     let selectedSessionFilter = '';
     let selectedMistakeFilter = '';
+    let selectedArticleCategory = 'All';
     let reviewingTradeId = null;
     let toastTimer = null;
     let pendingJsonData = null;
@@ -1225,12 +1357,11 @@
 
     function saveStorage(key, data) {
       try {
-        // Strip inline base64 data URLs before persisting to localStorage so storage quota never fills up
         const sanitized = Array.isArray(data)
           ? data.map(item => {
               if (!item || typeof item !== 'object') return item;
               const copy = { ...item };
-              ['htfImg', 'mtfImg', 'ltfImg', 'htfRawImg', 'mtfRawImg', 'ltfRawImg'].forEach(field => {
+              ['htfImg', 'mtfImg', 'ltfImg', 'htfRawImg', 'mtfRawImg', 'ltfRawImg', 'c1Img', 'c2Img', 'c1RawImg', 'c2RawImg'].forEach(field => {
                 if (typeof copy[field] === 'string' && copy[field].startsWith('data:')) {
                   copy[field] = '';
                 }
@@ -1258,7 +1389,7 @@
       return new Blob([bytes], { type: mime });
     }
 
-    async function uploadChartImageToSupabase(tradeId, slotKey, dataOrUrl) {
+    async function uploadChartImageToSupabase(entityId, slotKey, dataOrUrl) {
       if (!dataOrUrl) return '';
       if (!dataOrUrl.startsWith('data:')) return dataOrUrl;
       if (!sbClient || !sbUser) {
@@ -1267,7 +1398,7 @@
 
       const blob = dataUrlToBlob(dataOrUrl);
       const ext = blob.type === 'image/png' ? 'png' : 'jpg';
-      const filePath = `${sbUser.id}/${tradeId}/${slotKey}_${Date.now()}.${ext}`;
+      const filePath = `${sbUser.id}/${entityId}/${slotKey}_${Date.now()}.${ext}`;
 
       const { error: uploadError } = await sbClient.storage
         .from(CHART_BUCKET_NAME)
@@ -1451,8 +1582,38 @@
       saveStorage(TRADES_STORAGE_KEY, trades);
     }
 
+    let chartArticles = JSON.parse(localStorage.getItem(ARTICLES_STORAGE_KEY) || 'null');
+    if (!Array.isArray(chartArticles) || chartArticles.length === 0) {
+      chartArticles = [
+        {
+          id: 'art_seed_structure',
+          title: 'Swing Structure vs. Internal Orderflow',
+          category: 'Market Structure',
+          updatedAt: new Date().toISOString().slice(0, 10),
+          summary: 'Why internal pullbacks exist to engineer liquidity before external swing highs or lows are attacked.',
+          body: 'Price moves in two interconnected cycles: external swing expansion and internal retracement.\n\nWhen a higher timeframe prints a clean Break of Structure (BOS), the subsequent pullback is not a reversal—it is the market repricing into an unmitigated Point of Interest (POI) while building internal buy-side or sell-side liquidity.\n\nWait for internal structure to align back with the external swing direction before executing.',
+          takeaways: '• Identify the protected swing high/low first\n• Treat counter-trend moves inside the dealing range as internal retracements\n• Demand displacement + candle body close for true structure shifts',
+          c1Img: '', c1RawImg: '', c1Shapes: [], c1Caption: '',
+          c2Img: '', c2RawImg: '', c2Shapes: [], c2Caption: ''
+        },
+        {
+          id: 'art_seed_liquidity',
+          title: 'How Liquidity Engineering Fuels Displacement',
+          category: 'Market Mechanics',
+          updatedAt: new Date().toISOString().slice(0, 10),
+          summary: 'Large orders require resting stops above equal highs or below session lows to fill without excessive slippage.',
+          body: 'Markets seek liquidity before delivering directional expansion. Equal highs, equal lows, previous day highs/lows, and Asian session extremes act as magnets where stop orders accumulate.\n\nA genuine sweep pierces the liquidity pool and immediately rejects with energetic displacement candles leaving behind a Fair Value Gap (FVG). If price lingers and accepts beyond the level without rejection, treat it as a breakout rather than a sweep.',
+          takeaways: '• Clean sweeps show immediate rejection and displacement\n• Never short equal highs before they are swept\n• Pair liquidity sweeps with session killzones for highest probability',
+          c1Img: '', c1RawImg: '', c1Shapes: [], c1Caption: '',
+          c2Img: '', c2RawImg: '', c2Shapes: [], c2Caption: ''
+        }
+      ];
+      saveStorage(ARTICLES_STORAGE_KEY, chartArticles);
+    }
+
     window.trades = trades;
     window.entryModels = entryModels;
+    window.chartArticles = chartArticles;
 
     function toggleMobileSidebar() {
       document.getElementById('sidebar').classList.toggle('mobile-open');
@@ -1470,21 +1631,37 @@
     function switchSection(section) {
       activeSection = section;
       const isTrades = section === 'trades';
+      const isModels = section === 'models';
+      const isChartReading = section === 'chartReading';
+
       document.getElementById('tradesSection').style.display = isTrades ? 'block' : 'none';
-      document.getElementById('modelsSection').style.display = isTrades ? 'none' : 'block';
+      document.getElementById('modelsSection').style.display = isModels ? 'block' : 'none';
+      document.getElementById('chartReadingSection').style.display = isChartReading ? 'block' : 'none';
 
       document.getElementById('navTradesDashboard').classList.toggle('active', isTrades);
-      document.getElementById('navModelsDashboard').classList.toggle('active', !isTrades);
+      document.getElementById('navModelsDashboard').classList.toggle('active', isModels);
+      document.getElementById('navChartReadingDashboard').classList.toggle('active', isChartReading);
 
       const logTradeBtn = document.getElementById('headerLogTradeBtn');
       const newModelBtn = document.getElementById('headerNewModelBtn');
-      if (logTradeBtn) logTradeBtn.style.display = isTrades ? 'inline-flex' : 'none';
-      if (newModelBtn) newModelBtn.style.display = isTrades ? 'none' : 'inline-flex';
+      const newArticleBtn = document.getElementById('headerNewArticleBtn');
+      const rangeBar = document.getElementById('headerRangeBar');
 
-      document.getElementById('topPageTitle').textContent = 'Dashboard';
-      document.getElementById('topPageSubtitle').textContent = isTrades
-        ? 'Trades overview, performance stats, interactive equity curve & multi-timeframe log'
-        : 'Entry models overview, checklist adherence & filtered LTF setup examples';
+      if (logTradeBtn) logTradeBtn.style.display = isTrades ? 'inline-flex' : 'none';
+      if (newModelBtn) newModelBtn.style.display = isModels ? 'inline-flex' : 'none';
+      if (newArticleBtn) newArticleBtn.style.display = 'none';
+      if (rangeBar) rangeBar.style.display = isChartReading ? 'none' : 'flex';
+
+      if (isTrades) {
+        document.getElementById('topPageTitle').textContent = 'Dashboard';
+        document.getElementById('topPageSubtitle').textContent = 'Trades overview, performance stats, interactive equity curve & multi-timeframe log';
+      } else if (isModels) {
+        document.getElementById('topPageTitle').textContent = 'Dashboard';
+        document.getElementById('topPageSubtitle').textContent = 'Entry models overview, checklist adherence & filtered LTF setup examples';
+      } else {
+        document.getElementById('topPageTitle').textContent = 'Chart Reading';
+        document.getElementById('topPageSubtitle').textContent = 'Market structure notes, liquidity theory, and market mechanics articles';
+      }
 
       document.getElementById('sidebar').classList.remove('mobile-open');
       renderAll();
@@ -2216,10 +2393,482 @@
       }).join('');
     }
 
+    /* ==================== CHART READING BLOG RENDER & CRUD ==================== */
+    let articleDraftDiagrams = [];
+    let articleDraftPinned = false;
+    let articleDraftModelId = '';
+
+    function createEmptyDiagram(index = 0) {
+      return {
+        uid: 'diag_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        title: `Chart Step ${index + 1}`,
+        caption: '',
+        notes: '',
+        rawImg: '',
+        composedImg: '',
+        shapes: []
+      };
+    }
+
+    function normalizeArticleDiagrams(art) {
+      if (Array.isArray(art.diagrams) && art.diagrams.length > 0) {
+        return art.diagrams.map((d, i) => ({
+          uid: d.uid || `diag_${i}_${Date.now()}`,
+          title: d.title || `Chart Step ${i + 1}`,
+          caption: d.caption || '',
+          notes: d.notes || '',
+          rawImg: d.rawImg || d.img || '',
+          composedImg: d.composedImg || d.img || d.rawImg || '',
+          shapes: Array.isArray(d.shapes) ? JSON.parse(JSON.stringify(d.shapes)) : []
+        }));
+      }
+      const legacy = [];
+      if (art.c1RawImg || art.c1Img || art.c1Caption) {
+        legacy.push({
+          uid: 'diag_c1_' + Date.now(),
+          title: 'Chart Diagram 1',
+          caption: art.c1Caption || '',
+          notes: '',
+          rawImg: art.c1RawImg || art.c1Img || '',
+          composedImg: art.c1Img || art.c1RawImg || '',
+          shapes: Array.isArray(art.c1Shapes) ? JSON.parse(JSON.stringify(art.c1Shapes)) : []
+        });
+      }
+      if (art.c2RawImg || art.c2Img || art.c2Caption) {
+        legacy.push({
+          uid: 'diag_c2_' + Date.now(),
+          title: 'Chart Diagram 2',
+          caption: art.c2Caption || '',
+          notes: '',
+          rawImg: art.c2RawImg || art.c2Img || '',
+          composedImg: art.c2Img || art.c2RawImg || '',
+          shapes: Array.isArray(art.c2Shapes) ? JSON.parse(JSON.stringify(art.c2Shapes)) : []
+        });
+      }
+      return legacy.length ? legacy : [createEmptyDiagram(0)];
+    }
+
+    function selectArticleCategory(cat) {
+      selectedArticleCategory = cat;
+      renderChartReadingDashboard();
+    }
+
+    function renderChartReadingDashboard() {
+      const chipsBox = document.getElementById('articleCategoryChips');
+      if (chipsBox) {
+        chipsBox.innerHTML = ARTICLE_CATEGORIES.map(cat => {
+          const active = selectedArticleCategory === cat;
+          return `<button type="button" class="tag-pill ${active ? 'active-session' : ''}" onclick="selectArticleCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`;
+        }).join('');
+      }
+
+      const query = ((document.getElementById('articleSearchInput') || {}).value || '').trim().toLowerCase();
+      const filtered = chartArticles
+        .filter(art => {
+          if (selectedArticleCategory === 'Pinned' && !art.pinned) return false;
+          if (selectedArticleCategory !== 'All' && selectedArticleCategory !== 'Pinned' && (art.category || 'Market Structure') !== selectedArticleCategory) return false;
+          if (query) {
+            const diagsText = normalizeArticleDiagrams(art).map(d => `${d.title} ${d.caption} ${d.notes}`).join(' ');
+            const hay = `${art.title} ${art.category} ${art.summary} ${art.body} ${art.takeaways} ${diagsText}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      const grid = document.getElementById('articlesGrid');
+      if (!grid) return;
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="term-card col-span-full text-center py-10">
+            <p class="text-slate-300 mb-3">No Chart Reading articles match your filter yet.</p>
+            <button type="button" class="btn-primary btn-sm" onclick="openArticleEditor()">+ Write Your First Article</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(art => {
+        const diags = normalizeArticleDiagrams(art);
+        const firstWithImg = diags.find(d => d.composedImg || d.rawImg);
+        const previewImg = firstWithImg ? (firstWithImg.composedImg || firstWithImg.rawImg) : '';
+        const imgCount = diags.filter(d => d.composedImg || d.rawImg).length;
+        const linkedModel = entryModels.find(m => m.id === art.linkedModelId);
+
+        return `
+          <article class="term-card flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="tag-pill active-session" style="cursor:default;">${escapeHtml(art.category || 'Market Structure')}</span>
+                  ${art.pinned ? `<span class="tag-pill active-aplus" style="cursor:default;">★ Pinned</span>` : ''}
+                  ${imgCount > 0 ? `<span class="tag-pill" style="cursor:default;">${imgCount} Chart${imgCount > 1 ? 's' : ''}</span>` : ''}
+                </div>
+                <span class="text-xs text-slate-400">${escapeHtml(art.updatedAt || '')}</span>
+              </div>
+              <h3 class="text-lg font-bold text-white cursor-pointer hover:text-violet-300" data-read-article="${escapeHtml(art.id)}">${escapeHtml(art.title)}</h3>
+              ${linkedModel ? `<div class="text-xs text-violet-300 mt-1">Linked Model: <strong>${escapeHtml(linkedModel.name)}</strong></div>` : ''}
+              <p class="text-sm text-violet-200/90 mt-1.5">${escapeHtml(art.summary || '')}</p>
+              <p class="text-sm text-slate-300 mt-3 whitespace-pre-line line-clamp-4">${escapeHtml(art.body || '')}</p>
+              ${previewImg ? `<img src="${previewImg}" alt="${escapeHtml(art.title)}" class="w-full h-44 object-contain rounded-xl bg-black border border-slate-800 mt-3 cursor-pointer" data-read-article="${escapeHtml(art.id)}" />` : ''}
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
+              <button type="button" class="btn-primary btn-sm" data-read-article="${escapeHtml(art.id)}">Read Article</button>
+              <button type="button" class="btn-sm" data-edit-article="${escapeHtml(art.id)}">✎ Edit</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('click', event => {
+      const readEl = event.target.closest('[data-read-article]');
+      if (readEl) {
+        event.preventDefault();
+        event.stopPropagation();
+        openArticleReader(readEl.getAttribute('data-read-article'));
+        return;
+      }
+      const editEl = event.target.closest('[data-edit-article]');
+      if (editEl) {
+        event.preventDefault();
+        event.stopPropagation();
+        openArticleEditor(editEl.getAttribute('data-edit-article'));
+      }
+    });
+
+    function openArticleReader(id) {
+      const art = chartArticles.find(a => String(a.id) === String(id));
+      if (!art) {
+        showToast('Could not open article.', true);
+        return;
+      }
+
+      const linkedModel = entryModels.find(m => m.id === art.linkedModelId);
+      document.getElementById('readerCategoryBadge').textContent = art.category || 'Market Structure';
+      document.getElementById('readerTitle').textContent = art.title || 'Untitled Article';
+      document.getElementById('readerMeta').textContent =
+        `Updated ${art.updatedAt || 'Today'}${art.pinned ? ' • Pinned Reference' : ''}${linkedModel ? ` • Model: ${linkedModel.name}` : ''}`;
+
+      document.getElementById('readerEditBtn').onclick = () => {
+        closeArticleReader();
+        openArticleEditor(art.id);
+      };
+
+      const sumBox = document.getElementById('readerSummaryBox');
+      if (art.summary) {
+        sumBox.style.display = 'block';
+        sumBox.textContent = art.summary;
+      } else {
+        sumBox.style.display = 'none';
+      }
+
+      document.getElementById('readerBodyText').textContent = art.body || '';
+
+      const tkBox = document.getElementById('readerTakeawaysBox');
+      if (art.takeaways && art.takeaways.trim()) {
+        tkBox.style.display = 'block';
+        document.getElementById('readerTakeawaysText').textContent = art.takeaways;
+      } else {
+        tkBox.style.display = 'none';
+      }
+
+      const diags = normalizeArticleDiagrams(art).filter(d => d.composedImg || d.rawImg || d.notes || d.caption);
+      document.getElementById('readerChartsGrid').innerHTML = diags.map((d, idx) => {
+        const imgSrc = d.composedImg || d.rawImg || '';
+        return `
+          <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-sm font-bold text-violet-300 mb-2">${escapeHtml(d.title || `Chart Step ${idx + 1}`)}</div>
+            ${imgSrc ? `
+              <a href="${imgSrc}" target="_blank" rel="noopener noreferrer" class="block">
+                <img src="${imgSrc}" alt="${escapeHtml(d.title || 'Chart Diagram')}" class="w-full max-h-80 object-contain rounded-lg bg-black border border-slate-800" />
+              </a>
+            ` : ''}
+            ${d.caption ? `<p class="text-xs font-semibold text-slate-300 mt-2">${escapeHtml(d.caption)}</p>` : ''}
+            ${d.notes ? `<p class="text-sm text-slate-200 mt-2 whitespace-pre-line">${escapeHtml(d.notes)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('articleReaderBackdrop').classList.add('open');
+    }
+
+    function closeArticleReader() {
+      document.getElementById('articleReaderBackdrop').classList.remove('open');
+    }
+
+    function renderArticleDiagramsEditor() {
+      const listEl = document.getElementById('articleDiagramsEditorList');
+      if (!listEl) return;
+
+      listEl.innerHTML = articleDraftDiagrams.map((d, idx) => {
+        const previewSrc = d.composedImg || d.rawImg || '';
+        return `
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                <span class="text-xs font-bold uppercase tracking-wider text-violet-300">#${idx + 1}</span>
+                <input type="text" value="${escapeHtml(d.title || '')}" placeholder="Step heading (e.g., HTF Draw on Liquidity)" oninput="updateArticleDiagramField(${idx}, 'title', this.value)" style="padding:7px 11px; font-size:13.5px;" />
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input type="file" id="artDiagFile_${idx}" accept="image/*" onchange="handleArticleDiagramFile(event, ${idx})" style="width:auto; padding:5px 8px; font-size:12.5px;" />
+                ${idx > 0 ? `<button type="button" class="btn-sm" onclick="moveArticleDiagram(${idx}, -1)" title="Move Up">↑</button>` : ''}
+                ${idx < articleDraftDiagrams.length - 1 ? `<button type="button" class="btn-sm" onclick="moveArticleDiagram(${idx}, 1)" title="Move Down">↓</button>` : ''}
+                ${articleDraftDiagrams.length > 1 ? `<button type="button" class="btn-danger btn-sm" onclick="removeArticleDiagram(${idx})">Remove</button>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div class="${previewSrc ? 'lg:col-span-7' : 'lg:col-span-12'} flex flex-col gap-2.5">
+                <input type="text" value="${escapeHtml(d.caption || '')}" placeholder="Short caption or timeframe label..." oninput="updateArticleDiagramField(${idx}, 'caption', this.value)" />
+                <textarea rows="4" placeholder="Walkthrough notes for this specific chart diagram..." oninput="updateArticleDiagramField(${idx}, 'notes', this.value)">${escapeHtml(d.notes || '')}</textarea>
+              </div>
+              ${previewSrc ? `
+                <div class="lg:col-span-5 p-2 rounded-xl bg-slate-950/90 border border-slate-800">
+                  <img src="${previewSrc}" alt="${escapeHtml(d.title || 'Chart diagram')}" class="w-full max-h-56 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openArticleDiagramStudio(${idx})" />
+                  <div class="flex gap-2 mt-2">
+                    <button type="button" class="btn-sm flex-1" onclick="openArticleDiagramStudio(${idx})">✏️ Draw / Zoom</button>
+                    <button type="button" class="btn-danger btn-sm" onclick="clearArticleDiagramImage(${idx})">Clear Image</button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addArticleDiagramSlot() {
+      articleDraftDiagrams.push(createEmptyDiagram(articleDraftDiagrams.length));
+      renderArticleDiagramsEditor();
+    }
+
+    function removeArticleDiagram(idx) {
+      if (articleDraftDiagrams.length <= 1) return;
+      articleDraftDiagrams.splice(idx, 1);
+      renderArticleDiagramsEditor();
+    }
+
+    function moveArticleDiagram(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= articleDraftDiagrams.length) return;
+      const temp = articleDraftDiagrams[idx];
+      articleDraftDiagrams[idx] = articleDraftDiagrams[target];
+      articleDraftDiagrams[target] = temp;
+      renderArticleDiagramsEditor();
+    }
+
+    function updateArticleDiagramField(idx, field, value) {
+      if (!articleDraftDiagrams[idx]) return;
+      articleDraftDiagrams[idx][field] = value;
+    }
+
+    function handleArticleDiagramFile(event, idx) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file || !articleDraftDiagrams[idx]) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+        if (!dataUrl) {
+          showToast('Could not read diagram image.', true);
+          return;
+        }
+        articleDraftDiagrams[idx].rawImg = dataUrl;
+        articleDraftDiagrams[idx].composedImg = dataUrl;
+        articleDraftDiagrams[idx].shapes = [];
+        renderArticleDiagramsEditor();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearArticleDiagramImage(idx) {
+      if (!articleDraftDiagrams[idx]) return;
+      articleDraftDiagrams[idx].rawImg = '';
+      articleDraftDiagrams[idx].composedImg = '';
+      articleDraftDiagrams[idx].shapes = [];
+      renderArticleDiagramsEditor();
+    }
+
+    function openArticleDiagramStudio(idx) {
+      const diag = articleDraftDiagrams[idx];
+      if (!diag || !diag.rawImg) return;
+      studioTf = `artDiag_${idx}`;
+      studioShapes = JSON.parse(JSON.stringify(diag.shapes || []));
+      document.getElementById('studioTitle').textContent = `${diag.title || `Diagram #${idx + 1}`} — Studio`;
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        studioImg = img;
+        const maxW = Math.min(window.innerWidth * 0.85, 1240);
+        const maxH = Math.min(window.innerHeight * 0.78, 760);
+        const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+        canvas.width = Math.round(img.width * ratio);
+        canvas.height = Math.round(img.height * ratio);
+        resetView();
+        setTool('pan');
+        redrawStudio();
+        document.getElementById('studioBackdrop').classList.add('open');
+      };
+      img.src = diag.rawImg;
+    }
+
+    function openArticleEditor(id = null) {
+      const delBtn = document.getElementById('deleteArticleBtn');
+      const modelSel = document.getElementById('artLinkedModel');
+      if (modelSel) {
+        modelSel.innerHTML = `<option value="">— None —</option>` +
+          entryModels.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      }
+
+      if (id) {
+        const art = chartArticles.find(a => a.id === id);
+        if (!art) return;
+        document.getElementById('articleEditorTitle').textContent = 'Edit Chart Reading Article';
+        document.getElementById('artId').value = art.id;
+        document.getElementById('artTitle').value = art.title || '';
+        document.getElementById('artCategory').value = art.category || 'Market Structure';
+        document.getElementById('artSummary').value = art.summary || '';
+        document.getElementById('artBody').value = art.body || '';
+        document.getElementById('artKeyTakeaways').value = art.takeaways || '';
+        articleDraftPinned = Boolean(art.pinned);
+        articleDraftModelId = art.linkedModelId || '';
+        articleDraftDiagrams = normalizeArticleDiagrams(art);
+        if (delBtn) delBtn.style.display = 'inline-flex';
+      } else {
+        document.getElementById('articleEditorTitle').textContent = 'Write Chart Reading Article';
+        document.getElementById('artId').value = '';
+        document.getElementById('artTitle').value = '';
+        document.getElementById('artCategory').value = 'Market Structure';
+        document.getElementById('artSummary').value = '';
+        document.getElementById('artBody').value = '';
+        document.getElementById('artKeyTakeaways').value = '';
+        articleDraftPinned = false;
+        articleDraftModelId = '';
+        articleDraftDiagrams = [createEmptyDiagram(0)];
+        if (delBtn) delBtn.style.display = 'none';
+      }
+
+      const pinEl = document.getElementById('artPinned');
+      if (pinEl) pinEl.checked = articleDraftPinned;
+      if (modelSel) modelSel.value = articleDraftModelId;
+
+      renderArticleDiagramsEditor();
+      document.getElementById('articleEditorBackdrop').classList.add('open');
+    }
+
+    function closeArticleEditor() {
+      document.getElementById('articleEditorBackdrop').classList.remove('open');
+    }
+
+    async function saveArticle() {
+      const id = document.getElementById('artId').value;
+      const title = document.getElementById('artTitle').value.trim();
+      const body = document.getElementById('artBody').value.trim();
+      if (!title || !body) {
+        showToast('Please enter an Article Title and Notes.', true);
+        return;
+      }
+
+      const articleId = id || 'art_' + Date.now();
+      const processedDiagrams = [];
+
+      try {
+        for (let i = 0; i < articleDraftDiagrams.length; i++) {
+          const d = articleDraftDiagrams[i];
+          let rawUrl = d.rawImg || '';
+          let composedUrl = d.composedImg || d.rawImg || '';
+
+          if (rawUrl && rawUrl.startsWith('data:')) {
+            showToast(`Uploading chart diagram #${i + 1} to Supabase...`);
+            rawUrl = await uploadChartImageToSupabase(articleId, `diag_${i}_raw`, rawUrl);
+          }
+          if (composedUrl && composedUrl.startsWith('data:')) {
+            composedUrl = (d.shapes && d.shapes.length > 0)
+              ? await uploadChartImageToSupabase(articleId, `diag_${i}_annotated`, composedUrl)
+              : rawUrl;
+          }
+
+          if (rawUrl || composedUrl || (d.caption && d.caption.trim()) || (d.notes && d.notes.trim())) {
+            processedDiagrams.push({
+              uid: d.uid || `diag_${i}_${Date.now()}`,
+              title: (d.title || `Chart Step ${i + 1}`).trim(),
+              caption: (d.caption || '').trim(),
+              notes: (d.notes || '').trim(),
+              rawImg: rawUrl,
+              composedImg: composedUrl,
+              shapes: d.shapes || []
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Article diagram upload failed:', err);
+        showToast(err.message || 'Diagram upload failed.', true);
+        return;
+      }
+
+      const firstDiag = processedDiagrams[0] || {};
+      const secondDiag = processedDiagrams[1] || {};
+      const pinEl = document.getElementById('artPinned');
+      const modelSel = document.getElementById('artLinkedModel');
+
+      const articleRecord = {
+        id: articleId,
+        title,
+        category: document.getElementById('artCategory').value,
+        pinned: pinEl ? Boolean(pinEl.checked) : false,
+        linkedModelId: modelSel ? modelSel.value : '',
+        updatedAt: new Date().toISOString().slice(0, 10),
+        summary: document.getElementById('artSummary').value.trim(),
+        body,
+        takeaways: document.getElementById('artKeyTakeaways').value.trim(),
+        diagrams: processedDiagrams,
+        c1Caption: firstDiag.caption || '',
+        c2Caption: secondDiag.caption || '',
+        c1Img: firstDiag.composedImg || '',
+        c1RawImg: firstDiag.rawImg || '',
+        c1Shapes: firstDiag.shapes || [],
+        c2Img: secondDiag.composedImg || '',
+        c2RawImg: secondDiag.rawImg || '',
+        c2Shapes: secondDiag.shapes || []
+      };
+
+      if (id) {
+        const idx = chartArticles.findIndex(a => a.id === id);
+        if (idx !== -1) chartArticles[idx] = articleRecord;
+      } else {
+        chartArticles.unshift(articleRecord);
+      }
+      window.chartArticles = chartArticles;
+
+      if (!saveStorage(ARTICLES_STORAGE_KEY, chartArticles)) return;
+      closeArticleEditor();
+      renderAll();
+      showToast(id ? 'Article updated.' : 'Article published.');
+      if (sbClient && sbUser) syncNowFromCloud(false);
+    }
+
+    function deleteArticle() {
+      const id = document.getElementById('artId').value;
+      if (!id) return;
+      chartArticles = chartArticles.filter(a => a.id !== id);
+      window.chartArticles = chartArticles;
+      saveStorage(ARTICLES_STORAGE_KEY, chartArticles);
+      if (sbClient && sbUser) {
+        sbClient.from('chart_articles').delete().eq('id', id).eq('user_id', sbUser.id).then(() => {});
+      }
+      closeArticleEditor();
+      renderAll();
+      showToast('Article deleted.');
+    }
+
     const slotState = {
       htf: { rawSrc: '', shapes: [], composedSrc: '' },
       mtf: { rawSrc: '', shapes: [], composedSrc: '' },
-      ltf: { rawSrc: '', shapes: [], composedSrc: '' }
+      ltf: { rawSrc: '', shapes: [], composedSrc: '' },
+      c1: { rawSrc: '', shapes: [], composedSrc: '' },
+      c2: { rawSrc: '', shapes: [], composedSrc: '' }
     };
     let modalSelectedTags = [];
     let modalCheckedConditions = [];
@@ -2284,7 +2933,7 @@
 
     function clearSlotFile(tf) {
       if (!slotState[tf]) return;
-      const fileInput = document.getElementById(`t_${tf}File`);
+      const fileInput = document.getElementById(`t_${tf}File`) || document.getElementById(`art_${tf}File`);
       if (fileInput) fileInput.value = '';
       setSlotData(tf, '', []);
     }
@@ -2918,7 +3567,22 @@
     }
 
     function applyAndCloseStudio() {
-      if (studioTf) {
+      if (studioTf && studioTf.startsWith('artDiag_')) {
+        const idx = parseInt(studioTf.replace('artDiag_', ''), 10);
+        const diag = articleDraftDiagrams[idx];
+        if (diag) {
+          diag.shapes = JSON.parse(JSON.stringify(studioShapes));
+          if (diag.rawImg && diag.shapes.length > 0) {
+            renderShapesOnImage(diag.rawImg, diag.shapes, composedUrl => {
+              diag.composedImg = composedUrl || diag.rawImg;
+              renderArticleDiagramsEditor();
+            });
+          } else {
+            diag.composedImg = diag.rawImg;
+            renderArticleDiagramsEditor();
+          }
+        }
+      } else if (studioTf) {
         setSlotData(studioTf, slotState[studioTf].rawSrc, studioShapes);
       }
       document.getElementById('studioBackdrop').classList.remove('open');
@@ -2930,7 +3594,8 @@
         app: 'TradeJournal',
         exportedAt: new Date().toISOString(),
         trades,
-        entryModels
+        entryModels,
+        chartArticles
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -2961,13 +3626,14 @@
           const parsed = JSON.parse(String(reader.result || '{}'));
           const incomingTrades = Array.isArray(parsed.trades) ? parsed.trades : (Array.isArray(parsed) ? parsed : null);
           const incomingModels = Array.isArray(parsed.entryModels) ? parsed.entryModels : [];
+          const incomingArticles = Array.isArray(parsed.chartArticles) ? parsed.chartArticles : [];
           if (!incomingTrades) {
             showToast('Invalid JSON backup file.', true);
             return;
           }
-          pendingJsonData = { trades: incomingTrades, entryModels: incomingModels };
+          pendingJsonData = { trades: incomingTrades, entryModels: incomingModels, chartArticles: incomingArticles };
           document.getElementById('jsonImportSummary').textContent =
-            `Found ${incomingTrades.length} trades and ${incomingModels.length} entry models in "${file.name}".`;
+            `Found ${incomingTrades.length} trades, ${incomingModels.length} entry models, and ${incomingArticles.length} articles in "${file.name}".`;
           document.getElementById('jsonImportBackdrop').classList.add('open');
         } catch (err) {
           console.error('JSON import error:', err);
@@ -2987,6 +3653,7 @@
       if (mode === 'replace') {
         trades = pendingJsonData.trades;
         entryModels = pendingJsonData.entryModels;
+        chartArticles = pendingJsonData.chartArticles || [];
       } else {
         const tMap = new Map(trades.map(t => [t.id, t]));
         pendingJsonData.trades.forEach(t => tMap.set(t.id, t));
@@ -2995,11 +3662,17 @@
         const mMap = new Map(entryModels.map(m => [m.id, m]));
         pendingJsonData.entryModels.forEach(m => mMap.set(m.id, m));
         entryModels = Array.from(mMap.values());
+
+        const aMap = new Map(chartArticles.map(a => [a.id, a]));
+        (pendingJsonData.chartArticles || []).forEach(a => aMap.set(a.id, a));
+        chartArticles = Array.from(aMap.values());
       }
       window.trades = trades;
       window.entryModels = entryModels;
+      window.chartArticles = chartArticles;
       saveStorage(TRADES_STORAGE_KEY, trades);
       saveStorage(MODELS_STORAGE_KEY, entryModels);
+      saveStorage(ARTICLES_STORAGE_KEY, chartArticles);
       closeJsonImportModal();
       renderAll();
       showToast(`Backup restored (${mode}).`);
@@ -3191,6 +3864,9 @@
         let localModels = Array.isArray(window.entryModels)
           ? window.entryModels
           : JSON.parse(localStorage.getItem(MODELS_STORAGE_KEY) || '[]');
+        let localArticles = Array.isArray(window.chartArticles)
+          ? window.chartArticles
+          : JSON.parse(localStorage.getItem(ARTICLES_STORAGE_KEY) || '[]');
 
         for (const m of localModels) {
           if (m && m.id) {
@@ -3210,6 +3886,17 @@
               user_id: sbUser.id,
               trade_date: t.date || '',
               data: t,
+              updated_at: new Date().toISOString()
+            });
+          }
+        }
+
+        for (const a of localArticles) {
+          if (a && a.id) {
+            await sbClient.from('chart_articles').upsert({
+              id: a.id,
+              user_id: sbUser.id,
+              data: a,
               updated_at: new Date().toISOString()
             });
           }
@@ -3251,6 +3938,24 @@
           trades = localTrades;
         }
 
+        const { data: cloudArticles } = await sbClient
+          .from('chart_articles')
+          .select('id, data')
+          .eq('user_id', sbUser.id);
+
+        if (Array.isArray(cloudArticles) && cloudArticles.length > 0) {
+          const aMap = new Map(localArticles.map(a => [a.id, a]));
+          cloudArticles.forEach(row => {
+            if (row && row.data && row.data.id) {
+              aMap.set(row.data.id, row.data);
+            }
+          });
+          localArticles = Array.from(aMap.values());
+          localStorage.setItem(ARTICLES_STORAGE_KEY, JSON.stringify(localArticles));
+          window.chartArticles = localArticles;
+          chartArticles = localArticles;
+        }
+
         const syncTimeEl = document.getElementById('cloudLastSyncText');
         if (syncTimeEl) {
           syncTimeEl.textContent = `Last synced at ${new Date().toLocaleTimeString()}`;
@@ -3270,21 +3975,23 @@
       const activeModels = Array.isArray(window.entryModels)
         ? window.entryModels
         : JSON.parse(localStorage.getItem(MODELS_STORAGE_KEY) || '[]');
+      const activeArticles = Array.isArray(window.chartArticles)
+        ? window.chartArticles
+        : JSON.parse(localStorage.getItem(ARTICLES_STORAGE_KEY) || '[]');
 
       window.trades = activeTrades;
       window.entryModels = activeModels;
+      window.chartArticles = activeArticles;
       trades = activeTrades;
       entryModels = activeModels;
-
-      const tradeBadge = document.getElementById('sidebarTradeCount');
-      const modelBadge = document.getElementById('sidebarModelCount');
-      if (tradeBadge) tradeBadge.textContent = String(trades.length);
-      if (modelBadge) modelBadge.textContent = String(entryModels.length);
+      chartArticles = activeArticles;
 
       if (activeSection === 'trades') {
         renderTradesDashboard();
-      } else {
+      } else if (activeSection === 'models') {
         renderModelsDashboard();
+      } else {
+        renderChartReadingDashboard();
       }
     }
 
