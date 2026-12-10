@@ -610,38 +610,38 @@
 
         <!-- 1. TRADES MENU -->
         <div class="menu-section-label">
-          <span>1. Trades Menu</span>
+          <span>Trades</span>
         </div>
         <button type="button" class="nav-item-btn active" id="navTradesDashboard" onclick="switchSection('trades')">
-          <span>📊 Trades Dashboard</span>
+          <span>📊 Dashboard</span>
           <span class="nav-badge" id="sidebarTradeCount">0</span>
         </button>
 
         <!-- 2. ENTRY MODELS MENU -->
         <div class="menu-section-label" style="margin-top:12px;">
-          <span>2. Entry Models Menu</span>
+          <span>Entry Models</span>
         </div>
         <button type="button" class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')">
-          <span>📘 Entry Models Dashboard</span>
+          <span>📘 Dashboard</span>
           <span class="nav-badge" id="sidebarModelCount">0</span>
         </button>
-
-        <div class="mt-5 pt-4 border-t border-slate-800/80 px-1 flex flex-col gap-2">
-          <button type="button" class="btn-primary w-full" onclick="openTradeModal()">+ Log New Trade</button>
-          <button type="button" class="btn-sm w-full" onclick="openModelEditor()">+ New Entry Model</button>
-        </div>
       </div>
 
-      <!-- Backup & Export Controls -->
+      <!-- Collapsible Backup & Export Controls -->
       <div class="pt-4 border-t border-slate-800/80 flex flex-col gap-1.5">
-        <div class="menu-section-label" style="padding:0 2px 4px;">Data &amp; Backup</div>
-        <button type="button" class="btn-primary btn-sm w-full justify-start" id="cloudSyncNavBtn" onclick="openCloudModal()">
-          <span>☁️ Cloud Sync</span>
-          <span id="cloudStatusDot" class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-black/30">Local</span>
+        <button type="button" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-[10.5px] font-bold uppercase tracking-wider text-slate-400 hover:text-white bg-transparent border-0" onclick="toggleBackupDrawer()">
+          <span>Data &amp; Backup</span>
+          <span id="backupToggleLabel" class="text-[10px] font-semibold text-violet-400">Hide ▲</span>
         </button>
-        <button type="button" class="btn-sm w-full justify-start" onclick="exportJSON()">💾 Export JSON Backup</button>
-        <button type="button" class="btn-sm w-full justify-start" onclick="triggerImportJSON()">📂 Import JSON Restore</button>
-        <button type="button" class="btn-sm w-full justify-start" onclick="exportCSV()">⬇ Export CSV</button>
+        <div id="backupDrawerBody" class="flex flex-col gap-1.5">
+          <button type="button" class="btn-primary btn-sm w-full justify-start" id="cloudSyncNavBtn" onclick="openCloudModal()">
+            <span>☁️ Cloud Sync</span>
+            <span id="cloudStatusDot" class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-black/30">Local</span>
+          </button>
+          <button type="button" class="btn-sm w-full justify-start" onclick="exportJSON()">💾 Export JSON Backup</button>
+          <button type="button" class="btn-sm w-full justify-start" onclick="triggerImportJSON()">📂 Import JSON Restore</button>
+          <button type="button" class="btn-sm w-full justify-start" onclick="exportCSV()">⬇ Export CSV</button>
+        </div>
         <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none;" onchange="handleImportJSONFile(event)" />
       </div>
     </aside>
@@ -652,21 +652,25 @@
         <div class="flex items-center gap-3 flex-wrap">
           <button type="button" class="mobile-sidebar-toggle btn-sm" onclick="toggleMobileSidebar()">☰ Menu</button>
           <div>
-            <h1 id="topPageTitle" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Trades Dashboard</h1>
+            <h1 id="topPageTitle" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Dashboard</h1>
             <p id="topPageSubtitle" class="text-xs text-slate-400">All trades, performance stats, equity curve, tag breakdown &amp; multi-timeframe log</p>
           </div>
         </div>
 
-        <!-- Shared Date Range Selector -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <button type="button" class="btn-sm pill-btn active" id="presetCalendarMonth" onclick="setRangePreset('calendarMonth')">Month</button>
-          <button type="button" class="btn-sm pill-btn" id="presetLast3Months" onclick="setRangePreset('last3Months')">3M</button>
-          <button type="button" class="btn-sm pill-btn" id="presetLast6Months" onclick="setRangePreset('last6Months')">6M</button>
-          <button type="button" class="btn-sm pill-btn" id="presetAllTime" onclick="setRangePreset('allTime')">All Time</button>
-          <button type="button" class="btn-sm pill-btn" id="presetCustom" onclick="setRangePreset('custom')">Custom</button>
-          <div id="customDatesBox" style="display:none;" class="flex items-center gap-1.5">
-            <input type="date" id="filterStart" onchange="renderAll()" style="width:auto; padding:4px 8px; font-size:11.5px;" />
-            <input type="date" id="filterEnd" onchange="renderAll()" style="width:auto; padding:4px 8px; font-size:11.5px;" />
+        <!-- Shared Date Range Selector + Section Action Button -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" class="btn-primary btn-sm" id="headerLogTradeBtn" onclick="openTradeModal()">+ Log New Trade</button>
+          <button type="button" class="btn-primary btn-sm" id="headerNewModelBtn" style="display:none;" onclick="openModelEditor()">+ New Entry Model</button>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" class="btn-sm pill-btn active" id="presetCalendarMonth" onclick="setRangePreset('calendarMonth')">Month</button>
+            <button type="button" class="btn-sm pill-btn" id="presetLast3Months" onclick="setRangePreset('last3Months')">3M</button>
+            <button type="button" class="btn-sm pill-btn" id="presetLast6Months" onclick="setRangePreset('last6Months')">6M</button>
+            <button type="button" class="btn-sm pill-btn" id="presetAllTime" onclick="setRangePreset('allTime')">All Time</button>
+            <button type="button" class="btn-sm pill-btn" id="presetCustom" onclick="setRangePreset('custom')">Custom</button>
+            <div id="customDatesBox" style="display:none;" class="flex items-center gap-1.5">
+              <input type="date" id="filterStart" onchange="renderAll()" style="width:auto; padding:4px 8px; font-size:11.5px;" />
+              <input type="date" id="filterEnd" onchange="renderAll()" style="width:auto; padding:4px 8px; font-size:11.5px;" />
+            </div>
           </div>
         </div>
       </header>
@@ -683,13 +687,13 @@
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <div>
                   <h2 class="text-base font-bold text-white">📈 Equity Curve &amp; Drawdown</h2>
-                  <p class="text-xs text-slate-400" id="equityRangeCaption">Cumulative PnL progression across selected range</p>
+                  <p class="text-xs text-slate-400" id="equityRangeCaption">Move cursor or touch across the curve to inspect each trade</p>
                 </div>
                 <span class="tag-pill active-mistake" style="cursor:default;">
                   Max Drawdown: <strong id="maxDrawdownStat">$0</strong>
                 </span>
               </div>
-              <div id="equityChartContainer" style="width:100%; overflow-x:auto;"></div>
+              <div id="equityChartContainer" style="width:100%; position:relative; overflow-x:auto;"></div>
             </div>
 
             <div class="term-card flex flex-col justify-between gap-3">
@@ -1125,6 +1129,7 @@
     const TRADES_STORAGE_KEY = 'tj_dark_trades_v1';
     const MODELS_STORAGE_KEY = 'tj_dark_models_v1';
     const SB_CONFIG_KEY = 'tj_supabase_cfg_v1';
+    const CHART_BUCKET_NAME = 'trade-charts';
 
     const SESSION_OPTIONS = ['London Open', 'NY Open', 'Session Overlap', 'Asian Session'];
     const MISTAKE_TAG_OPTIONS = ['A+ Execution', 'FOMO / Early Entry', 'Moved SL Early', 'Chased Move', 'No Confirmation'];
@@ -1163,13 +1168,63 @@
 
     function saveStorage(key, data) {
       try {
-        localStorage.setItem(key, JSON.stringify(data));
+        // Strip inline base64 data URLs before persisting to localStorage so storage quota never fills up
+        const sanitized = Array.isArray(data)
+          ? data.map(item => {
+              if (!item || typeof item !== 'object') return item;
+              const copy = { ...item };
+              ['htfImg', 'mtfImg', 'ltfImg', 'htfRawImg', 'mtfRawImg', 'ltfRawImg'].forEach(field => {
+                if (typeof copy[field] === 'string' && copy[field].startsWith('data:')) {
+                  copy[field] = '';
+                }
+              });
+              return copy;
+            })
+          : data;
+        localStorage.setItem(key, JSON.stringify(sanitized));
         return true;
       } catch (err) {
         console.error('Storage save failed:', err);
         showToast('Storage quota reached—export JSON backup or remove large chart images.', true);
         return false;
       }
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const [header, base64] = String(dataUrl).split(',');
+      const mimeMatch = (header || '').match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      const binary = atob(base64 || '');
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    async function uploadChartImageToSupabase(tradeId, slotKey, dataOrUrl) {
+      if (!dataOrUrl) return '';
+      if (!dataOrUrl.startsWith('data:')) return dataOrUrl;
+      if (!sbClient || !sbUser) {
+        throw new Error('Sign in to Supabase Cloud Sync before uploading chart images.');
+      }
+
+      const blob = dataUrlToBlob(dataOrUrl);
+      const ext = blob.type === 'image/png' ? 'png' : 'jpg';
+      const filePath = `${sbUser.id}/${tradeId}/${slotKey}_${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await sbClient.storage
+        .from(CHART_BUCKET_NAME)
+        .upload(filePath, blob, {
+          contentType: blob.type,
+          upsert: true
+        });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const { data } = sbClient.storage.from(CHART_BUCKET_NAME).getPublicUrl(filePath);
+      return (data && data.publicUrl) ? data.publicUrl : '';
     }
 
     function escapeHtml(str) {
@@ -1346,6 +1401,15 @@
       document.getElementById('sidebar').classList.toggle('mobile-open');
     }
 
+    function toggleBackupDrawer() {
+      const body = document.getElementById('backupDrawerBody');
+      const label = document.getElementById('backupToggleLabel');
+      if (!body || !label) return;
+      const isHidden = body.style.display === 'none';
+      body.style.display = isHidden ? 'flex' : 'none';
+      label.textContent = isHidden ? 'Hide ▲' : 'View ▼';
+    }
+
     function switchSection(section) {
       activeSection = section;
       const isTrades = section === 'trades';
@@ -1355,10 +1419,15 @@
       document.getElementById('navTradesDashboard').classList.toggle('active', isTrades);
       document.getElementById('navModelsDashboard').classList.toggle('active', !isTrades);
 
-      document.getElementById('topPageTitle').textContent = isTrades ? 'Trades Dashboard' : 'Entry Models Dashboard';
+      const logTradeBtn = document.getElementById('headerLogTradeBtn');
+      const newModelBtn = document.getElementById('headerNewModelBtn');
+      if (logTradeBtn) logTradeBtn.style.display = isTrades ? 'inline-flex' : 'none';
+      if (newModelBtn) newModelBtn.style.display = isTrades ? 'none' : 'inline-flex';
+
+      document.getElementById('topPageTitle').textContent = 'Dashboard';
       document.getElementById('topPageSubtitle').textContent = isTrades
-        ? 'All trades, performance stats, equity curve, tag breakdown & multi-timeframe log'
-        : 'Entry model analytics, checklist adherence & filtered LTF setup examples';
+        ? 'Trades overview, performance stats, interactive equity curve & multi-timeframe log'
+        : 'Entry models overview, checklist adherence & filtered LTF setup examples';
 
       document.getElementById('sidebar').classList.remove('mobile-open');
       renderAll();
@@ -1537,7 +1606,7 @@
     function renderEquityCurveSvg(orderedTrades, rangeLabel) {
       const container = document.getElementById('equityChartContainer');
       const ddStat = document.getElementById('maxDrawdownStat');
-      document.getElementById('equityRangeCaption').textContent = `${rangeLabel} • ${orderedTrades.length} trades in sequence`;
+      document.getElementById('equityRangeCaption').textContent = `${rangeLabel} • ${orderedTrades.length} trades (hover or drag to inspect)`;
 
       if (!orderedTrades.length) {
         ddStat.textContent = '$0';
@@ -1549,21 +1618,29 @@
       let peak = 0;
       let maxDd = 0;
       const pts = orderedTrades.map((t, idx) => {
-        cum += Number(t.pnl || 0);
+        const pnl = Number(t.pnl || 0);
+        cum += pnl;
         if (cum > peak) peak = cum;
         const dd = peak - cum;
         if (dd > maxDd) maxDd = dd;
-        return { idx: idx + 1, cum, pair: t.pair, date: t.date };
+        return {
+          idx: idx + 1,
+          cum,
+          pnl,
+          pair: t.pair || '—',
+          dir: t.dir || '',
+          date: t.date || ''
+        };
       });
 
       ddStat.textContent = maxDd > 0 ? `-${formatCurrency(maxDd, false)}` : '$0';
 
       const w = 820;
-      const h = 195;
+      const h = 210;
       const padL = 62;
-      const padR = 20;
-      const padT = 18;
-      const padB = 28;
+      const padR = 24;
+      const padT = 22;
+      const padB = 30;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
 
@@ -1575,26 +1652,90 @@
       const xAt = i => padL + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
       const yAt = v => padT + plotH - ((v - minV) / span) * plotH;
 
-      const poly = pts.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.cum).toFixed(1)}`).join(' ');
+      const coords = pts.map((p, i) => ({
+        ...p,
+        cx: xAt(i),
+        cy: yAt(p.cum)
+      }));
+
+      const poly = coords.map(p => `${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(' ');
+      const firstX = coords[0].cx.toFixed(1);
+      const lastX = coords[coords.length - 1].cx.toFixed(1);
+      const baseLineY = (padT + plotH).toFixed(1);
+      const areaPoints = `${firstX},${baseLineY} ${poly} ${lastX},${baseLineY}`;
       const zeroY = yAt(0).toFixed(1);
-      const last = pts[pts.length - 1];
+      const last = coords[coords.length - 1];
       const lineColor = last.cum >= 0 ? '#a78bfa' : '#f87171';
 
       container.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" style="min-width:520px; display:block;">
+        <div id="equityReadoutBar" class="mb-2 px-3 py-1.5 rounded-lg bg-slate-950/85 border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400">Latest Point (#${last.idx}): <strong class="text-white">${escapeHtml(last.pair)} ${escapeHtml(last.dir)}</strong> • ${escapeHtml(last.date)}</span>
+          <span>Trade PnL: <strong class="${last.pnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(last.pnl, true)}</strong> &nbsp;|&nbsp; Equity: <strong class="${last.cum >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(last.cum, true)}</strong></span>
+        </div>
+        <svg id="equitySvgCanvas" viewBox="0 0 ${w} ${h}" width="100%" height="${h}" style="min-width:480px; display:block; cursor:crosshair; touch-action:none;">
+          <defs>
+            <linearGradient id="eqAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="${lineColor}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <polygon points="${areaPoints}" fill="url(#eqAreaGrad)" />
           <line x1="${padL}" y1="${zeroY}" x2="${w - padR}" y2="${zeroY}" stroke="rgba(148,163,184,0.28)" stroke-dasharray="4,4" stroke-width="1.2" />
           <polyline fill="none" stroke="${lineColor}" stroke-width="2.6" stroke-linejoin="round" points="${poly}" />
-          ${pts.map((p, i) => `
-            <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.cum).toFixed(1)}" r="3.8" fill="${p.cum >= 0 ? '#22c55e' : '#ef4444'}">
-              <title>#${p.idx} ${escapeHtml(p.pair)} (${escapeHtml(p.date)}): ${formatCurrency(p.cum, true)}</title>
-            </circle>
+          <line id="eqCrosshairX" x1="${last.cx.toFixed(1)}" y1="${padT}" x2="${last.cx.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(167,139,250,0.55)" stroke-dasharray="3,3" stroke-width="1.2" />
+          <line id="eqCrosshairY" x1="${padL}" y1="${last.cy.toFixed(1)}" x2="${w - padR}" y2="${last.cy.toFixed(1)}" stroke="rgba(167,139,250,0.35)" stroke-dasharray="3,3" stroke-width="1" />
+          ${coords.map(p => `
+            <circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="3.6" fill="${p.pnl >= 0 ? '#22c55e' : '#ef4444'}" stroke="#0f121e" stroke-width="1.2" />
           `).join('')}
+          <circle id="eqFocusDot" cx="${last.cx.toFixed(1)}" cy="${last.cy.toFixed(1)}" r="6.5" fill="${last.pnl >= 0 ? '#22c55e' : '#ef4444'}" stroke="#ffffff" stroke-width="2" />
           <text x="${padL - 8}" y="${padT + 8}" text-anchor="end" font-size="10.5" fill="#94a3b8">${formatCurrency(maxV, true)}</text>
           <text x="${padL - 8}" y="${h - padB}" text-anchor="end" font-size="10.5" fill="#94a3b8">${formatCurrency(minV, true)}</text>
-          <text x="${padL}" y="${h - 8}" font-size="10.5" fill="#94a3b8">#1 (${escapeHtml(pts[0].date)})</text>
-          <text x="${w - padR}" y="${h - 8}" text-anchor="end" font-size="10.5" fill="#94a3b8">#${pts.length} (${formatCurrency(last.cum, true)})</text>
+          <text x="${padL}" y="${h - 8}" font-size="10.5" fill="#94a3b8">#1 (${escapeHtml(coords[0].date)})</text>
+          <text x="${w - padR}" y="${h - 8}" text-anchor="end" font-size="10.5" fill="#94a3b8">#${coords.length} (${formatCurrency(last.cum, true)})</text>
         </svg>
       `;
+
+      const svgEl = document.getElementById('equitySvgCanvas');
+      const readoutEl = document.getElementById('equityReadoutBar');
+      const crossX = document.getElementById('eqCrosshairX');
+      const crossY = document.getElementById('eqCrosshairY');
+      const focusDot = document.getElementById('eqFocusDot');
+
+      const updateScrubPoint = clientX => {
+        if (!svgEl || !coords.length) return;
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width) return;
+        const svgX = ((clientX - rect.left) / rect.width) * w;
+        let nearest = coords[0];
+        let minDist = Math.abs(svgX - nearest.cx);
+        for (let i = 1; i < coords.length; i++) {
+          const d = Math.abs(svgX - coords[i].cx);
+          if (d < minDist) {
+            minDist = d;
+            nearest = coords[i];
+          }
+        }
+        crossX.setAttribute('x1', nearest.cx.toFixed(1));
+        crossX.setAttribute('x2', nearest.cx.toFixed(1));
+        crossY.setAttribute('y1', nearest.cy.toFixed(1));
+        crossY.setAttribute('y2', nearest.cy.toFixed(1));
+        focusDot.setAttribute('cx', nearest.cx.toFixed(1));
+        focusDot.setAttribute('cy', nearest.cy.toFixed(1));
+        focusDot.setAttribute('fill', nearest.pnl >= 0 ? '#22c55e' : '#ef4444');
+
+        readoutEl.innerHTML = `
+          <span class="text-slate-300">Trade <strong>#${nearest.idx}</strong>: <strong class="text-white">${escapeHtml(nearest.pair)} ${escapeHtml(nearest.dir)}</strong> • <span class="text-violet-300">${escapeHtml(nearest.date)}</span></span>
+          <span>Trade PnL: <strong class="${nearest.pnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(nearest.pnl, true)}</strong> &nbsp;|&nbsp; Cumulative Equity: <strong class="${nearest.cum >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(nearest.cum, true)}</strong></span>
+        `;
+      };
+
+      svgEl.addEventListener('mousemove', e => updateScrubPoint(e.clientX));
+      svgEl.addEventListener('touchstart', e => {
+        if (e.touches && e.touches[0]) updateScrubPoint(e.touches[0].clientX);
+      }, { passive: true });
+      svgEl.addEventListener('touchmove', e => {
+        if (e.touches && e.touches[0]) updateScrubPoint(e.touches[0].clientX);
+      }, { passive: true });
     }
 
     function renderTagFilterChips() {
@@ -2103,7 +2244,7 @@
       document.getElementById('tradeModalBackdrop').classList.remove('open');
     }
 
-    function saveTrade() {
+    async function saveTrade() {
       const id = document.getElementById('tradeId').value;
       const pair = document.getElementById('tPair').value.trim().toUpperCase();
       const dir = document.getElementById('tDir').value;
@@ -2116,8 +2257,52 @@
         return;
       }
 
+      const tradeRecordId = id || 'tr_' + Date.now();
+      let htfComposedUrl = slotState.htf.composedSrc || slotState.htf.rawSrc || '';
+      let mtfComposedUrl = slotState.mtf.composedSrc || slotState.mtf.rawSrc || '';
+      let ltfComposedUrl = slotState.ltf.composedSrc || slotState.ltf.rawSrc || '';
+      let htfRawUrl = slotState.htf.rawSrc || '';
+      let mtfRawUrl = slotState.mtf.rawSrc || '';
+      let ltfRawUrl = slotState.ltf.rawSrc || '';
+
+      try {
+        if (htfRawUrl && htfRawUrl.startsWith('data:')) {
+          showToast('Uploading charts to Supabase Storage...');
+          htfRawUrl = await uploadChartImageToSupabase(tradeRecordId, 'htf_raw', htfRawUrl);
+        }
+        if (htfComposedUrl && htfComposedUrl.startsWith('data:')) {
+          htfComposedUrl = (slotState.htf.shapes && slotState.htf.shapes.length > 0)
+            ? await uploadChartImageToSupabase(tradeRecordId, 'htf_annotated', htfComposedUrl)
+            : htfRawUrl;
+        }
+
+        if (mtfRawUrl && mtfRawUrl.startsWith('data:')) {
+          showToast('Uploading charts to Supabase Storage...');
+          mtfRawUrl = await uploadChartImageToSupabase(tradeRecordId, 'mtf_raw', mtfRawUrl);
+        }
+        if (mtfComposedUrl && mtfComposedUrl.startsWith('data:')) {
+          mtfComposedUrl = (slotState.mtf.shapes && slotState.mtf.shapes.length > 0)
+            ? await uploadChartImageToSupabase(tradeRecordId, 'mtf_annotated', mtfComposedUrl)
+            : mtfRawUrl;
+        }
+
+        if (ltfRawUrl && ltfRawUrl.startsWith('data:')) {
+          showToast('Uploading charts to Supabase Storage...');
+          ltfRawUrl = await uploadChartImageToSupabase(tradeRecordId, 'ltf_raw', ltfRawUrl);
+        }
+        if (ltfComposedUrl && ltfComposedUrl.startsWith('data:')) {
+          ltfComposedUrl = (slotState.ltf.shapes && slotState.ltf.shapes.length > 0)
+            ? await uploadChartImageToSupabase(tradeRecordId, 'ltf_annotated', ltfComposedUrl)
+            : ltfRawUrl;
+        }
+      } catch (uploadErr) {
+        console.error('Chart upload failed:', uploadErr);
+        showToast(uploadErr.message || 'Chart upload failed—create a public "trade-charts" bucket in Supabase.', true);
+        return;
+      }
+
       const record = {
-        id: id || 'tr_' + Date.now(),
+        id: tradeRecordId,
         pair,
         dir,
         date,
@@ -2131,12 +2316,12 @@
         htf: document.getElementById('tHtfNotes').value,
         mtf: document.getElementById('tMtfNotes').value,
         ltf: document.getElementById('tLtfNotes').value,
-        htfImg: slotState.htf.composedSrc || slotState.htf.rawSrc || '',
-        mtfImg: slotState.mtf.composedSrc || slotState.mtf.rawSrc || '',
-        ltfImg: slotState.ltf.composedSrc || slotState.ltf.rawSrc || '',
-        htfRawImg: slotState.htf.rawSrc || '',
-        mtfRawImg: slotState.mtf.rawSrc || '',
-        ltfRawImg: slotState.ltf.rawSrc || '',
+        htfImg: htfComposedUrl,
+        mtfImg: mtfComposedUrl,
+        ltfImg: ltfComposedUrl,
+        htfRawImg: htfRawUrl,
+        mtfRawImg: mtfRawUrl,
+        ltfRawImg: ltfRawUrl,
         htfShapes: slotState.htf.shapes || [],
         mtfShapes: slotState.mtf.shapes || [],
         ltfShapes: slotState.ltf.shapes || []
@@ -2153,7 +2338,8 @@
       if (!saveStorage(TRADES_STORAGE_KEY, trades)) return;
       closeTradeModal();
       renderAll();
-      showToast(id ? 'Trade updated.' : 'Trade saved.');
+      showToast(id ? 'Trade updated & synced.' : 'Trade saved & uploaded.');
+      if (sbClient && sbUser) syncNowFromCloud(false);
     }
 
     function deleteTrade() {
@@ -2162,6 +2348,9 @@
       trades = trades.filter(x => x.id !== id);
       window.trades = trades;
       saveStorage(TRADES_STORAGE_KEY, trades);
+      if (sbClient && sbUser) {
+        sbClient.from('trades').delete().eq('id', id).eq('user_id', sbUser.id).then(() => {});
+      }
       closeTradeModal();
       renderAll();
       showToast('Trade deleted.');
@@ -2236,6 +2425,7 @@
       closeModelEditor();
       renderAll();
       showToast('Entry Model saved.');
+      if (sbClient && sbUser) syncNowFromCloud(false);
     }
 
     function deleteModel() {
@@ -2244,6 +2434,9 @@
       entryModels = entryModels.filter(x => x.id !== id);
       window.entryModels = entryModels;
       saveStorage(MODELS_STORAGE_KEY, entryModels);
+      if (sbClient && sbUser) {
+        sbClient.from('entry_models').delete().eq('id', id).eq('user_id', sbUser.id).then(() => {});
+      }
       closeModelEditor();
       renderAll();
       showToast('Entry Model deleted.');
@@ -2303,6 +2496,7 @@
 
     function renderShapesOnImage(rawSrc, shapes, doneCb) {
       const img = new Image();
+      img.crossOrigin = 'anonymous';
       img.onload = () => {
         const off = document.createElement('canvas');
         off.width = img.naturalWidth || img.width;
@@ -2310,8 +2504,14 @@
         const octx = off.getContext('2d');
         octx.drawImage(img, 0, 0, off.width, off.height);
         shapes.forEach(sh => paintShape(octx, off.width, off.height, sh));
-        doneCb(off.toDataURL('image/jpeg', 0.88));
+        try {
+          doneCb(off.toDataURL('image/jpeg', 0.88));
+        } catch (err) {
+          console.warn('Canvas export fallback to original URL:', err);
+          doneCb(rawSrc);
+        }
       };
+      img.onerror = () => doneCb(rawSrc);
       img.src = rawSrc;
     }
 
@@ -2323,14 +2523,16 @@
       document.getElementById('studioTitle').textContent = `${tf.toUpperCase()} Chart Studio`;
 
       const img = new Image();
+      img.crossOrigin = 'anonymous';
       img.onload = () => {
         studioImg = img;
         const maxW = Math.min(window.innerWidth * 0.85, 1240);
-        const maxH = Math.min(window.innerHeight * 0.74, 720);
-        const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1);
-        canvas.width = Math.max(300, Math.round(img.naturalWidth * scale));
-        canvas.height = Math.max(200, Math.round(img.naturalHeight * scale));
+        const maxH = Math.min(window.innerHeight * 0.78, 760);
+        const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+        canvas.width = Math.round(img.width * ratio);
+        canvas.height = Math.round(img.height * ratio);
         resetView();
+        setTool('pan');
         redrawStudio();
         document.getElementById('studioBackdrop').classList.add('open');
       };
@@ -2622,6 +2824,7 @@
         sbClient.auth.onAuthStateChange((_event, session) => {
           sbUser = (session && session.user) ? session.user : null;
           updateCloudBadge();
+          if (sbUser) syncNowFromCloud(false);
         });
 
         updateCloudBadge();
