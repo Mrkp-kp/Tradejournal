@@ -38,6 +38,8 @@
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
       background:
         radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.14), transparent 36%),
         radial-gradient(circle at 85% 18%, rgba(79, 70, 229, 0.12), transparent 40%),
@@ -108,20 +110,8 @@
     }
 
     .brand-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-muted);
-    }
-
-    .menu-section-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #64748b;
-      padding: 10px 10px 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     .nav-item-btn {
@@ -130,17 +120,17 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 10px;
       background: transparent;
       border: 1px solid transparent;
       color: #cbd5e1;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
       transition: all 0.15s ease;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .nav-item-btn:hover {
@@ -155,20 +145,6 @@
       box-shadow: inset 3px 0 0 #8b5cf6;
     }
 
-    .nav-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-    }
-
-    .nav-item-btn.active .nav-badge {
-      background: rgba(139, 92, 246, 0.3);
-      color: #ede9fe;
-    }
-
     .main-column {
       flex: 1;
       min-width: 0;
@@ -180,22 +156,22 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(10, 12, 20, 0.84);
+      background: rgba(10, 12, 20, 0.88);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 12px 24px;
+      padding: 14px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
     .workspace-container {
       width: 100%;
       max-width: 1320px;
       margin: 0 auto;
-      padding: 22px 24px 80px;
+      padding: 24px 24px 84px;
     }
 
     /* Terminal Cards & Surfaces */
@@ -203,7 +179,7 @@
       background: linear-gradient(180deg, rgba(20, 24, 38, 0.92) 0%, rgba(15, 18, 30, 0.96) 100%);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
-      padding: 16px 18px;
+      padding: 18px 20px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
     }
 
@@ -213,16 +189,16 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
     }
 
     .kpi-card {
       background: linear-gradient(160deg, rgba(24, 28, 45, 0.95) 0%, rgba(14, 17, 29, 0.98) 100%);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
-      padding: 15px 16px;
+      padding: 16px 18px;
       position: relative;
       overflow: hidden;
     }
@@ -237,25 +213,25 @@
     }
 
     .kpi-label {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--text-muted);
     }
 
     .kpi-value {
-      font-size: 23px;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-top: 5px;
+      letter-spacing: -0.015em;
+      margin-top: 6px;
       color: #fff;
     }
 
     .kpi-sub {
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: var(--text-muted);
-      margin-top: 3px;
+      margin-top: 4px;
     }
 
     .pos-text { color: var(--win); }
@@ -266,13 +242,13 @@
     button, .btn-ui {
       cursor: pointer;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 600;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-card-elevated);
       color: #e2e8f0;
-      padding: 7px 12px;
+      padding: 9px 14px;
       transition: all 0.14s ease;
       display: inline-flex;
       align-items: center;
@@ -310,9 +286,9 @@
     }
 
     .btn-sm {
-      padding: 5px 10px;
-      font-size: 11.5px;
-      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 9px;
     }
 
     .pill-btn.active {
@@ -323,27 +299,38 @@
 
     input, select, textarea {
       width: 100%;
-      padding: 8px 11px;
-      border-radius: 9px;
+      padding: 10px 13px;
+      border-radius: 10px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-input);
-      color: var(--text-main);
+      color: #f8fafc;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 14px;
+      line-height: 1.55;
       outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #64748b;
+      font-size: 14px;
     }
 
     input:focus, select:focus, textarea:focus {
       border-color: var(--accent-violet);
-      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25);
     }
 
     label {
       display: block;
-      font-size: 11.5px;
+      font-size: 13.5px;
       font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 5px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
     }
 
     /* Calendar Grid */
@@ -353,10 +340,10 @@
       background: rgba(23, 27, 45, 0.9);
       border-bottom: 1px solid var(--border-subtle);
       text-align: center;
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text-muted);
-      padding: 9px 0;
+      padding: 10px 0;
     }
 
     .cal-days {
@@ -365,13 +352,13 @@
     }
 
     .cal-cell {
-      min-height: 118px;
+      min-height: 132px;
       border-right: 1px solid var(--border-subtle);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 6px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       background: rgba(14, 17, 29, 0.72);
     }
 
@@ -388,16 +375,36 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: var(--text-muted);
+      gap: 4px;
+    }
+
+    .cal-day-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+    }
+
+    .cal-limit-flag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
     }
 
     .cal-trade-chip {
       border: 1px solid rgba(148, 163, 184, 0.16);
-      background: rgba(25, 30, 50, 0.9);
+      background: rgba(25, 30, 50, 0.92);
       border-radius: 8px;
-      padding: 5px 7px;
-      font-size: 11.5px;
+      padding: 6px 8px;
+      font-size: 12.5px;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
@@ -411,13 +418,13 @@
     .tag-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      font-size: 11px;
+      gap: 5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
-      background: rgba(23, 27, 45, 0.85);
+      background: rgba(23, 27, 45, 0.88);
       color: #cbd5e1;
       cursor: pointer;
       transition: all 0.12s ease;
@@ -445,25 +452,26 @@
     .term-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 14px;
       text-align: left;
     }
 
     .term-table th {
       background: rgba(23, 27, 45, 0.95);
       color: var(--text-muted);
-      font-size: 11px;
+      font-size: 12.5px;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       font-weight: 700;
-      padding: 11px 14px;
+      padding: 13px 14px;
       border-bottom: 1px solid var(--border-subtle);
     }
 
     .term-table td {
-      padding: 11px 14px;
+      padding: 13px 14px;
       border-bottom: 1px solid var(--border-subtle);
       vertical-align: middle;
+      font-size: 14px;
     }
 
     .term-table tr:last-child td {
@@ -484,7 +492,7 @@
       z-index: 80;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
     }
 
     .modal-backdrop.open {
@@ -496,11 +504,11 @@
       border: 1px solid rgba(139, 92, 246, 0.32);
       color: var(--text-main);
       width: 100%;
-      max-width: 920px;
+      max-width: 960px;
       max-height: 92vh;
       overflow-y: auto;
       border-radius: 16px;
-      padding: 22px;
+      padding: 24px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
@@ -524,7 +532,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 16px;
+      padding: 12px 16px;
       background: #0f121e;
       border-bottom: 1px solid var(--border-subtle);
     }
@@ -548,13 +556,13 @@
       background: #1e1b4b;
       border: 1px solid rgba(167, 139, 250, 0.5);
       color: #fff;
-      padding: 10px 16px;
+      padding: 12px 16px;
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 600;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
       display: none;
-      max-width: 360px;
+      max-width: 380px;
     }
 
     .toast-msg.show {
@@ -586,11 +594,11 @@
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
       }
       .cal-cell {
-        min-height: 86px;
-        padding: 4px;
+        min-height: 98px;
+        padding: 6px;
       }
       .workspace-container {
-        padding: 16px 14px 72px;
+        padding: 18px 14px 76px;
       }
     }
   </style>
@@ -609,34 +617,22 @@
         </div>
 
         <!-- 1. TRADES MENU -->
-        <div class="menu-section-label">
-          <span>Trades</span>
-        </div>
-        <button type="button" class="nav-item-btn active" id="navTradesDashboard" onclick="switchSection('trades')">
-          <span>📊 Dashboard</span>
-          <span class="nav-badge" id="sidebarTradeCount">0</span>
-        </button>
+        <button type="button" class="nav-item-btn active" id="navTradesDashboard" onclick="switchSection('trades')">Trades</button>
 
         <!-- 2. ENTRY MODELS MENU -->
-        <div class="menu-section-label" style="margin-top:12px;">
-          <span>Entry Models</span>
-        </div>
-        <button type="button" class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')">
-          <span>📘 Dashboard</span>
-          <span class="nav-badge" id="sidebarModelCount">0</span>
-        </button>
+        <button type="button" class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')">Entry Models</button>
       </div>
 
       <!-- Collapsible Backup & Export Controls -->
-      <div class="pt-4 border-t border-slate-800/80 flex flex-col gap-1.5">
-        <button type="button" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-[10.5px] font-bold uppercase tracking-wider text-slate-400 hover:text-white bg-transparent border-0" onclick="toggleBackupDrawer()">
+      <div class="pt-4 border-t border-slate-800/80 flex flex-col gap-2">
+        <button type="button" class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white bg-transparent border-0" onclick="toggleBackupDrawer()">
           <span>Data &amp; Backup</span>
-          <span id="backupToggleLabel" class="text-[10px] font-semibold text-violet-400">Hide ▲</span>
+          <span id="backupToggleLabel" class="text-xs font-semibold text-violet-400">Hide ▲</span>
         </button>
-        <div id="backupDrawerBody" class="flex flex-col gap-1.5">
+        <div id="backupDrawerBody" class="flex flex-col gap-2">
           <button type="button" class="btn-primary btn-sm w-full justify-start" id="cloudSyncNavBtn" onclick="openCloudModal()">
             <span>☁️ Cloud Sync</span>
-            <span id="cloudStatusDot" class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-black/30">Local</span>
+            <span id="cloudStatusDot" class="ml-auto text-xs px-2 py-0.5 rounded bg-black/30">Local</span>
           </button>
           <button type="button" class="btn-sm w-full justify-start" onclick="exportJSON()">💾 Export JSON Backup</button>
           <button type="button" class="btn-sm w-full justify-start" onclick="triggerImportJSON()">📂 Import JSON Restore</button>
@@ -652,8 +648,8 @@
         <div class="flex items-center gap-3 flex-wrap">
           <button type="button" class="mobile-sidebar-toggle btn-sm" onclick="toggleMobileSidebar()">☰ Menu</button>
           <div>
-            <h1 id="topPageTitle" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Dashboard</h1>
-            <p id="topPageSubtitle" class="text-xs text-slate-400">All trades, performance stats, equity curve, tag breakdown &amp; multi-timeframe log</p>
+            <h1 id="topPageTitle" class="text-xl font-extrabold tracking-tight text-white">Dashboard</h1>
+            <p id="topPageSubtitle" class="text-sm text-slate-400">Trades overview, performance stats, interactive equity curve &amp; multi-timeframe log</p>
           </div>
         </div>
 
@@ -668,8 +664,8 @@
             <button type="button" class="btn-sm pill-btn" id="presetAllTime" onclick="setRangePreset('allTime')">All Time</button>
             <button type="button" class="btn-sm pill-btn" id="presetCustom" onclick="setRangePreset('custom')">Custom</button>
             <div id="customDatesBox" style="display:none;" class="flex items-center gap-1.5">
-              <input type="date" id="filterStart" onchange="renderAll()" style="width:auto; padding:4px 8px; font-size:11.5px;" />
-              <input type="date" id="filterEnd" onchange="renderAll()" style="width:auto; padding:4px 8px; font-size:11.5px;" />
+              <input type="date" id="filterStart" onchange="renderAll()" style="width:auto; padding:6px 10px; font-size:13px;" />
+              <input type="date" id="filterEnd" onchange="renderAll()" style="width:auto; padding:6px 10px; font-size:13px;" />
             </div>
           </div>
         </div>
@@ -678,16 +674,16 @@
       <main class="workspace-container">
         <!-- ==================== SECTION 1: TRADES DASHBOARD ==================== -->
         <section id="tradesSection" aria-label="Trades Dashboard">
-          <!-- Primary & Secondary KPI Stats -->
+          <!-- Primary & Risk KPI Stats -->
           <div class="kpi-grid" id="tradesKpiGrid"></div>
 
           <!-- Equity Curve + Session & Mistake Tag Analytics -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
             <div class="term-card lg:col-span-2">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
                   <h2 class="text-base font-bold text-white">📈 Equity Curve &amp; Drawdown</h2>
-                  <p class="text-xs text-slate-400" id="equityRangeCaption">Move cursor or touch across the curve to inspect each trade</p>
+                  <p class="text-sm text-slate-400" id="equityRangeCaption">Move cursor or touch across the curve to inspect each trade</p>
                 </div>
                 <span class="tag-pill active-mistake" style="cursor:default;">
                   Max Drawdown: <strong id="maxDrawdownStat">$0</strong>
@@ -696,20 +692,21 @@
               <div id="equityChartContainer" style="width:100%; position:relative; overflow-x:auto;"></div>
             </div>
 
-            <div class="term-card flex flex-col justify-between gap-3">
+            <div class="term-card flex flex-col justify-between gap-4">
               <div>
                 <h2 class="text-base font-bold text-white">🏷️ Sessions &amp; Execution Tags</h2>
-                <p class="text-xs text-slate-400 mb-3">Click a session or execution tag to filter trades</p>
+                <p class="text-sm text-slate-400 mb-3">Click a session or execution tag to filter trades</p>
                 <div class="mb-3">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Sessions</div>
-                  <div class="flex flex-wrap gap-1.5" id="sessionFilterChips"></div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Sessions</div>
+                  <div class="flex flex-wrap gap-2" id="sessionFilterChips"></div>
                 </div>
-                <div>
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Execution / Mistake Tags</div>
-                  <div class="flex flex-wrap gap-1.5" id="mistakeFilterChips"></div>
+                <div class="mb-3">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Execution / Mistake Tags</div>
+                  <div class="flex flex-wrap gap-2" id="mistakeFilterChips"></div>
                 </div>
+                <div id="tagPerformanceSummary" class="mt-3 pt-3 border-t border-slate-800/80 flex flex-col gap-1.5 text-sm"></div>
               </div>
-              <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 text-sm text-slate-400">
                 <span id="activeFilterReadout">No tag filter active</span>
                 <button type="button" class="btn-sm" onclick="clearTradeFilters()">Reset</button>
               </div>
@@ -717,7 +714,7 @@
           </div>
 
           <!-- Calendar & Month Navigation -->
-          <div class="term-card mb-5" style="padding:0; overflow:hidden;">
+          <div class="term-card mb-6" style="padding:0; overflow:hidden;">
             <div class="p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2 flex-wrap">
                 <button type="button" class="btn-sm" onclick="changeMonth(-1)">◀ Prev</button>
@@ -725,7 +722,10 @@
                 <button type="button" class="btn-sm" onclick="changeMonth(1)">Next ▶</button>
                 <button type="button" class="btn-sm" onclick="goToday()">Today</button>
               </div>
-              <button type="button" class="btn-primary btn-sm" onclick="openTradeModal()">+ Add Trade</button>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs text-slate-400">Daily Limit: <strong class="text-rose-300">Max 2 Losses / Day</strong></span>
+                <button type="button" class="btn-primary btn-sm" onclick="openTradeModal()">+ Add Trade</button>
+              </div>
             </div>
             <div class="cal-weekdays">
               <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
@@ -735,10 +735,18 @@
 
           <!-- Filtered Trade Log Table -->
           <div class="term-card" style="padding:0; overflow:hidden;">
-            <div class="p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-base font-bold text-white">📋 Filtered Trade Log</h2>
-                <p class="text-xs text-slate-400" id="tradeLogCaption">Click any row to edit notes, tags, or HTF/MTF/LTF charts</p>
+                <p class="text-sm text-slate-400" id="tradeLogCaption">Click Review to inspect charts &amp; notes, or Edit to modify</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <select id="logOutcomeFilter" onchange="renderTradesDashboard()" style="width:auto; padding:7px 12px; font-size:13.5px;">
+                  <option value="all">All Trades</option>
+                  <option value="wins">Wins Only</option>
+                  <option value="losses">Losses Only</option>
+                  <option value="missing_charts">Missing Charts</option>
+                </select>
               </div>
             </div>
             <div style="overflow-x:auto;">
@@ -753,6 +761,7 @@
                     <th>R:R</th>
                     <th>PnL ($)</th>
                     <th>Tags</th>
+                    <th>Review</th>
                   </tr>
                 </thead>
                 <tbody id="tradeLogTableBody"></tbody>
@@ -888,65 +897,91 @@
         </div>
         <div>
           <label for="tModelId">Entry Model</label>
-          <select id="tModelId" onchange="renderTradeChecklistInModal()"></select>
+          <select id="tModelId" onchange="renderTradeChecklistInModal()">
+            <option value="">— No Entry Model —</option>
+          </select>
         </div>
+      <div id="modalChecklistBox" style="display:none;" class="mb-4 p-4 rounded-xl bg-slate-950/75 border border-slate-800">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span id="modalChecklistTitle" class="text-sm font-bold text-violet-300">Model Checklist</span>
+          <span id="modalChecklistRatio" class="text-sm font-bold text-slate-300">0/0</span>
+        </div>
+        <div id="modalChecklistList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
+
+      <div id="dailyLossLimitWarning" style="display:none;" class="mb-4 p-3.5 rounded-xl bg-rose-950/45 border border-rose-700/50 text-sm text-rose-200"></div>
 
       <div class="mb-4">
         <label>Execution &amp; Mistake Tags</label>
-        <div class="flex flex-wrap gap-1.5" id="modalTradeTags"></div>
+        <div id="modalTradeTags" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <div id="modalChecklistBox" class="mb-4 p-3 rounded-xl bg-slate-900/80 border border-slate-800" style="display:none;">
-        <div class="flex items-center justify-between text-xs font-bold text-slate-300 mb-2">
-          <span id="modalChecklistTitle">Model Checklist</span>
-          <span id="modalChecklistRatio" class="text-violet-400">0/0</span>
-        </div>
-        <div id="modalChecklistList" class="flex flex-col gap-1.5"></div>
-      </div>
-
-      <div class="mb-4">
+      <div class="mb-5">
         <label for="tSituation">Setup Situation / Summary</label>
-        <input type="text" id="tSituation" placeholder="e.g., Sweep of London session low into 1H demand with 5m BOS..." />
+        <textarea id="tSituation" rows="2" style="min-height:72px;" placeholder="e.g., Sweep of London session low into 1H demand with 5m BOS..."></textarea>
       </div>
 
-      <!-- HTF / MTF / LTF Slots -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-          <div class="text-xs font-bold text-violet-300 mb-1.5">HTF Chart &amp; Notes</div>
-          <textarea id="tHtfNotes" placeholder="Higher timeframe bias..." style="min-height:68px; margin-bottom:8px;"></textarea>
-          <input type="file" id="t_htfFile" accept="image/*" onchange="handleSlotFile(event, 'htf')" class="text-xs" />
-          <div id="t_htfBox" style="display:none;" class="mt-2">
-            <img id="t_htfPreview" alt="HTF preview" class="w-full max-h-36 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('htf')" />
-            <div class="flex gap-2 mt-1.5">
-              <button type="button" class="btn-sm" onclick="openStudio('htf')">✏️ Draw / Zoom</button>
-              <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('htf')">Remove</button>
+      <!-- HTF / MTF / LTF Slots (Stacked Wide Layout for Clear Note Reading) -->
+      <div class="flex flex-col gap-4 mb-5">
+        <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-sm font-bold text-violet-300">HTF Chart &amp; Notes</span>
+            <input type="file" id="t_htfFile" accept="image/*" onchange="handleSlotFile(event, 'htf')" style="width:auto; padding:6px 10px; font-size:13px;" />
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-7">
+              <textarea id="tHtfNotes" rows="5" placeholder="Write higher timeframe bias, liquidity targets, and narrative clearly..."></textarea>
+            </div>
+            <div class="lg:col-span-5">
+              <div id="t_htfBox" style="display:none;" class="p-2 rounded-xl bg-slate-950/90 border border-slate-800">
+                <img id="t_htfPreview" alt="HTF preview" class="w-full max-h-56 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('htf')" />
+                <div class="flex gap-2 mt-2">
+                  <button type="button" class="btn-sm flex-1" onclick="openStudio('htf')">✏️ Draw / Zoom</button>
+                  <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('htf')">Remove</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-          <div class="text-xs font-bold text-indigo-300 mb-1.5">MTF Chart &amp; Notes</div>
-          <textarea id="tMtfNotes" placeholder="Medium timeframe POI &amp; structure..." style="min-height:68px; margin-bottom:8px;"></textarea>
-          <input type="file" id="t_mtfFile" accept="image/*" onchange="handleSlotFile(event, 'mtf')" class="text-xs" />
-          <div id="t_mtfBox" style="display:none;" class="mt-2">
-            <img id="t_mtfPreview" alt="MTF preview" class="w-full max-h-36 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('mtf')" />
-            <div class="flex gap-2 mt-1.5">
-              <button type="button" class="btn-sm" onclick="openStudio('mtf')">✏️ Draw / Zoom</button>
-              <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('mtf')">Remove</button>
+        <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-sm font-bold text-indigo-300">MTF Chart &amp; Notes</span>
+            <input type="file" id="t_mtfFile" accept="image/*" onchange="handleSlotFile(event, 'mtf')" style="width:auto; padding:6px 10px; font-size:13px;" />
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-7">
+              <textarea id="tMtfNotes" rows="5" placeholder="Write medium timeframe POI, structure shifts, and confirmations..."></textarea>
+            </div>
+            <div class="lg:col-span-5">
+              <div id="t_mtfBox" style="display:none;" class="p-2 rounded-xl bg-slate-950/90 border border-slate-800">
+                <img id="t_mtfPreview" alt="MTF preview" class="w-full max-h-56 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('mtf')" />
+                <div class="flex gap-2 mt-2">
+                  <button type="button" class="btn-sm flex-1" onclick="openStudio('mtf')">✏️ Draw / Zoom</button>
+                  <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('mtf')">Remove</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
-          <div class="text-xs font-bold text-emerald-300 mb-1.5">LTF Chart &amp; Execution</div>
-          <textarea id="tLtfNotes" placeholder="Lower timeframe entry &amp; management..." style="min-height:68px; margin-bottom:8px;"></textarea>
-          <input type="file" id="t_ltfFile" accept="image/*" onchange="handleSlotFile(event, 'ltf')" class="text-xs" />
-          <div id="t_ltfBox" style="display:none;" class="mt-2">
-            <img id="t_ltfPreview" alt="LTF preview" class="w-full max-h-36 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('ltf')" />
-            <div class="flex gap-2 mt-1.5">
-              <button type="button" class="btn-sm" onclick="openStudio('ltf')">✏️ Draw / Zoom</button>
-              <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('ltf')">Remove</button>
+        <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-sm font-bold text-emerald-300">LTF Chart &amp; Execution</span>
+            <input type="file" id="t_ltfFile" accept="image/*" onchange="handleSlotFile(event, 'ltf')" style="width:auto; padding:6px 10px; font-size:13px;" />
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-7">
+              <textarea id="tLtfNotes" rows="5" placeholder="Write lower timeframe entry trigger, stop placement, and management..."></textarea>
+            </div>
+            <div class="lg:col-span-5">
+              <div id="t_ltfBox" style="display:none;" class="p-2 rounded-xl bg-slate-950/90 border border-slate-800">
+                <img id="t_ltfPreview" alt="LTF preview" class="w-full max-h-56 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('ltf')" />
+                <div class="flex gap-2 mt-2">
+                  <button type="button" class="btn-sm flex-1" onclick="openStudio('ltf')">✏️ Draw / Zoom</button>
+                  <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('ltf')">Remove</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -992,20 +1027,39 @@
         <textarea id="mEntrySl" placeholder="Entry trigger, invalidation / stop placement, target logic..."></textarea>
       </div>
 
-      <div class="mb-4">
-        <label>Checklist Conditions (Up to 4)</label>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input type="text" id="mCond1" placeholder="Condition 1" />
-          <input type="text" id="mCond2" placeholder="Condition 2" />
-          <input type="text" id="mCond3" placeholder="Condition 3" />
-          <input type="text" id="mCond4" placeholder="Condition 4" />
+      <div class="mb-5">
+        <label>Model Checklist Conditions (Up to 4)</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="mCond1" placeholder="Condition 1 (e.g., HTF bias aligned)" />
+          <input type="text" id="mCond2" placeholder="Condition 2 (e.g., Key level tapped)" />
+          <input type="text" id="mCond3" placeholder="Condition 3 (e.g., LTF confirmation)" />
+          <input type="text" id="mCond4" placeholder="Condition 4 (e.g., Session & risk rules met)" />
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
         <button type="button" onclick="closeModelEditor()">Cancel</button>
-        <button type="button" class="btn-primary" onclick="saveModel()">Save Entry Model</button>
+        <button type="button" class="btn-primary" onclick="saveModel()">Save Model</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUICK TRADE REVIEW MODAL (READ-ONLY) ==================== -->
+  <div class="modal-backdrop" id="tradeReviewBackdrop" onclick="if(event.target===this) closeTradeReviewModal()">
+    <div class="modal-panel" style="max-width:980px;">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+        <div>
+          <h2 id="reviewTitle" class="text-lg font-bold text-white">Trade Review</h2>
+          <p id="reviewMeta" class="text-sm text-slate-400"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn-sm" id="reviewEditBtn">✎ Edit Trade</button>
+          <button type="button" class="btn-sm" onclick="closeTradeReviewModal()">✕</button>
+        </div>
+      </div>
+
+      <div id="reviewSummaryBlock" class="p-4 rounded-xl bg-slate-950/75 border border-slate-800 mb-4 text-sm text-slate-200"></div>
+      <div id="reviewTimeframesBlock" class="flex flex-col gap-4"></div>
     </div>
   </div>
 
@@ -1139,6 +1193,7 @@
     let activeRangePreset = 'calendarMonth';
     let selectedSessionFilter = '';
     let selectedMistakeFilter = '';
+    let reviewingTradeId = null;
     let toastTimer = null;
     let pendingJsonData = null;
 
@@ -1536,23 +1591,41 @@
 
       const ordered = [...filtered].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       let bestWin = 0;
+      let biggestLoss = 0;
       ordered.forEach(t => {
         const p = Number(t.pnl || 0);
         if (p > bestWin) bestWin = p;
+        if (p < biggestLoss) biggestLoss = p;
       });
 
       const byDay = {};
+      const lossCountByDay = {};
+      const tradeCountByDay = {};
       ordered.forEach(t => {
-        byDay[t.date] = (byDay[t.date] || 0) + Number(t.pnl || 0);
+        const d = t.date || '';
+        const p = Number(t.pnl || 0);
+        byDay[d] = (byDay[d] || 0) + p;
+        tradeCountByDay[d] = (tradeCountByDay[d] || 0) + 1;
+        if (p < 0) lossCountByDay[d] = (lossCountByDay[d] || 0) + 1;
       });
+
       let bestDayVal = 0;
       let bestDayDate = '';
+      let worstDayVal = 0;
+      let worstDayDate = '';
       Object.entries(byDay).forEach(([d, val]) => {
         if (val > bestDayVal) {
           bestDayVal = val;
           bestDayDate = d;
         }
+        if (val < worstDayVal) {
+          worstDayVal = val;
+          worstDayDate = d;
+        }
       });
+
+      const daysOverTwoLossLimit = Object.values(lossCountByDay).filter(c => c >= 2).length;
+      const daysBreachedThreePlus = Object.values(lossCountByDay).filter(c => c > 2).length;
 
       let currentStreak = 0;
       for (let i = ordered.length - 1; i >= 0; i--) {
@@ -1595,12 +1668,35 @@
           <div class="kpi-value pos-text">${bestWin > 0 ? formatCurrency(bestWin, true) : '$0'}</div>
           <div class="kpi-sub">Best Day: ${bestDayVal > 0 ? `${formatCurrency(bestDayVal, true)} (${bestDayDate})` : '—'}</div>
         </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Biggest Loss / Worst Day</div>
+          <div class="kpi-value ${biggestLoss < 0 ? 'neg-text' : ''}">${biggestLoss < 0 ? formatCurrency(biggestLoss, true) : '$0'}</div>
+          <div class="kpi-sub">Worst Day: ${worstDayVal < 0 ? `${formatCurrency(worstDayVal, true)} (${worstDayDate}, ${tradeCountByDay[worstDayDate] || 0} trades)` : '—'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">2-Loss Daily Limit</div>
+          <div class="kpi-value ${daysBreachedThreePlus > 0 ? 'neg-text' : (daysOverTwoLossLimit > 0 ? 'text-amber-300' : 'pos-text')}">${daysOverTwoLossLimit} Day${daysOverTwoLossLimit === 1 ? '' : 's'}</div>
+          <div class="kpi-sub">${daysBreachedThreePlus > 0 ? `${daysBreachedThreePlus} day(s) went past 2 losses` : 'Hit or reached 2 losses/day'}</div>
+        </div>
       `;
 
+      const outcomeFilterEl = document.getElementById('logOutcomeFilter');
+      const outcomeMode = outcomeFilterEl ? outcomeFilterEl.value : 'all';
+      const tableRows = ordered.filter(t => {
+        const p = Number(t.pnl || 0);
+        if (outcomeMode === 'wins' && !(p > 0)) return false;
+        if (outcomeMode === 'losses' && !(p < 0)) return false;
+        if (outcomeMode === 'missing_charts') {
+          const hasAnyChart = Boolean(t.htfImg || t.htfRawImg || t.mtfImg || t.mtfRawImg || t.ltfImg || t.ltfRawImg);
+          if (hasAnyChart) return false;
+        }
+        return true;
+      });
+
       renderEquityCurveSvg(ordered, rangeLabel);
-      renderTagFilterChips();
+      renderTagFilterChips(filtered);
       renderCalendarGrid();
-      renderTradeLogTable(ordered);
+      renderTradeLogTable(tableRows);
     }
 
     function renderEquityCurveSvg(orderedTrades, rangeLabel) {
@@ -1722,25 +1818,28 @@
         focusDot.setAttribute('cx', nearest.cx.toFixed(1));
         focusDot.setAttribute('cy', nearest.cy.toFixed(1));
         focusDot.setAttribute('fill', nearest.pnl >= 0 ? '#22c55e' : '#ef4444');
-
-        readoutEl.innerHTML = `
-          <span class="text-slate-300">Trade <strong>#${nearest.idx}</strong>: <strong class="text-white">${escapeHtml(nearest.pair)} ${escapeHtml(nearest.dir)}</strong> • <span class="text-violet-300">${escapeHtml(nearest.date)}</span></span>
-          <span>Trade PnL: <strong class="${nearest.pnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(nearest.pnl, true)}</strong> &nbsp;|&nbsp; Cumulative Equity: <strong class="${nearest.cum >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(nearest.cum, true)}</strong></span>
-        `;
+        if (readoutEl) {
+          readoutEl.innerHTML = `
+            <span class="text-slate-400">Point (#${nearest.idx}): <strong class="text-white">${escapeHtml(nearest.pair)} ${escapeHtml(nearest.dir)}</strong> • ${escapeHtml(nearest.date)}</span>
+            <span>Trade PnL: <strong class="${nearest.pnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(nearest.pnl, true)}</strong> &nbsp;|&nbsp; Equity: <strong class="${nearest.cum >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(nearest.cum, true)}</strong></span>
+          `;
+        }
       };
 
-      svgEl.addEventListener('mousemove', e => updateScrubPoint(e.clientX));
-      svgEl.addEventListener('touchstart', e => {
-        if (e.touches && e.touches[0]) updateScrubPoint(e.touches[0].clientX);
-      }, { passive: true });
-      svgEl.addEventListener('touchmove', e => {
-        if (e.touches && e.touches[0]) updateScrubPoint(e.touches[0].clientX);
-      }, { passive: true });
+      if (svgEl) {
+        svgEl.addEventListener('mousemove', e => updateScrubPoint(e.clientX));
+        svgEl.addEventListener('touchmove', e => {
+          if (e.touches && e.touches[0]) {
+            updateScrubPoint(e.touches[0].clientX);
+          }
+        }, { passive: true });
+      }
     }
 
-    function renderTagFilterChips() {
+    function renderTagFilterChips(rangeTrades = []) {
       const sessBox = document.getElementById('sessionFilterChips');
       const misBox = document.getElementById('mistakeFilterChips');
+      const perfBox = document.getElementById('tagPerformanceSummary');
 
       sessBox.innerHTML = SESSION_OPTIONS.map(s => {
         const active = selectedSessionFilter === s;
@@ -1752,6 +1851,27 @@
         const cls = active ? (tag === 'A+ Execution' ? 'active-aplus' : 'active-mistake') : '';
         return `<button type="button" class="tag-pill ${cls}" onclick="toggleMistakeFilter('${escapeHtml(tag)}')">${escapeHtml(tag)}</button>`;
       }).join('');
+
+      if (perfBox) {
+        const taggedStats = MISTAKE_TAG_OPTIONS.map(tag => {
+          const matches = rangeTrades.filter(t => Array.isArray(t.tags) && t.tags.includes(tag));
+          if (!matches.length) return null;
+          const net = matches.reduce((s, t) => s + Number(t.pnl || 0), 0);
+          const w = matches.filter(t => Number(t.pnl) > 0).length;
+          const l = matches.filter(t => Number(t.pnl) < 0).length;
+          const wr = (w + l) > 0 ? `${Math.round((w / (w + l)) * 100)}% WR` : '—';
+          return { tag, count: matches.length, net, wr };
+        }).filter(Boolean);
+
+        perfBox.innerHTML = taggedStats.length
+          ? taggedStats.map(item => `
+              <div class="flex items-center justify-between gap-2 text-slate-300">
+                <span class="truncate">${escapeHtml(item.tag)} <span class="text-slate-400">(${item.count} • ${item.wr})</span></span>
+                <strong class="${item.net >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(item.net, true)}</strong>
+              </div>
+            `).join('')
+          : `<div class="text-slate-400">No tagged trades in selected range.</div>`;
+      }
 
       const activeParts = [];
       if (selectedSessionFilter) activeParts.push(`Session: ${selectedSessionFilter}`);
@@ -1813,18 +1933,22 @@
         });
 
         const dayNet = dayTrades.reduce((s, t) => s + Number(t.pnl || 0), 0);
+        const dayWins = dayTrades.filter(t => Number(t.pnl) > 0).length;
+        const dayLosses = dayTrades.filter(t => Number(t.pnl) < 0).length;
+        const wlText = dayTrades.length > 0 ? `<span class="text-slate-400">${dayWins}W/${dayLosses}L</span>` : '';
         const netBadge = dayTrades.length > 0
-          ? `<span class="text-[10.5px] font-bold ${dayNet >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(dayNet, true)}</span>`
+          ? `<span class="font-bold ${dayNet >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(dayNet, true)}</span>`
+          : '';
+        const limitFlag = dayLosses >= 2
+          ? `<span class="cal-limit-flag">${dayLosses > 2 ? `${dayLosses}L Over Limit` : '2L Limit'}</span>`
           : '';
 
         cell.innerHTML = `
           <div class="cal-day-top">
             <span>${dayNum}</span>
-            <div class="flex items-center gap-1.5">
-              ${netBadge}
-              <button type="button" class="btn-sm" style="padding:1px 6px; font-size:11px;" title="Add trade on ${dateStr}" onclick="openTradeModal(null, '${dateStr}')">+</button>
-            </div>
+            <button type="button" class="btn-sm" style="padding:2px 7px; font-size:12px;" title="Add trade on ${dateStr}" onclick="openTradeModal(null, '${dateStr}')">+</button>
           </div>
+          ${(dayTrades.length > 0 || limitFlag) ? `<div class="cal-day-meta">${netBadge}${wlText}${limitFlag}</div>` : ''}
         `;
 
         dayTrades.forEach(t => {
@@ -1984,13 +2108,13 @@
         return `
           <tr>
             <td class="font-bold text-white">${escapeHtml(m.name)}</td>
-            <td>${st.count}</td>
-            <td>${st.count ? st.winRate + '%' : '—'}</td>
-            <td>${st.avgRr}</td>
-            <td>${st.adherence}</td>
+            <td class="text-slate-300">${st.count}</td>
+            <td class="text-white">${st.count ? st.winRate + '%' : '—'}</td>
+            <td class="text-slate-300">${st.avgRr}</td>
+            <td class="text-violet-300 font-semibold">${st.adherence}</td>
             <td class="font-bold ${pnlCls}">${formatCurrency(st.netPnl, true)}</td>
             <td>
-              <button type="button" class="btn-sm" onclick="openModelEditor('${m.id}')">Edit</button>
+              <button type="button" class="btn-sm" onclick="openModelEditor('${m.id}')">✎ Edit</button>
             </td>
           </tr>
         `;
@@ -2092,8 +2216,74 @@
     let modalSelectedTags = [];
     let modalCheckedConditions = [];
 
+    function syncSlotPreview(tf) {
+      const st = slotState[tf];
+      const box = document.getElementById(`t_${tf}Box`);
+      const preview = document.getElementById(`t_${tf}Preview`);
+      if (!st || !box || !preview) return;
+      const displaySrc = st.composedSrc || st.rawSrc || '';
+      if (displaySrc) {
+        preview.src = displaySrc;
+        box.style.display = 'block';
+      } else {
+        preview.removeAttribute('src');
+        box.style.display = 'none';
+      }
+    }
+
+    function setSlotData(tf, rawSrc = '', shapes = []) {
+      if (!slotState[tf]) return;
+      const safeRaw = rawSrc || '';
+      const safeShapes = Array.isArray(shapes) ? JSON.parse(JSON.stringify(shapes)) : [];
+      slotState[tf].rawSrc = safeRaw;
+      slotState[tf].shapes = safeShapes;
+
+      if (!safeRaw) {
+        slotState[tf].composedSrc = '';
+        syncSlotPreview(tf);
+        return;
+      }
+
+      if (safeShapes.length > 0) {
+        renderShapesOnImage(safeRaw, safeShapes, composedUrl => {
+          if (!slotState[tf] || slotState[tf].rawSrc !== safeRaw) return;
+          slotState[tf].composedSrc = composedUrl || safeRaw;
+          syncSlotPreview(tf);
+        });
+      } else {
+        slotState[tf].composedSrc = safeRaw;
+        syncSlotPreview(tf);
+      }
+    }
+
+    function handleSlotFile(event, tf) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file || !slotState[tf]) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+        if (!dataUrl) {
+          showToast('Could not read selected image file.', true);
+          return;
+        }
+        setSlotData(tf, dataUrl, []);
+      };
+      reader.onerror = () => {
+        showToast('Failed to load image file.', true);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSlotFile(tf) {
+      if (!slotState[tf]) return;
+      const fileInput = document.getElementById(`t_${tf}File`);
+      if (fileInput) fileInput.value = '';
+      setSlotData(tf, '', []);
+    }
+
     function renderModalTagButtons() {
       const box = document.getElementById('modalTradeTags');
+      if (!box) return;
       box.innerHTML = MISTAKE_TAG_OPTIONS.map(tag => {
         const active = modalSelectedTags.includes(tag);
         const cls = active ? (tag === 'A+ Execution' ? 'active-aplus' : 'active-mistake') : '';
@@ -2112,71 +2302,137 @@
 
     function populateTradeModelDropdown(selectedId = '') {
       const sel = document.getElementById('tModelId');
+      if (!sel) return;
       sel.innerHTML = `<option value="">— No Entry Model —</option>` +
         entryModels.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
       sel.value = selectedId || '';
     }
 
     function renderTradeChecklistInModal() {
-      const modelId = document.getElementById('tModelId').value;
-      const model = entryModels.find(m => m.id === modelId);
+      const modelIdEl = document.getElementById('tModelId');
       const box = document.getElementById('modalChecklistBox');
+      if (!modelIdEl || !box) return;
+      const model = entryModels.find(m => m.id === modelIdEl.value);
       if (!model || !Array.isArray(model.checklist) || model.checklist.length === 0) {
         box.style.display = 'none';
         return;
       }
 
       box.style.display = 'block';
-      document.getElementById('modalChecklistTitle').textContent = `${model.name} Checklist`;
+      const titleEl = document.getElementById('modalChecklistTitle');
+      const ratioEl = document.getElementById('modalChecklistRatio');
       const listEl = document.getElementById('modalChecklistList');
-      listEl.innerHTML = model.checklist.map((item, idx) => {
-        const checked = modalCheckedConditions.includes(idx);
-        return `
-          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer m-0">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleModalCondition(${idx}, this.checked)" style="width:15px; height:15px;" />
-            <span>${escapeHtml(item)}</span>
-          </label>
-        `;
-      }).join('');
-      document.getElementById('modalChecklistRatio').textContent = `${modalCheckedConditions.length}/${model.checklist.length}`;
+      if (titleEl) titleEl.textContent = `${model.name} Checklist`;
+      const validChecked = modalCheckedConditions.filter(idx => idx >= 0 && idx < model.checklist.length);
+      if (ratioEl) ratioEl.textContent = `${validChecked.length}/${model.checklist.length}`;
+      if (listEl) {
+        listEl.innerHTML = model.checklist.map((cond, idx) => {
+          const checked = validChecked.includes(idx);
+          return `
+            <label class="flex items-center gap-2 text-sm text-slate-200 cursor-pointer select-none mb-0">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklistCondition(${idx})" style="width:auto;" />
+              <span>${escapeHtml(cond)}</span>
+            </label>
+          `;
+        }).join('');
+      }
     }
 
-    function toggleModalCondition(idx, isChecked) {
-      if (isChecked && !modalCheckedConditions.includes(idx)) modalCheckedConditions.push(idx);
-      else if (!isChecked) modalCheckedConditions = modalCheckedConditions.filter(i => i !== idx);
+    function toggleChecklistCondition(idx) {
+      if (modalCheckedConditions.includes(idx)) {
+        modalCheckedConditions = modalCheckedConditions.filter(i => i !== idx);
+      } else {
+        modalCheckedConditions.push(idx);
+      }
       renderTradeChecklistInModal();
     }
 
-    function setSlotData(tf, rawSrc, shapes = []) {
-      const s = slotState[tf];
-      s.rawSrc = rawSrc || '';
-      s.shapes = JSON.parse(JSON.stringify(shapes || []));
-      const box = document.getElementById(`t_${tf}Box`);
-      const img = document.getElementById(`t_${tf}Preview`);
-      if (!rawSrc) {
-        s.composedSrc = '';
-        img.src = '';
-        box.style.display = 'none';
+    function updateDailyLossWarningInModal() {
+      const warnEl = document.getElementById('dailyLossLimitWarning');
+      const dateEl = document.getElementById('tDate');
+      const pnlEl = document.getElementById('tPnl');
+      const editId = document.getElementById('tradeId').value;
+      if (!warnEl || !dateEl || !pnlEl) return;
+
+      const d = dateEl.value;
+      const enteredPnl = parseNumberInput(pnlEl.value);
+      if (!d) {
+        warnEl.style.display = 'none';
         return;
       }
-      renderShapesOnImage(rawSrc, s.shapes, composed => {
-        s.composedSrc = composed;
-        img.src = composed;
-        box.style.display = 'block';
-      });
+
+      const existingLossesOnDate = trades.filter(t => t.date === d && t.id !== editId && Number(t.pnl) < 0).length;
+      const projectedLosses = existingLossesOnDate + (!isNaN(enteredPnl) && enteredPnl < 0 ? 1 : 0);
+
+      if (projectedLosses >= 2) {
+        warnEl.style.display = 'block';
+        warnEl.innerHTML = `<strong>2-Loss Daily Limit Notice:</strong> ${projectedLosses} losing trade${projectedLosses === 1 ? '' : 's'} on <strong>${escapeHtml(d)}</strong>. Consider stopping trading for the day after 2 losses.`;
+      } else {
+        warnEl.style.display = 'none';
+      }
     }
 
-    function handleSlotFile(e, tf) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => setSlotData(tf, reader.result, []);
-      reader.readAsDataURL(file);
+    function openTradeReviewModal(id) {
+      const t = trades.find(x => x.id === id);
+      if (!t) return;
+      reviewingTradeId = t.id;
+      const model = entryModels.find(m => m.id === t.modelId);
+      const pnl = Number(t.pnl || 0);
+      const pnlCls = pnl > 0 ? 'pos-text' : (pnl < 0 ? 'neg-text' : 'be-text');
+
+      document.getElementById('reviewTitle').textContent = `${t.pair} (${t.dir}) — Trade Review`;
+      document.getElementById('reviewMeta').textContent = `${t.date} • ${t.session || 'No Session'} • ${model ? model.name : 'No Entry Model'}`;
+
+      const editBtn = document.getElementById('reviewEditBtn');
+      editBtn.onclick = () => {
+        closeTradeReviewModal();
+        openTradeModal(t.id);
+      };
+
+      const tagsBadges = (t.tags || []).map(tag => {
+        const cls = tag === 'A+ Execution' ? 'active-aplus' : 'active-mistake';
+        return `<span class="tag-pill ${cls}" style="cursor:default;">${escapeHtml(tag)}</span>`;
+      }).join(' ');
+
+      document.getElementById('reviewSummaryBlock').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex flex-wrap items-center gap-4">
+            <span>PnL: <strong class="${pnlCls}">${formatCurrency(pnl, true)}</strong></span>
+            <span>R:R: <strong class="text-white">${escapeHtml(t.rr ? formatRr(t.rr) : '—')}</strong></span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${tagsBadges || '<span class="text-slate-400">No tags</span>'}</div>
+        </div>
+        <div class="text-slate-200"><strong class="text-violet-300">Setup Summary:</strong> ${escapeHtml(t.situation || 'No setup summary recorded.')}</div>
+      `;
+
+      const slots = [
+        { label: 'HTF Chart & Notes', notes: t.htf, img: t.htfImg || t.htfRawImg || '' },
+        { label: 'MTF Chart & Notes', notes: t.mtf, img: t.mtfImg || t.mtfRawImg || '' },
+        { label: 'LTF Chart & Execution', notes: t.ltf, img: t.ltfImg || t.ltfRawImg || '' }
+      ];
+
+      document.getElementById('reviewTimeframesBlock').innerHTML = slots.map(s => `
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-sm font-bold text-violet-300 mb-2">${escapeHtml(s.label)}</div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="${s.img ? 'lg:col-span-7' : 'lg:col-span-12'} text-sm text-slate-200 whitespace-pre-line">${escapeHtml(s.notes || 'No notes written for this timeframe.')}</div>
+            ${s.img ? `
+              <div class="lg:col-span-5">
+                <a href="${s.img}" target="_blank" rel="noopener noreferrer" class="block">
+                  <img src="${s.img}" alt="${escapeHtml(s.label)}" class="w-full max-h-72 object-contain rounded-lg bg-black border border-slate-800" />
+                </a>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('tradeReviewBackdrop').classList.add('open');
     }
 
-    function clearSlotFile(tf) {
-      document.getElementById(`t_${tf}File`).value = '';
-      setSlotData(tf, '', []);
+    function closeTradeReviewModal() {
+      reviewingTradeId = null;
+      document.getElementById('tradeReviewBackdrop').classList.remove('open');
     }
 
     function openTradeModal(id = null, presetDate = '') {
@@ -2236,6 +2492,12 @@
         setSlotData('ltf', '', []);
         document.getElementById('deleteTradeBtn').style.display = 'none';
       }
+
+      const dInput = document.getElementById('tDate');
+      const pInput = document.getElementById('tPnl');
+      if (dInput) dInput.onchange = updateDailyLossWarningInModal;
+      if (pInput) pInput.oninput = updateDailyLossWarningInModal;
+      updateDailyLossWarningInModal();
 
       document.getElementById('tradeModalBackdrop').classList.add('open');
     }
@@ -2368,11 +2630,11 @@
         document.getElementById('mRules').value = m.rules || '';
         document.getElementById('mEntrySl').value = m.entrySl || '';
         const c = m.checklist || [];
-        document.getElementById('mCond1').value = c[0] || '';
-        document.getElementById('mCond2').value = c[1] || '';
-        document.getElementById('mCond3').value = c[2] || '';
-        document.getElementById('mCond4').value = c[3] || '';
-        delBtn.style.display = 'inline-flex';
+        ['mCond1', 'mCond2', 'mCond3', 'mCond4'].forEach((cid, idx) => {
+          const el = document.getElementById(cid);
+          if (el) el.value = c[idx] || '';
+        });
+        if (delBtn) delBtn.style.display = 'inline-flex';
       } else {
         document.getElementById('modelEditorTitle').textContent = 'Create Entry Model';
         document.getElementById('mId').value = '';
@@ -2381,9 +2643,10 @@
         document.getElementById('mRules').value = '';
         document.getElementById('mEntrySl').value = '';
         ['mCond1', 'mCond2', 'mCond3', 'mCond4'].forEach(cid => {
-          document.getElementById(cid).value = '';
+          const el = document.getElementById(cid);
+          if (el) el.value = '';
         });
-        delBtn.style.display = 'none';
+        if (delBtn) delBtn.style.display = 'none';
       }
       document.getElementById('modelEditorBackdrop').classList.add('open');
     }
@@ -2401,7 +2664,10 @@
       }
 
       const checklist = ['mCond1', 'mCond2', 'mCond3', 'mCond4']
-        .map(cid => document.getElementById(cid).value.trim())
+        .map(cid => {
+          const el = document.getElementById(cid);
+          return el ? el.value.trim() : '';
+        })
         .filter(Boolean);
 
       const obj = {
@@ -3002,8 +3268,10 @@
       trades = activeTrades;
       entryModels = activeModels;
 
-      document.getElementById('sidebarTradeCount').textContent = String(trades.length);
-      document.getElementById('sidebarModelCount').textContent = String(entryModels.length);
+      const tradeBadge = document.getElementById('sidebarTradeCount');
+      const modelBadge = document.getElementById('sidebarModelCount');
+      if (tradeBadge) tradeBadge.textContent = String(trades.length);
+      if (modelBadge) modelBadge.textContent = String(entryModels.length);
 
       if (activeSection === 'trades') {
         renderTradesDashboard();
