@@ -990,8 +990,8 @@
       </div>
 
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
-        <button type="button" class="btn-sm" onclick="closeTradeModal()">Cancel</button>
-        <button type="button" class="btn-primary btn-sm" onclick="saveTrade()">Save Trade</button>
+        <button type="button" onclick="closeTradeModal()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveTrade()">Save Trade</button>
       </div>
     </div>
   </div>
@@ -1976,7 +1976,7 @@
     function renderTradeLogTable(orderedTrades) {
       const tbody = document.getElementById('tradeLogTableBody');
       if (!orderedTrades.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-400 py-6">No trades match the current range or filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center text-slate-400 py-6">No trades match the current range or filter.</td></tr>`;
         return;
       }
 
@@ -1990,7 +1990,7 @@
         }).join(' ');
 
         return `
-          <tr onclick="openTradeModal('${t.id}')" style="cursor:pointer;">
+          <tr onclick="openTradeReviewModal('${t.id}')" style="cursor:pointer;">
             <td class="whitespace-nowrap text-slate-300">${escapeHtml(t.date)}</td>
             <td class="font-bold text-white">${escapeHtml(t.pair)}</td>
             <td><span class="text-xs font-semibold ${t.dir === 'LONG' ? 'pos-text' : 'neg-text'}">${escapeHtml(t.dir)}</span></td>
@@ -1999,6 +1999,12 @@
             <td class="text-slate-300 text-xs">${escapeHtml(t.rr ? formatRr(t.rr) : '—')}</td>
             <td class="font-bold ${pnlCls}">${formatCurrency(pnl, true)}</td>
             <td>${tagsHtml || '<span class="text-slate-500 text-xs">—</span>'}</td>
+            <td onclick="event.stopPropagation();">
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="btn-sm" onclick="openTradeReviewModal('${t.id}')">Review</button>
+                <button type="button" class="btn-sm" onclick="openTradeModal('${t.id}')">Edit</button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
