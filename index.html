@@ -234,6 +234,62 @@
       margin-top: 4px;
     }
 
+    /* High-Impact News Strip (Styled natively to TradeJournal .term-card tokens) */
+    .news-strip-card {
+      background: linear-gradient(165deg, rgba(22, 26, 43, 0.96) 0%, rgba(13, 16, 28, 0.99) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .news-strip-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: linear-gradient(180deg, #8b5cf6, #ef4444);
+    }
+
+    .news-strip-card.imminent-alert {
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.16);
+    }
+
+    .news-timer-unit {
+      background: rgba(10, 12, 20, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    .news-timer-digits {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .news-strip-card.imminent-alert .news-timer-digits {
+      color: #fca5a5;
+    }
+
+    .news-timer-caption {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
     .pos-text { color: var(--win); }
     .neg-text { color: var(--loss); }
     .be-text { color: var(--be); }
@@ -678,6 +734,9 @@
       <main class="workspace-container">
         <!-- ==================== SECTION 1: TRADES DASHBOARD ==================== -->
         <section id="tradesSection" aria-label="Trades Dashboard">
+          <!-- High-Impact News Countdown Strip -->
+          <div class="news-strip-card" id="highImpactNewsStrip" aria-label="Upcoming High-Impact News"></div>
+
           <!-- Primary & Risk KPI Stats -->
           <div class="kpi-grid" id="tradesKpiGrid"></div>
 
@@ -1310,10 +1369,87 @@
 
   <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
 
+  <!-- ==================== HIGH-IMPACT NEWS SCHEDULE MODAL ==================== -->
+  <div class="modal-backdrop" id="newsModalBackdrop" onclick="if(event.target===this) closeNewsModal()">
+    <div class="modal-panel" style="max-width:740px;">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+        <div>
+          <h2 class="text-lg font-bold text-white">High-Impact News Schedule (IST)</h2>
+          <p class="text-xs text-slate-400">Queue upcoming USD high-impact events or sync live feed. Auto-advances after each release.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn-sm" onclick="fetchLiveEconomicNews(true)">↻ Refresh Live Feed</button>
+          <button type="button" class="btn-sm" onclick="closeNewsModal()">✕</button>
+        </div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="mb-4">
+        <label>1-Click High-Impact Presets</label>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn-sm" onclick="applyNewsPreset('CPI m/m', false)">CPI m/m</button>
+          <button type="button" class="btn-sm" onclick="applyNewsPreset('Core CPI m/m', false)">Core CPI m/m</button>
+          <button type="button" class="btn-sm" onclick="applyNewsPreset('PPI m/m', false)">PPI m/m</button>
+          <button type="button" class="btn-sm" onclick="applyNewsPreset('Non-Farm Employment Change (NFP)', false)">NFP</button>
+          <button type="button" class="btn-sm" onclick="applyNewsPreset('FOMC Rate Decision', false)">FOMC Rate</button>
+          <button type="button" class="btn-sm" onclick="applyNewsPreset('Unemployment Claims', true)">Unemployment Claims</button>
+          <button type="button" class="btn-sm" onclick="applyNewsPreset('Core Retail Sales m/m', false)">Retail Sales</button>
+        </div>
+      </div>
+
+      <!-- Add / Update Event Form -->
+      <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800 mb-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+          <div class="sm:col-span-2">
+            <label for="newsEventTitle">Event Name</label>
+            <input type="text" id="newsEventTitle" placeholder="e.g., PPI m/m or CPI y/y" />
+          </div>
+          <div>
+            <label for="newsEventDate">Date</label>
+            <input type="date" id="newsEventDate" />
+          </div>
+          <div>
+            <label for="newsEventTime">Time (IST)</label>
+            <input type="time" id="newsEventTime" value="19:00" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label for="newsEventForecast">Forecast</label>
+            <input type="text" id="newsEventForecast" placeholder="e.g., 0.4% or 215K" />
+          </div>
+          <div>
+            <label for="newsEventPrevious">Previous</label>
+            <input type="text" id="newsEventPrevious" placeholder="e.g., 0.3% or 210K" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none mb-2">
+              <input type="checkbox" id="newsEventInverse" style="width:auto;" />
+              <span>Inverse USD (e.g., Claims)</span>
+            </label>
+            <button type="button" class="btn-primary btn-sm" onclick="addScheduledNewsEvent()">+ Add Event</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Queued Events List -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Scheduled High-Impact Queue</span>
+          <span class="text-xs text-slate-400" id="newsQueueCountLabel">0 events</span>
+        </div>
+        <div id="newsQueueList" class="flex flex-col gap-2 max-h-60 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const TRADES_STORAGE_KEY = 'tj_dark_trades_v1';
     const MODELS_STORAGE_KEY = 'tj_dark_models_v1';
     const ARTICLES_STORAGE_KEY = 'tj_dark_articles_v1';
+    const NEWS_STORAGE_KEY = 'tj_high_impact_news_v1';
+    const NEWS_INSTRUMENT_KEY = 'tj_news_instrument_v1';
     const SB_CONFIG_KEY = 'tj_supabase_cfg_v1';
     const CHART_BUCKET_NAME = 'trade-charts';
 
@@ -1327,6 +1463,8 @@
     let selectedSessionFilter = '';
     let selectedMistakeFilter = '';
     let selectedArticleCategory = 'All';
+    let selectedNewsInstrument = localStorage.getItem(NEWS_INSTRUMENT_KEY) || 'GOLD';
+    let newsCountdownInterval = null;
     let reviewingTradeId = null;
     let toastTimer = null;
     let pendingJsonData = null;
@@ -1366,6 +1504,13 @@
                   copy[field] = '';
                 }
               });
+              if (Array.isArray(copy.diagrams)) {
+                copy.diagrams = copy.diagrams.map(d => ({
+                  ...d,
+                  rawImg: (typeof d.rawImg === 'string' && d.rawImg.startsWith('data:')) ? '' : (d.rawImg || ''),
+                  composedImg: (typeof d.composedImg === 'string' && d.composedImg.startsWith('data:')) ? '' : (d.composedImg || '')
+                }));
+              }
               return copy;
             })
           : data;
@@ -1611,9 +1756,393 @@
       saveStorage(ARTICLES_STORAGE_KEY, chartArticles);
     }
 
+    let scheduledNews = JSON.parse(localStorage.getItem(NEWS_STORAGE_KEY) || 'null');
+    if (!Array.isArray(scheduledNews) || scheduledNews.length === 0) {
+      const upcoming = new Date(Date.now() + 26 * 3600 * 1000);
+      const ymd = upcoming.toISOString().slice(0, 10);
+      scheduledNews = [
+        {
+          id: 'news_seed_ppi',
+          title: 'PPI m/m',
+          currency: 'USD',
+          impact: 'HIGH',
+          isoIst: `${ymd}T19:00:00+05:30`,
+          forecast: '0.4%',
+          previous: '0.3%',
+          inverseUsd: false,
+          source: 'Default'
+        }
+      ];
+      saveStorage(NEWS_STORAGE_KEY, scheduledNews);
+    }
+
     window.trades = trades;
     window.entryModels = entryModels;
     window.chartArticles = chartArticles;
+    window.scheduledNews = scheduledNews;
+
+    /* ==================== HIGH-IMPACT NEWS COUNTDOWN & IMPACT ENGINE ==================== */
+    const INSTRUMENT_IMPACT_RULES = {
+      GOLD: { label: 'Gold (XAUUSD)', strongerUsd: 'Gold DOWN', weakerUsd: 'Gold UP' },
+      EURUSD: { label: 'EUR/USD', strongerUsd: 'EUR/USD DOWN', weakerUsd: 'EUR/USD UP' },
+      NAS100: { label: 'NAS100', strongerUsd: 'NAS100 DOWN', weakerUsd: 'NAS100 UP' },
+      USDJPY: { label: 'USD/JPY', strongerUsd: 'USD/JPY UP', weakerUsd: 'USD/JPY DOWN' }
+    };
+
+    function formatIstScheduleLabel(isoStr) {
+      const dt = new Date(isoStr);
+      if (isNaN(dt.getTime())) return 'Schedule Pending';
+      const datePart = dt.toLocaleDateString('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short'
+      });
+      const timePart = dt.toLocaleTimeString('en-US', {
+        timeZone: 'Asia/Kolkata',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+      return `${datePart} • ${timePart} IST`;
+    }
+
+    function getActiveOrNextNewsEvent() {
+      const nowMs = Date.now();
+      const sorted = [...scheduledNews]
+        .filter(ev => ev && ev.isoIst && !isNaN(new Date(ev.isoIst).getTime()))
+        .sort((a, b) => new Date(a.isoIst).getTime() - new Date(b.isoIst).getTime());
+
+      // Keep recently released event visible for 20 minutes post-release, otherwise pick next upcoming
+      const current = sorted.find(ev => new Date(ev.isoIst).getTime() + 20 * 60 * 1000 > nowMs);
+      return current || sorted[sorted.length - 1] || null;
+    }
+
+    function setNewsInstrument(inst) {
+      selectedNewsInstrument = inst;
+      localStorage.setItem(NEWS_INSTRUMENT_KEY, inst);
+      renderHighImpactNewsStrip();
+    }
+
+    function renderHighImpactNewsStrip() {
+      const strip = document.getElementById('highImpactNewsStrip');
+      if (!strip) return;
+
+      const ev = getActiveOrNextNewsEvent();
+      const instRule = INSTRUMENT_IMPACT_RULES[selectedNewsInstrument] || INSTRUMENT_IMPACT_RULES.GOLD;
+
+      if (!ev) {
+        strip.classList.remove('imminent-alert');
+        strip.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-violet-300">High-Impact Economic Radar</span>
+              <p class="text-sm text-slate-300 mt-0.5">No upcoming USD high-impact events queued yet.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="btn-sm" onclick="fetchLiveEconomicNews(true)">↻ Fetch Live Calendar</button>
+              <button type="button" class="btn-primary btn-sm" onclick="openNewsModal()">+ Schedule News</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const targetMs = new Date(ev.isoIst).getTime();
+      const diffMs = targetMs - Date.now();
+      const isImminent = diffMs > 0 && diffMs <= 15 * 60 * 1000;
+      const isReleased = diffMs <= 0;
+
+      strip.classList.toggle('imminent-alert', isImminent);
+
+      const safeDiff = Math.max(0, diffMs);
+      const days = Math.floor(safeDiff / (1000 * 60 * 60 * 24));
+      const hrs = Math.floor((safeDiff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((safeDiff / (1000 * 60)) % 60);
+      const secs = Math.floor((safeDiff / 1000) % 60);
+      const pad2 = n => String(n).padStart(2, '0');
+
+      const forecastLabel = (ev.forecast || '').trim() || 'Forecast';
+      const prevLabel = (ev.previous || '').trim() || '—';
+
+      const higherReaction = ev.inverseUsd
+        ? `Dollar down → ${instRule.weakerUsd}`
+        : `Dollar up → ${instRule.strongerUsd}`;
+      const lowerReaction = ev.inverseUsd
+        ? `Dollar up → ${instRule.strongerUsd}`
+        : `Dollar down → ${instRule.weakerUsd}`;
+
+      const higherIsBullishForInst = ev.inverseUsd
+        ? instRule.weakerUsd.endsWith('UP')
+        : instRule.strongerUsd.endsWith('UP');
+
+      strip.innerHTML = `
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <!-- Left: Event Identity -->
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-violet-300">
+                ${isReleased ? 'RECENT RELEASE' : 'NEXT NEWS'} • USD
+              </span>
+              <span class="tag-pill active-mistake" style="cursor:default; padding:2px 8px; font-size:10.5px;">HIGH IMPACT</span>
+              ${isImminent ? `<span class="tag-pill active-mistake" style="cursor:default; padding:2px 8px; font-size:10.5px;">&lt; 15M VOLATILITY</span>` : ''}
+            </div>
+            <div class="text-lg font-extrabold text-white tracking-tight">${escapeHtml(ev.title)}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(formatIstScheduleLabel(ev.isoIst))}</div>
+          </div>
+
+          <!-- Center: Live Countdown Clock -->
+          <div class="flex items-center gap-1.5 self-start xl:self-center">
+            <div class="news-timer-unit">
+              <div class="news-timer-digits" id="newsCdDays">${pad2(days)}</div>
+              <div class="news-timer-caption">Days</div>
+            </div>
+            <span class="text-slate-500 font-bold">:</span>
+            <div class="news-timer-unit">
+              <div class="news-timer-digits" id="newsCdHrs">${pad2(hrs)}</div>
+              <div class="news-timer-caption">Hrs</div>
+            </div>
+            <span class="text-slate-500 font-bold">:</span>
+            <div class="news-timer-unit">
+              <div class="news-timer-digits" id="newsCdMins">${pad2(mins)}</div>
+              <div class="news-timer-caption">Min</div>
+            </div>
+            <span class="text-slate-500 font-bold">:</span>
+            <div class="news-timer-unit">
+              <div class="news-timer-digits" id="newsCdSecs">${pad2(secs)}</div>
+              <div class="news-timer-caption">Sec</div>
+            </div>
+          </div>
+
+          <!-- Forecast vs Previous Box -->
+          <div class="px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-slate-800/90 flex items-center gap-4 self-start xl:self-center">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(ev.title)} Forecast</div>
+              <div class="text-base font-extrabold text-white mt-0.5">${escapeHtml(forecastLabel)}</div>
+            </div>
+            <div class="h-7 w-px bg-slate-800"></div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Previous</div>
+              <div class="text-base font-bold text-slate-300 mt-0.5">${escapeHtml(prevLabel)}</div>
+            </div>
+          </div>
+
+          <!-- Right: Directional Impact Cheat Sheet + Schedule Controls -->
+          <div class="flex flex-col sm:flex-row xl:flex-col gap-2">
+            <div class="px-3 py-2 rounded-xl border ${higherIsBullishForInst ? 'bg-emerald-950/25 border-emerald-700/40' : 'bg-rose-950/25 border-rose-700/40'}">
+              <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span class="${higherIsBullishForInst ? 'pos-text' : 'neg-text'}">${higherIsBullishForInst ? '▲' : '▼'}</span>
+                <span>Higher than ${escapeHtml(forecastLabel)}</span>
+              </div>
+              <div class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(higherReaction)}</div>
+            </div>
+
+            <div class="px-3 py-2 rounded-xl border ${!higherIsBullishForInst ? 'bg-emerald-950/25 border-emerald-700/40' : 'bg-rose-950/25 border-rose-700/40'}">
+              <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span class="${!higherIsBullishForInst ? 'pos-text' : 'neg-text'}">${!higherIsBullishForInst ? '▲' : '▼'}</span>
+                <span>Lower than ${escapeHtml(forecastLabel)}</span>
+              </div>
+              <div class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(lowerReaction)}</div>
+            </div>
+          </div>
+
+          <!-- Instrument Selector & Manage Queue -->
+          <div class="flex xl:flex-col items-center xl:items-end justify-between gap-2 pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-800/70">
+            <select aria-label="Affected Instrument" onchange="setNewsInstrument(this.value)" style="width:auto; padding:6px 10px; font-size:12.5px;">
+              <option value="GOLD" ${selectedNewsInstrument === 'GOLD' ? 'selected' : ''}>Gold (XAUUSD)</option>
+              <option value="EURUSD" ${selectedNewsInstrument === 'EURUSD' ? 'selected' : ''}>EUR/USD</option>
+              <option value="NAS100" ${selectedNewsInstrument === 'NAS100' ? 'selected' : ''}>NAS100</option>
+              <option value="USDJPY" ${selectedNewsInstrument === 'USDJPY' ? 'selected' : ''}>USD/JPY</option>
+            </select>
+            <button type="button" class="btn-sm" onclick="openNewsModal()">⚙ Schedule</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startNewsCountdownTicker() {
+      if (newsCountdownInterval) clearInterval(newsCountdownInterval);
+      let lastRenderedEventId = null;
+      let lastImminentState = null;
+
+      newsCountdownInterval = setInterval(() => {
+        const ev = getActiveOrNextNewsEvent();
+        if (!ev) return;
+        const diffMs = new Date(ev.isoIst).getTime() - Date.now();
+        const isImminent = diffMs > 0 && diffMs <= 15 * 60 * 1000;
+
+        if (ev.id !== lastRenderedEventId || isImminent !== lastImminentState) {
+          lastRenderedEventId = ev.id;
+          lastImminentState = isImminent;
+          renderHighImpactNewsStrip();
+          return;
+        }
+
+        const safeDiff = Math.max(0, diffMs);
+        const dEl = document.getElementById('newsCdDays');
+        const hEl = document.getElementById('newsCdHrs');
+        const mEl = document.getElementById('newsCdMins');
+        const sEl = document.getElementById('newsCdSecs');
+        if (!dEl || !hEl || !mEl || !sEl) return;
+
+        const pad2 = n => String(n).padStart(2, '0');
+        dEl.textContent = pad2(Math.floor(safeDiff / (1000 * 60 * 60 * 24)));
+        hEl.textContent = pad2(Math.floor((safeDiff / (1000 * 60 * 60)) % 24));
+        mEl.textContent = pad2(Math.floor((safeDiff / (1000 * 60)) % 60));
+        sEl.textContent = pad2(Math.floor((safeDiff / 1000) % 60));
+      }, 1000);
+    }
+
+    function openNewsModal() {
+      const dateEl = document.getElementById('newsEventDate');
+      if (dateEl && !dateEl.value) {
+        dateEl.value = new Date().toISOString().slice(0, 10);
+      }
+      renderNewsQueueList();
+      document.getElementById('newsModalBackdrop').classList.add('open');
+    }
+
+    function closeNewsModal() {
+      document.getElementById('newsModalBackdrop').classList.remove('open');
+    }
+
+    function applyNewsPreset(title, isInverse = false) {
+      document.getElementById('newsEventTitle').value = title;
+      document.getElementById('newsEventInverse').checked = Boolean(isInverse);
+      if (!document.getElementById('newsEventDate').value) {
+        document.getElementById('newsEventDate').value = new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function addScheduledNewsEvent() {
+      const title = (document.getElementById('newsEventTitle').value || '').trim();
+      const dateVal = document.getElementById('newsEventDate').value;
+      const timeVal = document.getElementById('newsEventTime').value || '19:00';
+      const forecast = (document.getElementById('newsEventForecast').value || '').trim();
+      const previous = (document.getElementById('newsEventPrevious').value || '').trim();
+      const inverseUsd = Boolean(document.getElementById('newsEventInverse').checked);
+
+      if (!title || !dateVal) {
+        showToast('Enter both Event Name and Date.', true);
+        return;
+      }
+
+      const isoIst = `${dateVal}T${timeVal}:00+05:30`;
+      if (isNaN(new Date(isoIst).getTime())) {
+        showToast('Invalid date or time selected.', true);
+        return;
+      }
+
+      scheduledNews.push({
+        id: 'news_' + Date.now(),
+        title,
+        currency: 'USD',
+        impact: 'HIGH',
+        isoIst,
+        forecast,
+        previous,
+        inverseUsd,
+        source: 'Manual'
+      });
+
+      scheduledNews.sort((a, b) => new Date(a.isoIst).getTime() - new Date(b.isoIst).getTime());
+      window.scheduledNews = scheduledNews;
+      saveStorage(NEWS_STORAGE_KEY, scheduledNews);
+
+      document.getElementById('newsEventTitle').value = '';
+      document.getElementById('newsEventForecast').value = '';
+      document.getElementById('newsEventPrevious').value = '';
+      document.getElementById('newsEventInverse').checked = false;
+
+      renderNewsQueueList();
+      renderHighImpactNewsStrip();
+      showToast(`Added ${title} to High-Impact schedule.`);
+    }
+
+    function removeScheduledNewsEvent(id) {
+      scheduledNews = scheduledNews.filter(ev => ev.id !== id);
+      window.scheduledNews = scheduledNews;
+      saveStorage(NEWS_STORAGE_KEY, scheduledNews);
+      renderNewsQueueList();
+      renderHighImpactNewsStrip();
+      showToast('Removed event from schedule.');
+    }
+
+    function renderNewsQueueList() {
+      const box = document.getElementById('newsQueueList');
+      const countLabel = document.getElementById('newsQueueCountLabel');
+      if (!box) return;
+
+      const sorted = [...scheduledNews].sort((a, b) => new Date(a.isoIst).getTime() - new Date(b.isoIst).getTime());
+      if (countLabel) countLabel.textContent = `${sorted.length} event${sorted.length === 1 ? '' : 's'}`;
+
+      if (!sorted.length) {
+        box.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">No scheduled events. Use a preset above or refresh the live feed.</div>`;
+        return;
+      }
+
+      box.innerHTML = sorted.map(ev => `
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold text-white">${escapeHtml(ev.title)} <span class="text-xs font-normal text-slate-400">(${escapeHtml(ev.source || 'Manual')})</span></div>
+            <div class="text-xs text-slate-400">${escapeHtml(formatIstScheduleLabel(ev.isoIst))} • Forecast: <strong class="text-slate-200">${escapeHtml(ev.forecast || '—')}</strong> • Prev: ${escapeHtml(ev.previous || '—')}</div>
+          </div>
+          <button type="button" class="btn-danger btn-sm" onclick="removeScheduledNewsEvent('${escapeHtml(ev.id)}')">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    async function fetchLiveEconomicNews(notifyUser = false) {
+      const feedUrls = [
+        'https://nfs.faireconomy.media/ff_calendar_thisweek.json',
+        'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://nfs.faireconomy.media/ff_calendar_thisweek.json')
+      ];
+
+      for (const url of feedUrls) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const items = await res.json();
+          if (!Array.isArray(items)) continue;
+
+          const highUsd = items.filter(it =>
+            String(it.country || '').toUpperCase() === 'USD' &&
+            String(it.impact || '').toLowerCase() === 'high' &&
+            it.date
+          );
+
+          if (highUsd.length > 0) {
+            const manualEvents = scheduledNews.filter(ev => ev.source === 'Manual');
+            const liveEvents = highUsd.map((it, idx) => ({
+              id: `live_${it.date}_${idx}`,
+              title: String(it.title || 'USD High Impact').trim(),
+              currency: 'USD',
+              impact: 'HIGH',
+              isoIst: it.date,
+              forecast: String(it.forecast || '').trim(),
+              previous: String(it.previous || '').trim(),
+              inverseUsd: /unemployment claims|jobless claims/i.test(String(it.title || '')),
+              source: 'Live Calendar'
+            }));
+
+            scheduledNews = [...manualEvents, ...liveEvents]
+              .sort((a, b) => new Date(a.isoIst).getTime() - new Date(b.isoIst).getTime());
+            window.scheduledNews = scheduledNews;
+            saveStorage(NEWS_STORAGE_KEY, scheduledNews);
+            renderHighImpactNewsStrip();
+            renderNewsQueueList();
+            if (notifyUser) showToast(`Synced ${liveEvents.length} USD High-Impact events.`);
+            return;
+          }
+        } catch (err) {
+          console.warn('Economic feed attempt skipped:', err);
+        }
+      }
+
+      if (notifyUser) {
+        showToast('Live feed unavailable right now—use the 1-click presets to queue your week.', true);
+      }
+    }
 
     function toggleMobileSidebar() {
       document.getElementById('sidebar').classList.toggle('mobile-open');
@@ -1749,6 +2278,7 @@
     }
 
     function renderTradesDashboard() {
+      renderHighImpactNewsStrip();
       const { filtered, rangeLabel } = getFilteredTradesForDashboard();
 
       const totalPnl = filtered.reduce((acc, t) => acc + Number(t.pnl || 0), 0);
@@ -3529,6 +4059,22 @@
       redrawStudio();
     });
 
+    canvas.addEventListener('touchstart', e => {
+      if (!e.touches || !e.touches[0]) return;
+      e.preventDefault();
+      const touch = e.touches[0];
+      dragging = true;
+      dragOrigin = { x: touch.clientX, y: touch.clientY };
+      if (studioTool === 'pan') return;
+      const p = normPoint(touch.clientX, touch.clientY);
+      const color = document.getElementById('drawColor').value;
+      const width = Number(document.getElementById('drawWidth').value);
+      if (studioTool === 'free') activeDraft = { type: 'free', color, width, pts: [p] };
+      else if (studioTool === 'hline') activeDraft = { type: 'hline', color, width, x1: 0, y1: p.y, x2: 1, y2: p.y };
+      else activeDraft = { type: studioTool, color, width, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+      redrawStudio();
+    }, { passive: false });
+
     window.addEventListener('mousemove', e => {
       if (!dragging) return;
       if (studioTool === 'pan') {
@@ -3546,7 +4092,35 @@
       redrawStudio();
     });
 
+    window.addEventListener('touchmove', e => {
+      if (!dragging || !e.touches || !e.touches[0]) return;
+      const touch = e.touches[0];
+      if (studioTool === 'pan') {
+        panX += touch.clientX - dragOrigin.x;
+        panY += touch.clientY - dragOrigin.y;
+        dragOrigin = { x: touch.clientX, y: touch.clientY };
+        updateStudioTransform();
+        return;
+      }
+      if (!activeDraft) return;
+      const p = normPoint(touch.clientX, touch.clientY);
+      if (activeDraft.type === 'free') activeDraft.pts.push(p);
+      else if (activeDraft.type === 'hline') { activeDraft.y1 = p.y; activeDraft.y2 = p.y; }
+      else { activeDraft.x2 = p.x; activeDraft.y2 = p.y; }
+      redrawStudio();
+    }, { passive: true });
+
     window.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      if (studioTool !== 'pan' && activeDraft) {
+        studioShapes.push(activeDraft);
+        activeDraft = null;
+        redrawStudio();
+      }
+    });
+
+    window.addEventListener('touchend', () => {
       if (!dragging) return;
       dragging = false;
       if (studioTool !== 'pan' && activeDraft) {
@@ -3996,6 +4570,8 @@
     }
 
     initSupabaseClient();
+    startNewsCountdownTicker();
+    fetchLiveEconomicNews(false);
     renderAll();
   </script>
 </body>
