@@ -686,14 +686,13 @@
       <div class="pt-4 border-t border-slate-800/80 flex flex-col gap-2">
         <button type="button" class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white bg-transparent border-0" onclick="toggleBackupDrawer()">
           <span>Data &amp; Backup</span>
-          <span id="backupToggleLabel" class="text-xs font-semibold text-violet-400">Hide ▲</span>
+          <span id="backupToggleLabel" class="text-xs font-semibold text-violet-400">Show ▼</span>
         </button>
-        <div id="backupDrawerBody" class="flex flex-col gap-2">
+        <div id="backupDrawerBody" class="flex flex-col gap-2" style="display:none;">
           <button type="button" class="btn-primary btn-sm w-full justify-start" id="cloudSyncNavBtn" onclick="openCloudModal()">
             <span>☁️ Cloud Sync</span>
             <span id="cloudStatusDot" class="ml-auto text-xs px-2 py-0.5 rounded bg-black/30">Local</span>
           </button>
-          <button type="button" class="btn-sm w-full justify-start" id="installStandaloneBtn" onclick="installStandaloneApp()">📲 Install App</button>
           <button type="button" class="btn-sm w-full justify-start" onclick="exportJSON()">💾 Export JSON Backup</button>
           <button type="button" class="btn-sm w-full justify-start" onclick="triggerImportJSON()">📂 Import JSON Restore</button>
           <button type="button" class="btn-sm w-full justify-start" onclick="exportCSV()">⬇ Export CSV</button>
@@ -962,10 +961,6 @@
           <input type="text" inputmode="decimal" id="tPnl" placeholder="e.g., 450 or -150" oninput="renderDailyLossLimitWarning()" />
         </div>
         <div>
-          <label for="tPnl">PnL ($)</label>
-          <input type="text" inputmode="decimal" id="tPnl" placeholder="e.g., 450 or -150" />
-        </div>
-        <div>
           <label for="tRr">Risk : Reward</label>
           <input type="text" id="tRr" placeholder="e.g., 1:3 or 2.5R" />
         </div>
@@ -1134,9 +1129,12 @@
 
   <!-- ==================== CHART READING ARTICLE EDITOR MODAL ==================== -->
   <div class="modal-backdrop" id="articleEditorBackdrop" onclick="if(event.target===this) closeArticleEditor()">
-    <div class="modal-panel" style="max-width:900px;">
+    <div class="modal-panel" style="max-width:960px;">
       <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
-        <h2 id="articleEditorTitle" class="text-lg font-bold text-white">Write Chart Reading Article</h2>
+        <div>
+          <h2 id="articleEditorTitle" class="text-lg font-bold text-white">Write Chart Reading Article</h2>
+          <p class="text-xs text-slate-400">Build structured chapters with named sections, custom subsections, quotes, and optional charts</p>
+        </div>
         <div class="flex items-center gap-2">
           <button type="button" id="deleteArticleBtn" class="btn-danger btn-sm" style="display:none;" onclick="deleteArticle()">Delete Article</button>
           <button type="button" class="btn-sm" onclick="closeArticleEditor()">✕</button>
@@ -1147,36 +1145,27 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div class="sm:col-span-2">
           <label for="artTitle">Article Title</label>
-          <input type="text" id="artTitle" placeholder="e.g., How Internal vs. Swing Structure Governs Orderflow" />
+          <input type="text" id="artTitle" placeholder="e.g., How to Develop an Edge in Trading: Focus, Observation & Pattern Recognition" />
         </div>
         <div>
-          <label for="artCategory">Topic Category</label>
-          <select id="artCategory">
-            <option value="Market Structure">Market Structure</option>
-            <option value="Liquidity & POI">Liquidity &amp; POI</option>
-            <option value="Market Mechanics">Market Mechanics</option>
-            <option value="Session & Timing">Session &amp; Timing</option>
-            <option value="Case Study">Case Study</option>
-          </select>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="artCategory" class="mb-0">Topic Category</label>
+            <button type="button" class="btn-sm" style="padding:2px 8px; font-size:11.5px;" onclick="toggleNewTopicCategoryBox()">+ Add Category</button>
+          </div>
+          <select id="artCategory"></select>
+          <div id="newTopicCategoryBox" style="display:none;" class="flex items-center gap-1.5 mt-2">
+            <input type="text" id="newTopicCategoryInput" placeholder="New category name..." style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTopicCategory();}" />
+            <button type="button" class="btn-primary btn-sm" style="padding:7px 10px; font-size:12px;" onclick="addCustomTopicCategory()">Add</button>
+          </div>
         </div>
       </div>
 
       <div class="mb-4">
-        <label for="artSummary">Core Thesis / Summary</label>
-        <input type="text" id="artSummary" placeholder="One-sentence takeaway or concept overview..." />
+        <label for="artSummary">Core Thesis / Introduction</label>
+        <textarea id="artSummary" rows="2" style="min-height:66px;" placeholder="Opening thesis or big-picture overview of this article..."></textarea>
       </div>
 
-      <div class="mb-4">
-        <label for="artBody">Article Notes &amp; Market Mechanics Explanation</label>
-        <textarea id="artBody" rows="9" style="min-height:210px;" placeholder="Explain how to read price action, structure shifts, liquidity sweeps, or market mechanics in detail..."></textarea>
-      </div>
-
-      <div class="mb-5">
-        <label for="artKeyTakeaways">Key Rules / Bullet Takeaways</label>
-        <textarea id="artKeyTakeaways" rows="3" style="min-height:84px;" placeholder="• Never anticipate a BOS before candle body closure&#10;• External liquidity targets fuel internal pullbacks"></textarea>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 p-4 rounded-xl bg-slate-900/75 border border-slate-800">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
         <div>
           <label for="artLinkedModel">Related Entry Model (Optional)</label>
           <select id="artLinkedModel">
@@ -1191,15 +1180,28 @@
         </div>
       </div>
 
+      <!-- Structured Sections & Custom Subsections Builder -->
       <div class="mb-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <label class="mb-0">Chart Diagrams &amp; Step Walkthroughs</label>
-            <p class="text-xs text-slate-400">Add as many annotated chart diagrams as you need (HTF, MTF, LTF, examples &amp; counter-examples)</p>
+            <label class="mb-0 text-base text-white">Article Sections &amp; Subsections</label>
+            <p class="text-xs text-slate-400">Add sections, name your own subsections (Summary, Key Rules, Key Takeaway, Quote, or custom), and attach optional charts.</p>
+          </div>
+          <button type="button" class="btn-primary btn-sm" onclick="addArticleSection()">+ Add Section</button>
+        </div>
+        <div id="articleSectionsEditorList" class="flex flex-col gap-4"></div>
+      </div>
+
+      <!-- Optional General / Appendix Chart Diagrams -->
+      <div class="mb-5 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <label class="mb-0">Additional Reference Charts (Optional)</label>
+            <p class="text-xs text-slate-400">Attach extra chart diagrams at the end of the article if needed</p>
           </div>
           <button type="button" class="btn-sm" onclick="addArticleDiagramSlot()">+ Add Chart Diagram</button>
         </div>
-        <div id="articleDiagramsEditorList" class="flex flex-col gap-4"></div>
+        <div id="articleDiagramsEditorList" class="flex flex-col gap-3 mt-3"></div>
       </div>
 
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
@@ -1211,12 +1213,15 @@
 
   <!-- ==================== CHART READING ARTICLE READER MODAL ==================== -->
   <div class="modal-backdrop" id="articleReaderBackdrop" onclick="if(event.target===this) closeArticleReader()">
-    <div class="modal-panel" style="max-width:900px;">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
-        <div>
-          <span id="readerCategoryBadge" class="tag-pill active-session" style="cursor:default;">Market Structure</span>
-          <h2 id="readerTitle" class="text-xl font-extrabold text-white mt-2">Article Title</h2>
-          <p id="readerMeta" class="text-sm text-slate-400 mt-0.5"></p>
+    <div class="modal-panel" style="max-width:920px; padding:28px;">
+      <div class="flex flex-wrap items-start justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
+        <div class="max-w-2xl">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="readerCategoryBadge" class="tag-pill active-session" style="cursor:default;">Market Structure</span>
+            <span id="readerReadTimeBadge" class="text-xs text-slate-400 font-semibold"></span>
+          </div>
+          <h2 id="readerTitle" class="text-2xl font-extrabold text-white mt-2.5 leading-snug tracking-tight">Article Title</h2>
+          <p id="readerMeta" class="text-xs text-slate-400 mt-1"></p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" class="btn-sm" id="readerEditBtn">✎ Edit Article</button>
@@ -1224,8 +1229,10 @@
         </div>
       </div>
 
-      <div id="readerSummaryBox" class="p-4 rounded-xl bg-violet-950/25 border border-violet-700/35 text-sm text-violet-100 mb-5"></div>
-      <div id="readerBodyText" class="text-sm text-slate-200 whitespace-pre-line leading-relaxed mb-5"></div>
+      <div id="readerSummaryBox" class="p-4 rounded-xl bg-violet-950/25 border border-violet-700/35 text-sm text-violet-100 leading-relaxed mb-5"></div>
+      <div id="readerTocBox" style="display:none;" class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 mb-6"></div>
+      <div id="readerSectionsContainer" class="flex flex-col gap-6 mb-6"></div>
+      <div id="readerBodyText" style="display:none;" class="text-sm text-slate-200 whitespace-pre-line leading-relaxed mb-5"></div>
       <div id="readerTakeawaysBox" style="display:none;" class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 mb-5">
         <div class="text-sm font-bold text-emerald-300 mb-2">Key Takeaways</div>
         <div id="readerTakeawaysText" class="text-sm text-slate-200 whitespace-pre-line"></div>
@@ -1447,13 +1454,14 @@
     const ARTICLES_STORAGE_KEY = 'tj_dark_articles_v1';
     const NEWS_STORAGE_KEY = 'tj_high_impact_news_v1';
     const NEWS_INSTRUMENT_KEY = 'tj_news_instrument_v1';
+    const CUSTOM_CATEGORIES_KEY = 'tj_custom_article_categories_v1';
     const SB_CONFIG_KEY = 'tj_supabase_cfg_v1';
     const CHART_BUCKET_NAME = 'trade-charts';
 
     const SESSION_OPTIONS = ['London Open', 'NY Open', 'Session Overlap', 'Asian Session'];
     const MISTAKE_TAG_OPTIONS = ['A+ Execution', 'FOMO / Early Entry', 'Moved SL Early', 'Chased Move', 'No Confirmation'];
-    const ARTICLE_CATEGORIES = ['All', 'Pinned', 'Market Structure', 'Liquidity & POI', 'Market Mechanics', 'Session & Timing', 'Case Study'];
-
+    const DEFAULT_TOPIC_CATEGORIES = ['Market Structure', 'Liquidity & POI', 'Market Mechanics', 'Session & Timing', 'Case Study', 'Trading Psychology'];
+    let customTopicCategories = [];
     const INSTRUMENT_META = {
       GOLD: { label: 'Gold (XAUUSD)', short: 'Gold' },
       EURUSD: { label: 'EUR / USD', short: 'EURUSD' },
@@ -1478,7 +1486,6 @@
     let sbClient = null;
     let sbUser = null;
     let sbConfig = { url: '', anonKey: '' };
-    let deferredInstallPrompt = null;
 
     let trades = [];
     let entryModels = [];
@@ -1489,6 +1496,7 @@
     let slotAnnotations = { htf: [], mtf: [], ltf: [] };
     let modalChecklistState = [];
     let modalTradeTagsState = [];
+    let editorSectionsState = [];
     let editorDiagramsState = [];
 
     function uid(prefix = 'id') {
@@ -1700,6 +1708,17 @@
       } else {
         try { scheduledNews = JSON.parse(rawNews || '[]') || []; } catch (_e) { scheduledNews = []; }
       }
+
+      try {
+        customTopicCategories = JSON.parse(localStorage.getItem(CUSTOM_CATEGORIES_KEY) || '[]') || [];
+      } catch (_e) {
+        customTopicCategories = [];
+      }
+    }
+
+    function getAllTopicCategories() {
+      const fromArticles = articles.map(a => (a && a.category ? String(a.category).trim() : '')).filter(Boolean);
+      return Array.from(new Set([...DEFAULT_TOPIC_CATEGORIES, ...customTopicCategories, ...fromArticles]));
     }
 
     function saveStorage() {
@@ -1714,6 +1733,17 @@
 
       const compactArticles = articles.map(a => ({
         ...a,
+        sections: Array.isArray(a.sections)
+          ? a.sections.map(sec => ({
+              ...sec,
+              subsections: Array.isArray(sec.subsections)
+                ? sec.subsections.map(sub => ({
+                    ...sub,
+                    image: (sub.image && sub.image.startsWith('data:')) ? '' : (sub.image || '')
+                  }))
+                : []
+            }))
+          : [],
         diagrams: Array.isArray(a.diagrams)
           ? a.diagrams.map(d => ({
               ...d,
@@ -2815,21 +2845,18 @@
         ltfNotes,
         charts,
         annotations: {
-          htf: [...slotAnnotations.htf],
-          mtf: [...slotAnnotations.mtf],
-          ltf: [...slotAnnotations.ltf]
+          htf: [...(slotAnnotations.htf || [])],
+          mtf: [...(slotAnnotations.mtf || [])],
+          ltf: [...(slotAnnotations.ltf || [])]
         }
       };
 
       const idx = trades.findIndex(t => t.id === id);
-      if (idx >= 0) {
-        trades[idx] = tradeObj;
-      } else {
-        trades.push(tradeObj);
-      }
+      if (idx >= 0) trades[idx] = tradeObj;
+      else trades.push(tradeObj);
 
       saveStorage();
-      await upsertSingleRecordToCloud('trades', tradeObj, { trade_date: date });
+      await upsertSingleRecordToCloud('trades', tradeObj, { trade_date: tradeObj.date });
       closeTradeModal();
       renderAll();
       showToast('Trade saved.');
@@ -2842,51 +2869,49 @@
       saveStorage();
       await deleteSingleRecordFromCloud('trades', id);
       closeTradeModal();
-      closeTradeReviewModal();
       renderAll();
       showToast('Trade deleted.');
     }
 
+    /* ==================== TRADE REVIEW MODAL ==================== */
     function openTradeReviewModal(tradeId) {
       const t = trades.find(item => item.id === tradeId);
       if (!t) return;
-      reviewingTradeId = tradeId;
+      reviewingTradeId = t.id;
       const pnl = Number(t.pnl) || 0;
       const model = entryModels.find(m => m.id === t.modelId);
 
-      document.getElementById('reviewTitle').textContent = `${t.pair || 'Trade'} • ${t.direction || 'LONG'}`;
-      document.getElementById('reviewMeta').textContent = `${t.date} • Session: ${t.session || '—'} • Model: ${model ? model.name : '—'} • R:R: ${t.rr || '—'}`;
+      document.getElementById('reviewTitle').textContent = `${t.pair || 'Trade'} • ${t.direction || 'LONG'} (${formatCurrency(pnl)})`;
+      document.getElementById('reviewMeta').textContent =
+        `${t.date || ''} • ${t.session || 'No Session'}${model ? ` • Model: ${model.name}` : ''}${t.rr ? ` • R:R ${t.rr}` : ''}`;
+
+      const tags = Array.isArray(t.tags) ? t.tags : [];
+      document.getElementById('reviewSummaryBlock').innerHTML = `
+        <div class="font-semibold text-white mb-2">${escapeHtml(t.situation || 'No summary note recorded.')}</div>
+        ${tags.length > 0 ? `<div class="flex flex-wrap gap-1.5 mt-2">${tags.map(tg => `<span class="tag-pill ${tg === 'A+ Execution' ? 'active-aplus' : 'active-mistake'}" style="cursor:default;">${escapeHtml(tg)}</span>`).join('')}</div>` : ''}
+      `;
+
+      const ch = t.charts || {};
+      const tfBlocks = [
+        { key: 'htf', label: 'Higher Timeframe (HTF)', notes: t.htfNotes, img: ch.htf, tone: 'text-violet-300' },
+        { key: 'mtf', label: 'Medium Timeframe (MTF)', notes: t.mtfNotes, img: ch.mtf, tone: 'text-indigo-300' },
+        { key: 'ltf', label: 'Lower Timeframe (LTF)', notes: t.ltfNotes, img: ch.ltf, tone: 'text-emerald-300' }
+      ];
+
+      document.getElementById('reviewTimeframesBlock').innerHTML = tfBlocks.map(tf => `
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-sm font-bold ${tf.tone} mb-2">${tf.label}</div>
+          <div class="grid grid-cols-1 ${tf.img ? 'lg:grid-cols-12' : ''} gap-4 items-start">
+            <div class="${tf.img ? 'lg:col-span-6' : ''} text-sm text-slate-200 whitespace-pre-line">${escapeHtml(tf.notes || 'No notes recorded.')}</div>
+            ${tf.img ? `<div class="lg:col-span-6"><img src="${escapeHtml(tf.img)}" alt="${tf.label}" class="w-full max-h-80 object-contain rounded-lg bg-black border border-slate-800" onerror="this.style.display='none'" /></div>` : ''}
+          </div>
+        </div>
+      `).join('');
+
       document.getElementById('reviewEditBtn').onclick = () => {
         closeTradeReviewModal();
         openTradeModal(t.id);
       };
-
-      document.getElementById('reviewSummaryBlock').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span class="font-bold text-base ${pnl > 0 ? 'pos-text' : pnl < 0 ? 'neg-text' : 'be-text'}">PnL: ${formatCurrency(pnl)}</span>
-          <div class="flex flex-wrap gap-1">
-            ${(t.tags || []).map(tg => `<span class="tag-pill" style="padding:2px 8px; font-size:11.5px; cursor:default;">${escapeHtml(tg)}</span>`).join('')}
-          </div>
-        </div>
-        <p class="text-slate-200">${escapeHtml(t.situation || 'No setup summary written.')}</p>
-      `;
-
-      const slots = [
-        { key: 'htf', label: 'HTF Chart & Notes', notes: t.htfNotes },
-        { key: 'mtf', label: 'MTF Chart & Notes', notes: t.mtfNotes },
-        { key: 'ltf', label: 'LTF Chart & Execution', notes: t.ltfNotes }
-      ];
-
-      document.getElementById('reviewTimeframesBlock').innerHTML = slots.map(s => {
-        const imgSrc = (t.charts && t.charts[s.key]) || '';
-        return `
-          <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800">
-            <div class="text-sm font-bold text-violet-300 mb-2">${escapeHtml(s.label)}</div>
-            <p class="text-sm text-slate-200 whitespace-pre-line mb-3">${escapeHtml(s.notes || 'No notes recorded.')}</p>
-            ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(s.label)}" class="w-full max-h-96 object-contain rounded-lg bg-black border border-slate-800" onerror="this.style.display='none'" />` : `<div class="text-xs text-slate-500">No chart image attached.</div>`}
-          </div>
-        `;
-      }).join('');
 
       document.getElementById('tradeReviewBackdrop').classList.add('open');
     }
@@ -2896,141 +2921,151 @@
       document.getElementById('tradeReviewBackdrop').classList.remove('open');
     }
 
-    /* ==================== ENTRY MODELS DASHBOARD ==================== */
+    /* ==================== ENTRY MODELS DASHBOARD & EDITOR ==================== */
     function renderModelsDashboard() {
-      const modelStats = entryModels.map(m => {
-        const linked = trades.filter(t => t.modelId === m.id);
-        const wins = linked.filter(t => (Number(t.pnl) || 0) > 0);
-        const winRate = linked.length > 0 ? ((wins.length / linked.length) * 100).toFixed(1) : '0.0';
-        const rrList = linked.map(t => parseRrNumeric(t.rr)).filter(v => v !== null && !Number.isNaN(v));
-        const avgRr = rrList.length > 0 ? (rrList.reduce((a, b) => a + b, 0) / rrList.length).toFixed(2) : '0.00';
-        const netPnl = linked.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
-
-        let totalChecks = 0;
-        let doneChecks = 0;
-        linked.forEach(t => {
-          if (Array.isArray(t.checklistCompleted) && t.checklistCompleted.length > 0) {
-            totalChecks += t.checklistCompleted.length;
-            doneChecks += t.checklistCompleted.filter(Boolean).length;
-          }
-        });
-        const adherence = totalChecks > 0 ? `${Math.round((doneChecks / totalChecks) * 100)}%` : '—';
-
-        return { model: m, count: linked.length, winRate, avgRr, adherence, netPnl };
+      const win = getDateWindow();
+      const rangeTrades = trades.filter(t => {
+        if (!t || !t.date) return false;
+        if (win.start && t.date < win.start) return false;
+        if (win.end && t.date > win.end) return false;
+        return true;
       });
 
-      const totalModelTrades = modelStats.reduce((s, item) => s + item.count, 0);
-      const bestModel = modelStats.slice().sort((a, b) => b.netPnl - a.netPnl)[0];
+      const modelStats = entryModels.map(m => {
+        const linked = rangeTrades.filter(t => t.modelId === m.id);
+        const wins = linked.filter(t => (Number(t.pnl) || 0) > 0);
+        const winRate = linked.length > 0 ? ((wins.length / linked.length) * 100).toFixed(1) : '0.0';
+        const netPnl = linked.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+
+        const rrs = linked.map(t => parseRrNumeric(t.rr)).filter(v => v !== null && !Number.isNaN(v));
+        const avgRr = rrs.length > 0 ? (rrs.reduce((a, b) => a + b, 0) / rrs.length).toFixed(2) : '0.00';
+
+        let totalChecks = 0;
+        let passedChecks = 0;
+        const condLen = Array.isArray(m.checklist) ? m.checklist.length : 0;
+        if (condLen > 0) {
+          linked.forEach(t => {
+            if (Array.isArray(t.checklistCompleted)) {
+              totalChecks += condLen;
+              passedChecks += t.checklistCompleted.slice(0, condLen).filter(Boolean).length;
+            }
+          });
+        }
+        const adherence = totalChecks > 0 ? `${Math.round((passedChecks / totalChecks) * 100)}%` : '—';
+
+        return { model: m, count: linked.length, winRate: Number(winRate), winRateStr: winRate, netPnl, avgRr, adherence };
+      });
+
+      const totalLinked = modelStats.reduce((s, x) => s + x.count, 0);
+      const topByPnl = [...modelStats].sort((a, b) => b.netPnl - a.netPnl)[0];
+      const topByWr = [...modelStats].filter(x => x.count > 0).sort((a, b) => b.winRate - a.winRate)[0] || modelStats[0];
 
       document.getElementById('modelsKpiGrid').innerHTML = `
         <div class="kpi-card">
           <div class="kpi-label">Active Entry Models</div>
           <div class="kpi-value">${entryModels.length}</div>
-          <div class="kpi-sub">${totalModelTrades} linked trades tracked</div>
+          <div class="kpi-sub">${totalLinked} linked trade${totalLinked === 1 ? '' : 's'} tracked</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Top Model by Net PnL</div>
-          <div class="kpi-value">${bestModel ? escapeHtml(bestModel.model.name) : '—'}</div>
-          <div class="kpi-sub ${bestModel && bestModel.netPnl >= 0 ? 'pos-text' : 'neg-text'}">${bestModel ? formatCurrency(bestModel.netPnl) : '$0'}</div>
+          <div class="kpi-value truncate">${topByPnl ? escapeHtml(topByPnl.model.name) : '—'}</div>
+          <div class="kpi-sub ${topByPnl && topByPnl.netPnl >= 0 ? 'pos-text' : 'neg-text'}">${topByPnl ? formatCurrency(topByPnl.netPnl) : '$0'}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Top Model Win Rate</div>
-          <div class="kpi-value">${bestModel ? `${bestModel.winRate}%` : '0.0%'}</div>
-          <div class="kpi-sub">Avg R:R ${bestModel ? `1:${bestModel.avgRr}` : '1:0.00'}</div>
+          <div class="kpi-value">${topByWr ? `${topByWr.winRateStr}%` : '0.0%'}</div>
+          <div class="kpi-sub">${topByWr ? `${escapeHtml(topByWr.model.name)} • Avg R:R 1:${topByWr.avgRr}` : 'Avg R:R 1:0.00'}</div>
         </div>
       `;
 
-      document.getElementById('modelCardsGrid').innerHTML = modelStats.map(item => `
-        <div class="term-card flex flex-col justify-between gap-3">
+      document.getElementById('modelCardsGrid').innerHTML = modelStats.map(st => `
+        <div class="p-4 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-col justify-between gap-3">
           <div>
-            <div class="flex items-start justify-between gap-2">
-              <h3 class="text-base font-bold text-white">${escapeHtml(item.model.name)}</h3>
-              <span class="font-bold text-sm ${item.netPnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(item.netPnl)}</span>
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <h3 class="text-base font-bold text-white">${escapeHtml(st.model.name)}</h3>
+              <span class="font-bold text-sm ${st.netPnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(st.netPnl)}</span>
             </div>
-            <p class="text-xs text-violet-300 mt-1">${escapeHtml(item.model.conditions || 'All conditions')}</p>
-            <p class="text-xs text-slate-300 mt-2">${escapeHtml(item.model.rules || '')}</p>
+            <div class="text-xs text-violet-300 mb-2">${escapeHtml(st.model.conditions || '')}</div>
+            <p class="text-xs text-slate-300 line-clamp-3">${escapeHtml(st.model.rules || '')}</p>
           </div>
-          <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-            <span>${item.count} trades • ${item.winRate}% WR</span>
-            <button type="button" class="btn-sm" onclick="openModelEditor('${escapeHtml(item.model.id)}')">Edit</button>
+          <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <span>${st.count} trade${st.count === 1 ? '' : 's'} • ${st.winRateStr}% WR</span>
+            <button type="button" class="btn-sm" onclick="openModelEditor('${escapeHtml(st.model.id)}')">Edit</button>
           </div>
         </div>
       `).join('');
 
-      document.getElementById('modelComparisonBody').innerHTML = modelStats.map(item => `
+      document.getElementById('modelComparisonBody').innerHTML = modelStats.map(st => `
         <tr>
-          <td class="font-bold text-white">${escapeHtml(item.model.name)}</td>
-          <td>${item.count}</td>
-          <td>${item.winRate}%</td>
-          <td>1:${item.avgRr}</td>
-          <td>${item.adherence}</td>
-          <td class="font-bold ${item.netPnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(item.netPnl)}</td>
-          <td><button type="button" class="btn-sm" onclick="openModelEditor('${escapeHtml(item.model.id)}')">Edit</button></td>
+          <td class="font-bold text-white">${escapeHtml(st.model.name)}</td>
+          <td>${st.count}</td>
+          <td>${st.winRateStr}%</td>
+          <td>1:${st.avgRr}</td>
+          <td>${st.adherence}</td>
+          <td class="font-bold ${st.netPnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(st.netPnl)}</td>
+          <td><button type="button" class="btn-sm" onclick="openModelEditor('${escapeHtml(st.model.id)}')">Edit</button></td>
         </tr>
       `).join('');
 
-      populateExampleFilters();
+      const exModelSel = document.getElementById('exFilterModel');
+      const prevModelVal = exModelSel.value;
+      exModelSel.innerHTML = `<option value="">All Entry Models</option>` +
+        entryModels.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+      if (prevModelVal) exModelSel.value = prevModelVal;
+
+      const exPairSel = document.getElementById('exFilterPair');
+      const prevPairVal = exPairSel.value;
+      const uniquePairs = Array.from(new Set(trades.map(t => t.pair).filter(Boolean))).sort();
+      exPairSel.innerHTML = `<option value="">All Pairs / Assets</option>` +
+        uniquePairs.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      if (prevPairVal) exPairSel.value = prevPairVal;
+
       renderModelExamplesDashboard();
     }
 
-    function populateExampleFilters() {
-      const modelSel = document.getElementById('exFilterModel');
-      const pairSel = document.getElementById('exFilterPair');
-      const prevModel = modelSel.value;
-      const prevPair = pairSel.value;
-
-      modelSel.innerHTML = `<option value="">All Models</option>` +
-        entryModels.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
-      if (prevModel) modelSel.value = prevModel;
-
-      const pairs = Array.from(new Set(trades.map(t => (t.pair || '').trim()).filter(Boolean))).sort();
-      pairSel.innerHTML = `<option value="">All Pairs / Assets</option>` +
-        pairs.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-      if (prevPair) pairSel.value = prevPair;
-    }
-
     function renderModelExamplesDashboard() {
-      const fModel = (document.getElementById('exFilterModel') || {}).value || '';
-      const fOutcome = (document.getElementById('exFilterOutcome') || {}).value || 'all';
-      const fPair = (document.getElementById('exFilterPair') || {}).value || '';
-      const fSearch = ((document.getElementById('exFilterSearch') || {}).value || '').trim().toLowerCase();
+      const modelFilter = (document.getElementById('exFilterModel') || {}).value || '';
+      const outcomeFilter = (document.getElementById('exFilterOutcome') || {}).value || 'all';
+      const pairFilter = (document.getElementById('exFilterPair') || {}).value || '';
+      const searchFilter = ((document.getElementById('exFilterSearch') || {}).value || '').trim().toLowerCase();
 
-      const matches = trades.filter(t => {
-        if (fModel && t.modelId !== fModel) return false;
-        if (fPair && t.pair !== fPair) return false;
+      const examples = trades.filter(t => {
+        if (!t.modelId) return false;
+        if (modelFilter && t.modelId !== modelFilter) return false;
+        if (pairFilter && t.pair !== pairFilter) return false;
         const pnl = Number(t.pnl) || 0;
-        if (fOutcome === 'wins' && !(pnl > 0)) return false;
-        if (fOutcome === 'losses' && !(pnl < 0)) return false;
-        if (fOutcome === 'be' && pnl !== 0) return false;
-        if (fSearch) {
-          const hay = `${t.pair || ''} ${t.situation || ''} ${t.htfNotes || ''} ${t.mtfNotes || ''} ${t.ltfNotes || ''}`.toLowerCase();
-          if (!hay.includes(fSearch)) return false;
+        if (outcomeFilter === 'wins' && pnl <= 0) return false;
+        if (outcomeFilter === 'losses' && pnl >= 0) return false;
+        if (outcomeFilter === 'be' && pnl !== 0) return false;
+        if (searchFilter) {
+          const hay = `${t.pair} ${t.situation} ${t.htfNotes} ${t.mtfNotes} ${t.ltfNotes}`.toLowerCase();
+          if (!hay.includes(searchFilter)) return false;
         }
         return true;
       });
 
       const grid = document.getElementById('modelExamplesGrid');
-      if (matches.length === 0) {
-        grid.innerHTML = `<div class="text-xs text-slate-400 col-span-full py-6 text-center">No trade examples match the selected filters.</div>`;
+      if (examples.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-sm text-slate-400 py-8 text-center">No linked trade examples match your filter criteria.</div>`;
         return;
       }
 
-      grid.innerHTML = matches.map(t => {
-        const pnl = Number(t.pnl) || 0;
-        const chartSrc = (t.charts && (t.charts.ltf || t.charts.mtf || t.charts.htf)) || '';
+      grid.innerHTML = examples.slice().reverse().map(t => {
         const model = entryModels.find(m => m.id === t.modelId);
+        const pnl = Number(t.pnl) || 0;
+        const thumb = (t.charts && (t.charts.ltf || t.charts.mtf || t.charts.htf)) || '';
         return `
-          <div class="term-card flex flex-col justify-between gap-3">
+          <div class="p-4 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-col justify-between gap-3">
             <div>
-              ${chartSrc ? `<img src="${escapeHtml(chartSrc)}" alt="${escapeHtml(t.pair)}" class="w-full h-40 object-cover rounded-lg mb-3 bg-black border border-slate-800" onerror="this.style.display='none'" />` : ''}
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-white">${escapeHtml(t.pair || 'Trade')} (${escapeHtml(t.direction || '')})</span>
-                <span class="font-bold ${pnl > 0 ? 'pos-text' : pnl < 0 ? 'neg-text' : 'be-text'}">${formatCurrency(pnl)}</span>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-white">${escapeHtml(t.pair)} • ${escapeHtml(t.direction)}</span>
+                <span class="font-bold text-xs ${pnl > 0 ? 'pos-text' : pnl < 0 ? 'neg-text' : 'be-text'}">${formatCurrency(pnl)}</span>
               </div>
-              <div class="text-xs text-violet-300 mt-0.5">${escapeHtml(model ? model.name : 'Unlinked')} • ${escapeHtml(t.date || '')}</div>
-              <p class="text-xs text-slate-300 mt-2">${escapeHtml(t.situation || t.ltfNotes || 'No notes.')}</p>
+              <div class="text-xs text-violet-300 mb-2">${escapeHtml(model ? model.name : '')} • ${escapeHtml(t.date)}</div>
+              ${thumb ? `<img src="${escapeHtml(thumb)}" alt="Setup chart" class="w-full h-40 object-cover rounded-lg bg-black border border-slate-800 mb-2" onerror="this.style.display='none'" />` : ''}
+              <p class="text-xs text-slate-300 line-clamp-3">${escapeHtml(t.situation || t.ltfNotes || '')}</p>
             </div>
-            <button type="button" class="btn-sm w-full" onclick="openTradeReviewModal('${escapeHtml(t.id)}')">Inspect Setup</button>
+            <button type="button" class="btn-sm w-full" onclick="openTradeReviewModal('${escapeHtml(t.id)}')">Inspect Full Trade</button>
           </div>
         `;
       }).join('');
@@ -3040,18 +3075,18 @@
       if (modelId) {
         const m = entryModels.find(item => item.id === modelId);
         if (!m) return;
-        document.getElementById('modelEditorTitle').textContent = `Edit Model — ${m.name}`;
+        document.getElementById('modelEditorTitle').textContent = `Edit Entry Model — ${m.name}`;
         document.getElementById('deleteModelBtn').style.display = 'inline-flex';
         document.getElementById('mId').value = m.id;
         document.getElementById('mName').value = m.name || '';
         document.getElementById('mConditions').value = m.conditions || '';
         document.getElementById('mRules').value = m.rules || '';
         document.getElementById('mEntrySl').value = m.entrySl || '';
-        const chk = Array.isArray(m.checklist) ? m.checklist : [];
-        document.getElementById('mCond1').value = chk[0] || '';
-        document.getElementById('mCond2').value = chk[1] || '';
-        document.getElementById('mCond3').value = chk[2] || '';
-        document.getElementById('mCond4').value = chk[3] || '';
+        const ch = Array.isArray(m.checklist) ? m.checklist : [];
+        document.getElementById('mCond1').value = ch[0] || '';
+        document.getElementById('mCond2').value = ch[1] || '';
+        document.getElementById('mCond3').value = ch[2] || '';
+        document.getElementById('mCond4').value = ch[3] || '';
       } else {
         document.getElementById('modelEditorTitle').textContent = 'Create Entry Model';
         document.getElementById('deleteModelBtn').style.display = 'none';
@@ -3060,10 +3095,7 @@
         document.getElementById('mConditions').value = '';
         document.getElementById('mRules').value = '';
         document.getElementById('mEntrySl').value = '';
-        document.getElementById('mCond1').value = '';
-        document.getElementById('mCond2').value = '';
-        document.getElementById('mCond3').value = '';
-        document.getElementById('mCond4').value = '';
+        ['mCond1', 'mCond2', 'mCond3', 'mCond4'].forEach(cid => { document.getElementById(cid).value = ''; });
       }
       document.getElementById('modelEditorBackdrop').classList.add('open');
     }
@@ -3080,15 +3112,13 @@
         return;
       }
 
-      const checklist = [
-        document.getElementById('mCond1').value.trim(),
-        document.getElementById('mCond2').value.trim(),
-        document.getElementById('mCond3').value.trim(),
-        document.getElementById('mCond4').value.trim()
-      ].filter(Boolean);
+      const checklist = ['mCond1', 'mCond2', 'mCond3', 'mCond4']
+        .map(cid => (document.getElementById(cid).value || '').trim())
+        .filter(Boolean);
 
+      const id = existingId || uid('model');
       const modelObj = {
-        id: existingId || uid('model'),
+        id,
         name,
         conditions: (document.getElementById('mConditions').value || '').trim(),
         rules: (document.getElementById('mRules').value || '').trim(),
@@ -3096,15 +3126,15 @@
         checklist
       };
 
-      const idx = entryModels.findIndex(m => m.id === modelObj.id);
+      const idx = entryModels.findIndex(m => m.id === id);
       if (idx >= 0) entryModels[idx] = modelObj;
       else entryModels.push(modelObj);
 
       saveStorage();
       await upsertSingleRecordToCloud('entry_models', modelObj);
       closeModelEditor();
-      renderAll();
-      showToast('Entry model saved.');
+      renderModelsDashboard();
+      showToast('Entry Model saved.');
     }
 
     async function deleteModel() {
@@ -3114,51 +3144,59 @@
       saveStorage();
       await deleteSingleRecordFromCloud('entry_models', id);
       closeModelEditor();
-      renderAll();
-      showToast('Entry model deleted.');
+      renderModelsDashboard();
+      showToast('Entry Model deleted.');
     }
 
     /* ==================== CHART READING KNOWLEDGE BASE ==================== */
     function renderChartReadingDashboard() {
       const chipsEl = document.getElementById('articleCategoryChips');
-      chipsEl.innerHTML = ARTICLE_CATEGORIES.map(cat => `
+      const filterCategories = ['All', 'Pinned', ...getAllTopicCategories()];
+      chipsEl.innerHTML = filterCategories.map(cat => `
         <button type="button" class="tag-pill ${selectedArticleCategory === cat ? 'active-session' : ''}" onclick="selectArticleCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
       `).join('');
 
       const query = ((document.getElementById('articleSearchInput') || {}).value || '').trim().toLowerCase();
-      const filtered = articles.filter(a => {
-        if (selectedArticleCategory === 'Pinned' && !a.pinned) return false;
-        if (selectedArticleCategory !== 'All' && selectedArticleCategory !== 'Pinned' && a.category !== selectedArticleCategory) {
-          return false;
-        }
-        if (query) {
-          const hay = `${a.title || ''} ${a.summary || ''} ${a.body || ''} ${a.category || ''} ${a.keyTakeaways || ''}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      const filtered = articles
+        .filter(a => {
+          if (selectedArticleCategory === 'Pinned' && !a.pinned) return false;
+          if (selectedArticleCategory !== 'All' && selectedArticleCategory !== 'Pinned' && a.category !== selectedArticleCategory) return false;
+          if (query) {
+            const secText = Array.isArray(a.sections)
+              ? a.sections.map(s => `${s.title} ${s.body} ${(s.subsections || []).map(sub => `${sub.title} ${sub.content}`).join(' ')}`).join(' ')
+              : '';
+            const hay = `${a.title} ${a.summary} ${a.body} ${a.keyTakeaways} ${secText}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 
       const grid = document.getElementById('articlesGrid');
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="term-card col-span-full text-center text-slate-400 py-8">No chart reading articles match your filter.</div>`;
+        grid.innerHTML = `<div class="col-span-full term-card text-center text-slate-400 py-10">No chart reading articles match your filter. Click <strong>+ Write New Article</strong> to create one.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(a => {
         const linkedModel = entryModels.find(m => m.id === a.linkedModelId);
+        const secCount = Array.isArray(a.sections) ? a.sections.length : 0;
         return `
-          <div class="term-card flex flex-col justify-between gap-3">
+          <div class="term-card flex flex-col justify-between gap-4">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="tag-pill active-session" style="padding:3px 10px; font-size:12px; cursor:default;">${escapeHtml(a.category || 'Market Structure')}</span>
-                ${a.pinned ? `<span class="tag-pill active-aplus" style="padding:3px 10px; font-size:12px; cursor:default;">📌 Pinned</span>` : ''}
+                <div class="flex items-center gap-1.5">
+                  ${secCount > 0 ? `<span class="text-xs text-slate-400 font-semibold">${secCount} section${secCount === 1 ? '' : 's'}</span>` : ''}
+                  ${a.pinned ? `<span class="tag-pill active-aplus" style="padding:2px 9px; font-size:11.5px; cursor:default;">📌 Pinned</span>` : ''}
+                </div>
               </div>
-              <h3 class="text-base font-bold text-white">${escapeHtml(a.title)}</h3>
-              <p class="text-xs text-slate-300 mt-1.5">${escapeHtml(a.summary || '')}</p>
+              <h3 class="text-lg font-bold text-white mb-1.5">${escapeHtml(a.title)}</h3>
+              <p class="text-sm text-slate-300 line-clamp-3">${escapeHtml(a.summary || a.body || '')}</p>
             </div>
-            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 text-xs text-slate-400">
-              <span>${linkedModel ? `Model: ${escapeHtml(linkedModel.name)}` : `Updated ${escapeHtml(a.updatedAt || '')}`}</span>
-              <div class="flex items-center gap-1.5">
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-400">${linkedModel ? `Model: ${escapeHtml(linkedModel.name)}` : `Updated ${escapeHtml(a.updatedAt || '')}`}</span>
+              <div class="flex items-center gap-2">
                 <button type="button" class="btn-sm" onclick="openArticleReader('${escapeHtml(a.id)}')">Read</button>
                 <button type="button" class="btn-sm" onclick="openArticleEditor('${escapeHtml(a.id)}')">Edit</button>
               </div>
@@ -3173,17 +3211,210 @@
       renderChartReadingDashboard();
     }
 
+    function createDefaultArticleSection(index = 1) {
+      return {
+        id: uid('sec'),
+        title: index === 1 ? 'Section 1' : `Section ${index}`,
+        body: '',
+        subsections: [
+          { id: uid('sub'), title: 'Summary', style: 'summary', content: '', image: '' },
+          { id: uid('sub'), title: 'Key Rules', style: 'rules', content: '', image: '' },
+          { id: uid('sub'), title: 'Key Takeaway', style: 'takeaway', content: '', image: '' },
+          { id: uid('sub'), title: 'Quote', style: 'quote', content: '', image: '' }
+        ]
+      };
+    }
+
+    function detectSubsectionStyle(title) {
+      const t = String(title || '').toLowerCase();
+      if (t.includes('quote')) return 'quote';
+      if (t.includes('rule')) return 'rules';
+      if (t.includes('takeaway')) return 'takeaway';
+      if (t.includes('summary')) return 'summary';
+      return 'custom';
+    }
+
+    function renderArticleSectionsEditor() {
+      const container = document.getElementById('articleSectionsEditorList');
+      if (!container) return;
+
+      if (editorSectionsState.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-950/65 border border-dashed border-slate-700 text-center">
+            <p class="text-xs text-slate-400 mb-2">No sections yet. Add your first section to structure your article.</p>
+            <button type="button" class="btn-primary btn-sm" onclick="addArticleSection()">+ Add First Section</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = editorSectionsState.map((sec, sIdx) => {
+        const subs = Array.isArray(sec.subsections) ? sec.subsections : [];
+        return `
+          <div class="p-4 rounded-2xl bg-slate-900/85 border border-violet-500/30 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+              <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+                <span class="px-2.5 py-1 rounded-lg bg-violet-600/25 border border-violet-500/40 text-xs font-extrabold text-violet-200">Section ${sIdx + 1}</span>
+                <input
+                  type="text"
+                  placeholder="Section Heading (e.g., 1. The Power of Deep Focus)"
+                  value="${escapeHtml(sec.title || '')}"
+                  oninput="editorSectionsState[${sIdx}].title = this.value"
+                />
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${sIdx > 0 ? `<button type="button" class="btn-sm" title="Move Section Up" onclick="moveArticleSection(${sIdx}, -1)">↑</button>` : ''}
+                ${sIdx < editorSectionsState.length - 1 ? `<button type="button" class="btn-sm" title="Move Section Down" onclick="moveArticleSection(${sIdx}, 1)">↓</button>` : ''}
+                <button type="button" class="btn-danger btn-sm" onclick="removeArticleSection(${sIdx})">Remove Section</button>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="text-xs text-slate-300">Main Section Notes / Explanation</label>
+              <textarea
+                rows="4"
+                style="min-height:96px;"
+                placeholder="Write the main explanation or narrative for this section..."
+                oninput="editorSectionsState[${sIdx}].body = this.value"
+              >${escapeHtml(sec.body || '')}</textarea>
+            </div>
+
+            <!-- Subsections inside this Section -->
+            <div class="pl-3 border-l-2 border-violet-500/40 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Subsections (${subs.length})</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" class="btn-sm" style="padding:4px 9px; font-size:11.5px;" onclick="addArticleSubsection(${sIdx}, 'Summary', 'summary')">+ Summary</button>
+                  <button type="button" class="btn-sm" style="padding:4px 9px; font-size:11.5px;" onclick="addArticleSubsection(${sIdx}, 'Key Rules', 'rules')">+ Key Rules</button>
+                  <button type="button" class="btn-sm" style="padding:4px 9px; font-size:11.5px;" onclick="addArticleSubsection(${sIdx}, 'Key Takeaway', 'takeaway')">+ Key Takeaway</button>
+                  <button type="button" class="btn-sm" style="padding:4px 9px; font-size:11.5px;" onclick="addArticleSubsection(${sIdx}, 'Quote', 'quote')">+ Quote</button>
+                  <button type="button" class="btn-primary btn-sm" style="padding:4px 10px; font-size:11.5px;" onclick="addArticleSubsection(${sIdx}, '', 'custom')">+ Add Subsection</button>
+                </div>
+              </div>
+
+              ${subs.length === 0 ? `<div class="text-xs text-slate-500 italic">No subsections in this section (optional). Click any button above to add one.</div>` : ''}
+
+              ${subs.map((sub, subIdx) => `
+                <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                      <span class="text-[11px] font-bold text-slate-400">#${sIdx + 1}.${subIdx + 1}</span>
+                      <input
+                        type="text"
+                        placeholder="Subsection Name (e.g., Summary, Key Rules, Key Takeaway, Quote...)"
+                        value="${escapeHtml(sub.title || '')}"
+                        oninput="updateArticleSubsectionTitle(${sIdx}, ${subIdx}, this.value)"
+                        style="padding:7px 10px; font-size:13px;"
+                      />
+                    </div>
+                    <button type="button" class="btn-danger btn-sm" style="padding:5px 9px; font-size:11.5px;" onclick="removeArticleSubsection(${sIdx}, ${subIdx})">Remove</button>
+                  </div>
+
+                  <textarea
+                    rows="2"
+                    style="min-height:68px; font-size:13.5px;"
+                    placeholder="${sub.style === 'quote' ? 'Enter a memorable trading quote or principle...' : sub.style === 'rules' ? 'List key rules (one per line)...' : 'Write content for this subsection...'}"
+                    oninput="editorSectionsState[${sIdx}].subsections[${subIdx}].content = this.value"
+                  >${escapeHtml(sub.content || '')}</textarea>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+                    <label class="text-[11.5px] text-slate-400 mb-0 flex items-center gap-2">
+                      <span>Optional Chart Image:</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onchange="handleSubsectionChartFile(event, ${sIdx}, ${subIdx})"
+                        style="width:auto; padding:4px 8px; font-size:11.5px;"
+                      />
+                    </label>
+                    ${sub.image ? `<button type="button" class="btn-danger btn-sm" style="padding:3px 8px; font-size:11px;" onclick="clearSubsectionChart(${sIdx}, ${subIdx})">Remove Chart</button>` : ''}
+                  </div>
+                  ${sub.image ? `<img src="${escapeHtml(sub.image)}" alt="Subsection chart" class="w-full max-h-52 object-contain rounded-lg bg-black border border-slate-800 mt-2" onerror="this.style.display='none'" />` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addArticleSection() {
+      editorSectionsState.push(createDefaultArticleSection(editorSectionsState.length + 1));
+      renderArticleSectionsEditor();
+    }
+
+    function removeArticleSection(sIdx) {
+      editorSectionsState.splice(sIdx, 1);
+      renderArticleSectionsEditor();
+    }
+
+    function moveArticleSection(sIdx, delta) {
+      const target = sIdx + delta;
+      if (target < 0 || target >= editorSectionsState.length) return;
+      const temp = editorSectionsState[sIdx];
+      editorSectionsState[sIdx] = editorSectionsState[target];
+      editorSectionsState[target] = temp;
+      renderArticleSectionsEditor();
+    }
+
+    function addArticleSubsection(sIdx, defaultTitle = '', style = 'custom') {
+      if (!editorSectionsState[sIdx]) return;
+      if (!Array.isArray(editorSectionsState[sIdx].subsections)) {
+        editorSectionsState[sIdx].subsections = [];
+      }
+      editorSectionsState[sIdx].subsections.push({
+        id: uid('sub'),
+        title: defaultTitle,
+        style,
+        content: '',
+        image: ''
+      });
+      renderArticleSectionsEditor();
+    }
+
+    function updateArticleSubsectionTitle(sIdx, subIdx, val) {
+      const sub = editorSectionsState[sIdx] && editorSectionsState[sIdx].subsections[subIdx];
+      if (!sub) return;
+      sub.title = val;
+      sub.style = detectSubsectionStyle(val);
+    }
+
+    function removeArticleSubsection(sIdx, subIdx) {
+      if (!editorSectionsState[sIdx]) return;
+      editorSectionsState[sIdx].subsections.splice(subIdx, 1);
+      renderArticleSectionsEditor();
+    }
+
+    function handleSubsectionChartFile(event, sIdx, subIdx) {
+      const file = event.target.files && event.target.files[0];
+      const sub = editorSectionsState[sIdx] && editorSectionsState[sIdx].subsections[subIdx];
+      if (!file || !sub) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        sub.image = String(reader.result || '');
+        renderArticleSectionsEditor();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSubsectionChart(sIdx, subIdx) {
+      const sub = editorSectionsState[sIdx] && editorSectionsState[sIdx].subsections[subIdx];
+      if (!sub) return;
+      sub.image = '';
+      renderArticleSectionsEditor();
+    }
+
     function renderArticleDiagramsEditor() {
       const listEl = document.getElementById('articleDiagramsEditorList');
       if (!listEl) return;
       if (editorDiagramsState.length === 0) {
-        listEl.innerHTML = `<div class="text-xs text-slate-400 p-3 rounded-xl bg-slate-950/60 border border-slate-800">No chart diagrams added yet.</div>`;
+        listEl.innerHTML = `<div class="text-xs text-slate-500">No extra reference charts attached (optional).</div>`;
         return;
       }
       listEl.innerHTML = editorDiagramsState.map((d, idx) => `
         <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
           <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-bold text-violet-300">Diagram #${idx + 1}</span>
+            <span class="text-xs font-bold text-violet-300">Chart #${idx + 1}</span>
             <button type="button" class="btn-danger btn-sm" onclick="removeArticleDiagramSlot(${idx})">Remove</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
@@ -3216,10 +3447,56 @@
       reader.readAsDataURL(file);
     }
 
+    function renderArticleCategorySelect(selectedCat = 'Market Structure') {
+      const catSel = document.getElementById('artCategory');
+      if (!catSel) return;
+      const cats = getAllTopicCategories();
+      catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (selectedCat && cats.includes(selectedCat)) {
+        catSel.value = selectedCat;
+      } else if (cats.length > 0) {
+        catSel.value = cats[0];
+      }
+    }
+
+    function toggleNewTopicCategoryBox(forceState = null) {
+      const box = document.getElementById('newTopicCategoryBox');
+      const inp = document.getElementById('newTopicCategoryInput');
+      if (!box) return;
+      const shouldShow = forceState !== null ? Boolean(forceState) : box.style.display === 'none';
+      box.style.display = shouldShow ? 'flex' : 'none';
+      if (shouldShow && inp) {
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    function addCustomTopicCategory() {
+      const inp = document.getElementById('newTopicCategoryInput');
+      const raw = (inp ? inp.value : '').trim();
+      if (!raw) {
+        showToast('Please enter a topic category name.', true);
+        return;
+      }
+      const existing = getAllTopicCategories().find(c => c.toLowerCase() === raw.toLowerCase());
+      const finalName = existing || raw;
+      if (!existing) {
+        customTopicCategories.push(finalName);
+        try {
+          localStorage.setItem(CUSTOM_CATEGORIES_KEY, JSON.stringify(customTopicCategories));
+        } catch (_e) {}
+      }
+      renderArticleCategorySelect(finalName);
+      toggleNewTopicCategoryBox(false);
+      renderChartReadingDashboard();
+      showToast(`Topic category "${finalName}" selected.`);
+    }
+
     function openArticleEditor(articleId = null) {
       const linkedSel = document.getElementById('artLinkedModel');
       linkedSel.innerHTML = `<option value="">— None —</option>` +
         entryModels.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+      toggleNewTopicCategoryBox(false);
 
       if (articleId) {
         const a = articles.find(item => item.id === articleId);
@@ -3228,27 +3505,55 @@
         document.getElementById('deleteArticleBtn').style.display = 'inline-flex';
         document.getElementById('artId').value = a.id;
         document.getElementById('artTitle').value = a.title || '';
-        document.getElementById('artCategory').value = a.category || 'Market Structure';
+        renderArticleCategorySelect(a.category || 'Market Structure');
         document.getElementById('artSummary').value = a.summary || '';
-        document.getElementById('artBody').value = a.body || '';
-        document.getElementById('artKeyTakeaways').value = a.keyTakeaways || '';
         linkedSel.value = a.linkedModelId || '';
         document.getElementById('artPinned').checked = Boolean(a.pinned);
+
+        if (Array.isArray(a.sections) && a.sections.length > 0) {
+          editorSectionsState = a.sections.map(sec => ({
+            id: sec.id || uid('sec'),
+            title: sec.title || '',
+            body: sec.body || '',
+            subsections: Array.isArray(sec.subsections)
+              ? sec.subsections.map(sub => ({
+                  id: sub.id || uid('sub'),
+                  title: sub.title || '',
+                  style: sub.style || detectSubsectionStyle(sub.title),
+                  content: sub.content || '',
+                  image: sub.image || ''
+                }))
+              : []
+          }));
+        } else {
+          // Migrate legacy flat article into structured sections seamlessly
+          const migratedSubs = [];
+          if (a.keyTakeaways && a.keyTakeaways.trim()) {
+            migratedSubs.push({ id: uid('sub'), title: 'Key Takeaway', style: 'takeaway', content: a.keyTakeaways.trim(), image: '' });
+          }
+          editorSectionsState = [{
+            id: uid('sec'),
+            title: 'Section 1',
+            body: a.body || '',
+            subsections: migratedSubs
+          }];
+        }
+
         editorDiagramsState = Array.isArray(a.diagrams) ? a.diagrams.map(d => ({ ...d })) : [];
       } else {
         document.getElementById('articleEditorTitle').textContent = 'Write Chart Reading Article';
         document.getElementById('deleteArticleBtn').style.display = 'none';
         document.getElementById('artId').value = '';
         document.getElementById('artTitle').value = '';
-        document.getElementById('artCategory').value = 'Market Structure';
+        renderArticleCategorySelect('Market Structure');
         document.getElementById('artSummary').value = '';
-        document.getElementById('artBody').value = '';
-        document.getElementById('artKeyTakeaways').value = '';
         linkedSel.value = '';
         document.getElementById('artPinned').checked = false;
+        editorSectionsState = [createDefaultArticleSection(1)];
         editorDiagramsState = [];
       }
 
+      renderArticleSectionsEditor();
       renderArticleDiagramsEditor();
       document.getElementById('articleEditorBackdrop').classList.add('open');
     }
@@ -3266,6 +3571,31 @@
       }
 
       const id = existingId || uid('art');
+
+      const processedSections = [];
+      for (let sIdx = 0; sIdx < editorSectionsState.length; sIdx++) {
+        const sec = editorSectionsState[sIdx];
+        const processedSubs = [];
+        const rawSubs = Array.isArray(sec.subsections) ? sec.subsections : [];
+        for (let subIdx = 0; subIdx < rawSubs.length; subIdx++) {
+          const sub = rawSubs[subIdx];
+          const uploadedSubImg = await uploadChartIfNeeded(id, `sec_${sIdx}_sub_${subIdx}`, sub.image || '');
+          processedSubs.push({
+            id: sub.id || uid('sub'),
+            title: (sub.title || '').trim() || `Subsection ${subIdx + 1}`,
+            style: detectSubsectionStyle(sub.title || sub.style),
+            content: (sub.content || '').trim(),
+            image: uploadedSubImg
+          });
+        }
+        processedSections.push({
+          id: sec.id || uid('sec'),
+          title: (sec.title || '').trim() || `Section ${sIdx + 1}`,
+          body: (sec.body || '').trim(),
+          subsections: processedSubs
+        });
+      }
+
       const diagrams = [];
       for (let i = 0; i < editorDiagramsState.length; i++) {
         const d = editorDiagramsState[i];
@@ -3273,13 +3603,16 @@
         diagrams.push({ id: d.id || uid('diag'), caption: d.caption || '', image: uploadedImg });
       }
 
+      const legacyBody = processedSections.map(s => `${s.title}\n${s.body}`).join('\n\n').trim();
+
       const artObj = {
         id,
         title,
         category: document.getElementById('artCategory').value,
         summary: (document.getElementById('artSummary').value || '').trim(),
-        body: (document.getElementById('artBody').value || '').trim(),
-        keyTakeaways: (document.getElementById('artKeyTakeaways').value || '').trim(),
+        sections: processedSections,
+        body: legacyBody,
+        keyTakeaways: '',
         linkedModelId: document.getElementById('artLinkedModel').value,
         pinned: Boolean(document.getElementById('artPinned').checked),
         updatedAt: dateToIso(new Date()),
@@ -3308,30 +3641,153 @@
       showToast('Article deleted.');
     }
 
+    function renderReaderSubsectionCard(sub, sIdx, subIdx) {
+      const style = detectSubsectionStyle(sub.title || sub.style);
+      const titleText = sub.title || `Subsection ${sIdx + 1}.${subIdx + 1}`;
+      const contentHtml = escapeHtml(sub.content || '');
+      const imgHtml = sub.image
+        ? `<img src="${escapeHtml(sub.image)}" alt="${escapeHtml(titleText)}" class="w-full max-h-96 object-contain rounded-xl bg-black border border-slate-800 mt-3" onerror="this.style.display='none'" />`
+        : '';
+
+      if (style === 'quote') {
+        return `
+          <blockquote class="p-4 rounded-xl bg-amber-950/20 border-l-4 border-amber-400 text-amber-100">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1">❝ ${escapeHtml(titleText)}</div>
+            <p class="text-sm italic leading-relaxed whitespace-pre-line">${contentHtml}</p>
+            ${imgHtml}
+          </blockquote>
+        `;
+      }
+
+      if (style === 'rules') {
+        return `
+          <div class="p-4 rounded-xl bg-indigo-950/25 border border-indigo-500/35">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-300 mb-1.5">📋 ${escapeHtml(titleText)}</div>
+            <div class="text-sm text-slate-100 leading-relaxed whitespace-pre-line">${contentHtml}</div>
+            ${imgHtml}
+          </div>
+        `;
+      }
+
+      if (style === 'takeaway') {
+        return `
+          <div class="p-4 rounded-xl bg-emerald-950/25 border border-emerald-500/35">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-1.5">💡 ${escapeHtml(titleText)}</div>
+            <div class="text-sm text-emerald-50 leading-relaxed whitespace-pre-line">${contentHtml}</div>
+            ${imgHtml}
+          </div>
+        `;
+      }
+
+      if (style === 'summary') {
+        return `
+          <div class="p-4 rounded-xl bg-violet-950/25 border border-violet-500/35">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-violet-300 mb-1.5">🧭 ${escapeHtml(titleText)}</div>
+            <div class="text-sm text-slate-100 leading-relaxed whitespace-pre-line">${contentHtml}</div>
+            ${imgHtml}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-sm font-bold text-white mb-1.5">${escapeHtml(titleText)}</div>
+          <div class="text-sm text-slate-200 leading-relaxed whitespace-pre-line">${contentHtml}</div>
+          ${imgHtml}
+        </div>
+      `;
+    }
+
     function openArticleReader(articleId) {
       const a = articles.find(item => item.id === articleId);
       if (!a) return;
       const linkedModel = entryModels.find(m => m.id === a.linkedModelId);
 
+      const allWords = [
+        a.title || '',
+        a.summary || '',
+        a.body || '',
+        ...(Array.isArray(a.sections) ? a.sections.map(s => `${s.title} ${s.body} ${(s.subsections || []).map(sub => `${sub.title} ${sub.content}`).join(' ')}`) : [])
+      ].join(' ').trim().split(/\s+/).filter(Boolean).length;
+      const readMins = Math.max(1, Math.round(allWords / 190));
+
       document.getElementById('readerCategoryBadge').textContent = a.category || 'Market Structure';
+      document.getElementById('readerReadTimeBadge').textContent = `• ${readMins} min read`;
       document.getElementById('readerTitle').textContent = a.title || '';
       document.getElementById('readerMeta').textContent = `Updated ${a.updatedAt || ''}${linkedModel ? ` • Linked Model: ${linkedModel.name}` : ''}`;
-      document.getElementById('readerSummaryBox').textContent = a.summary || '';
-      document.getElementById('readerBodyText').textContent = a.body || '';
 
-      const takeBox = document.getElementById('readerTakeawaysBox');
-      if (a.keyTakeaways && a.keyTakeaways.trim()) {
-        takeBox.style.display = 'block';
-        document.getElementById('readerTakeawaysText').textContent = a.keyTakeaways;
+      const summaryBox = document.getElementById('readerSummaryBox');
+      if (a.summary && a.summary.trim()) {
+        summaryBox.style.display = 'block';
+        summaryBox.textContent = a.summary;
       } else {
+        summaryBox.style.display = 'none';
+      }
+
+      const sectionsContainer = document.getElementById('readerSectionsContainer');
+      const tocBox = document.getElementById('readerTocBox');
+      const legacyBodyEl = document.getElementById('readerBodyText');
+      const takeBox = document.getElementById('readerTakeawaysBox');
+
+      if (Array.isArray(a.sections) && a.sections.length > 0) {
+        legacyBodyEl.style.display = 'none';
         takeBox.style.display = 'none';
+        sectionsContainer.style.display = 'flex';
+
+        if (a.sections.length > 1) {
+          tocBox.style.display = 'block';
+          tocBox.innerHTML = `
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">In This Article</div>
+            <div class="flex flex-wrap gap-2">
+              ${a.sections.map((sec, idx) => `
+                <button type="button" class="btn-sm" style="padding:4px 10px; font-size:12px;" onclick="document.getElementById('readerSec_${idx}').scrollIntoView({behavior:'smooth', block:'start'})">
+                  ${idx + 1}. ${escapeHtml(sec.title || `Section ${idx + 1}`)}
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          tocBox.style.display = 'none';
+        }
+
+        sectionsContainer.innerHTML = a.sections.map((sec, sIdx) => {
+          const validSubs = Array.isArray(sec.subsections)
+            ? sec.subsections.filter(sub => (sub.content && sub.content.trim()) || sub.image)
+            : [];
+
+          return `
+            <article id="readerSec_${sIdx}" class="p-5 rounded-2xl bg-slate-950/75 border border-slate-800/90">
+              <div class="flex items-center gap-2.5 mb-3">
+                <span class="px-2.5 py-0.5 rounded-md bg-violet-600/25 border border-violet-500/40 text-xs font-extrabold text-violet-300">0${sIdx + 1}</span>
+                <h3 class="text-lg font-extrabold text-white tracking-tight">${escapeHtml(sec.title || `Section ${sIdx + 1}`)}</h3>
+              </div>
+              ${sec.body && sec.body.trim() ? `<div class="text-[14.5px] text-slate-200 leading-relaxed whitespace-pre-line mb-4">${escapeHtml(sec.body)}</div>` : ''}
+              ${validSubs.length > 0 ? `
+                <div class="flex flex-col gap-3 mt-2">
+                  ${validSubs.map((sub, subIdx) => renderReaderSubsectionCard(sub, sIdx, subIdx)).join('')}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+      } else {
+        tocBox.style.display = 'none';
+        sectionsContainer.style.display = 'none';
+        legacyBodyEl.style.display = 'block';
+        legacyBodyEl.textContent = a.body || '';
+        if (a.keyTakeaways && a.keyTakeaways.trim()) {
+          takeBox.style.display = 'block';
+          document.getElementById('readerTakeawaysText').textContent = a.keyTakeaways;
+        } else {
+          takeBox.style.display = 'none';
+        }
       }
 
       const chartsGrid = document.getElementById('readerChartsGrid');
       const diags = Array.isArray(a.diagrams) ? a.diagrams.filter(d => d && d.image) : [];
       chartsGrid.innerHTML = diags.map(d => `
         <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
-          <img src="${escapeHtml(d.image)}" alt="${escapeHtml(d.caption || 'Diagram')}" class="w-full max-h-72 object-contain rounded-lg bg-black mb-2" onerror="this.style.display='none'" />
+          <img src="${escapeHtml(d.image)}" alt="${escapeHtml(d.caption || 'Diagram')}" class="w-full max-h-80 object-contain rounded-lg bg-black mb-2" onerror="this.style.display='none'" />
           <div class="text-xs text-slate-300 font-semibold">${escapeHtml(d.caption || '')}</div>
         </div>
       `).join('');
@@ -4044,55 +4500,6 @@
       }
     }
 
-    function updateStandaloneInstallButton() {
-      const btn = document.getElementById('installStandaloneBtn');
-      if (!btn) return;
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone) {
-        btn.textContent = '✓ Standalone App Active';
-      } else if (deferredInstallPrompt) {
-        btn.textContent = '📲 Install App (Ready)';
-      } else {
-        btn.textContent = '📲 Install App';
-      }
-    }
-
-    async function installStandaloneApp() {
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone) {
-        showToast('You are already running TradeJournal as a standalone app.');
-        return;
-      }
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        updateStandaloneInstallButton();
-        if (choice && choice.outcome === 'accepted') {
-          showToast('TradeJournal installed as a standalone app.');
-        }
-        return;
-      }
-      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-      if (isIos) {
-        showToast('In Safari, tap Share (□↑) → "Add to Home Screen" for standalone app mode.');
-      } else {
-        showToast('Open browser menu (⋮) → "Install app" or "Add to Home screen" to run standalone.');
-      }
-    }
-
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      updateStandaloneInstallButton();
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      updateStandaloneInstallButton();
-      showToast('TradeJournal installed.');
-    });
-
     function renderAll() {
       if (activeSection === 'trades') {
         renderTradesDashboard();
@@ -4106,7 +4513,6 @@
     loadStorage();
     bindStudioInputEvents();
     registerStandalonePwa();
-    updateStandaloneInstallButton();
     initSupabaseClient();
     startNewsCountdownTicker();
     fetchLiveEconomicNews(false);
