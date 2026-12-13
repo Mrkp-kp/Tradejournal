@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradeJournal — Trades, Entry Models &amp; Chart Reading Terminal</title>
+  <title>TradeJournal — Trades, Entry Models &amp; Library Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,6 +35,26 @@
       --be-bg: rgba(56, 189, 248, 0.14);
     }
 
+    html.light {
+      --bg-void: #f1f5f9;
+      --bg-shell: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-elevated: #f1f5f9;
+      --bg-input: #f8fafc;
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-glow: rgba(124, 58, 237, 0.32);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-violet: #7c3aed;
+      --accent-indigo: #4f46e5;
+      --win: #15803d;
+      --win-bg: rgba(22, 163, 74, 0.12);
+      --loss: #b91c1c;
+      --loss-bg: rgba(220, 38, 38, 0.12);
+      --be: #0369a1;
+      --be-bg: rgba(2, 132, 199, 0.12);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -47,6 +72,14 @@
       color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    html.light body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 18%, rgba(79, 70, 229, 0.07), transparent 42%),
+        var(--bg-void);
     }
 
     /* Layout Shell: Left Sidebar + Main Terminal Canvas */
@@ -70,7 +103,11 @@
       height: 100vh;
       overflow-y: auto;
       z-index: 40;
-      transition: transform 0.22s ease;
+      transition: transform 0.22s ease, background 0.2s ease;
+    }
+
+    html.light .sidebar {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
     }
 
     .sidebar-brand {
@@ -101,12 +138,12 @@
       font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #fff;
+      color: var(--text-main);
       line-height: 1.15;
     }
 
     .brand-title span {
-      color: #a78bfa;
+      color: var(--accent-violet);
     }
 
     .brand-sub {
@@ -124,7 +161,7 @@
       border-radius: 10px;
       background: transparent;
       border: 1px solid transparent;
-      color: #cbd5e1;
+      color: var(--text-muted);
       font-size: 14px;
       font-weight: 600;
       text-align: left;
@@ -135,14 +172,19 @@
 
     .nav-item-btn:hover {
       background: rgba(139, 92, 246, 0.08);
-      color: #fff;
+      color: var(--text-main);
     }
 
     .nav-item-btn.active {
-      background: linear-gradient(90deg, rgba(124, 58, 237, 0.24) 0%, rgba(79, 70, 229, 0.14) 100%);
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.22) 0%, rgba(79, 70, 229, 0.12) 100%);
       border-color: rgba(139, 92, 246, 0.45);
-      color: #fff;
+      color: var(--text-main);
       box-shadow: inset 3px 0 0 #8b5cf6;
+    }
+
+    html.light .nav-item-btn.active {
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.14) 0%, rgba(79, 70, 229, 0.08) 100%);
+      color: #4c1d95;
     }
 
     .main-column {
@@ -167,6 +209,10 @@
       gap: 14px;
     }
 
+    html.light .top-header {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
     .workspace-container {
       width: 100%;
       max-width: 1320px;
@@ -181,6 +227,11 @@
       border-radius: 14px;
       padding: 18px 20px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    html.light .term-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
 
     .term-card:hover {
@@ -201,6 +252,11 @@
       padding: 16px 18px;
       position: relative;
       overflow: hidden;
+    }
+
+    html.light .kpi-card {
+      background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
     }
 
     .kpi-card::after {
@@ -225,7 +281,7 @@
       font-weight: 800;
       letter-spacing: -0.015em;
       margin-top: 6px;
-      color: #fff;
+      color: var(--text-main);
     }
 
     .kpi-sub {
@@ -244,6 +300,11 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
       position: relative;
       overflow: hidden;
+    }
+
+    html.light .news-strip-card {
+      background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
 
     .news-strip-card::before {
@@ -268,17 +329,21 @@
       text-align: center;
     }
 
+    html.light .news-timer-unit {
+      background: #f1f5f9;
+    }
+
     .news-timer-digits {
       font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #f8fafc;
+      color: var(--text-main);
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
 
     .news-strip-card.imminent-alert .news-timer-digits {
-      color: #fca5a5;
+      color: #f87171;
     }
 
     .news-timer-caption {
@@ -303,7 +368,7 @@
       border-radius: 10px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-card-elevated);
-      color: #e2e8f0;
+      color: var(--text-main);
       padding: 9px 14px;
       transition: all 0.14s ease;
       display: inline-flex;
@@ -313,9 +378,9 @@
     }
 
     button:hover, .btn-ui:hover {
-      background: #222740;
+      background: rgba(139, 92, 246, 0.14);
       border-color: rgba(139, 92, 246, 0.45);
-      color: #fff;
+      color: var(--text-main);
     }
 
     .btn-primary {
@@ -333,7 +398,7 @@
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
       border-color: rgba(248, 113, 113, 0.4);
-      color: #fca5a5;
+      color: var(--loss);
     }
 
     .btn-danger:hover {
@@ -359,7 +424,7 @@
       border-radius: 10px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-input);
-      color: #f8fafc;
+      color: var(--text-main);
       font-family: inherit;
       font-size: 14px;
       line-height: 1.55;
@@ -372,7 +437,8 @@
     }
 
     input::placeholder, textarea::placeholder {
-      color: #64748b;
+      color: var(--text-muted);
+      opacity: 0.72;
       font-size: 14px;
     }
 
@@ -385,7 +451,7 @@
       display: block;
       font-size: 13.5px;
       font-weight: 600;
-      color: #cbd5e1;
+      color: var(--text-main);
       margin-bottom: 6px;
     }
 
@@ -393,7 +459,7 @@
     .cal-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      background: rgba(23, 27, 45, 0.9);
+      background: var(--bg-card-elevated);
       border-bottom: 1px solid var(--border-subtle);
       text-align: center;
       font-size: 12.5px;
@@ -415,7 +481,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      background: rgba(14, 17, 29, 0.72);
+      background: var(--bg-card);
     }
 
     .cal-cell:nth-child(7n) {
@@ -425,6 +491,11 @@
     .cal-cell.other-month {
       background: rgba(8, 10, 17, 0.65);
       color: #475569;
+    }
+
+    html.light .cal-cell.other-month {
+      background: #f1f5f9;
+      color: #94a3b8;
     }
 
     .cal-day-top {
@@ -452,12 +523,12 @@
       font-weight: 700;
       background: rgba(239, 68, 68, 0.16);
       border: 1px solid rgba(248, 113, 113, 0.35);
-      color: #fca5a5;
+      color: var(--loss);
     }
 
     .cal-trade-chip {
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      background: rgba(25, 30, 50, 0.92);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-elevated);
       border-radius: 8px;
       padding: 6px 8px;
       font-size: 12.5px;
@@ -480,28 +551,28 @@
       padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
-      background: rgba(23, 27, 45, 0.88);
-      color: #cbd5e1;
+      background: var(--bg-card-elevated);
+      color: var(--text-main);
       cursor: pointer;
       transition: all 0.12s ease;
     }
 
     .tag-pill.active-aplus {
-      background: rgba(34, 197, 94, 0.18);
-      border-color: rgba(74, 222, 128, 0.55);
-      color: #86efac;
+      background: var(--win-bg);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: var(--win);
     }
 
     .tag-pill.active-mistake {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: rgba(248, 113, 113, 0.55);
-      color: #fca5a5;
+      background: var(--loss-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: var(--loss);
     }
 
     .tag-pill.active-session {
-      background: rgba(139, 92, 246, 0.2);
-      border-color: rgba(167, 139, 250, 0.55);
-      color: #ddd6fe;
+      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(139, 92, 246, 0.45);
+      color: var(--accent-violet);
     }
 
     /* Data Table */
@@ -513,7 +584,7 @@
     }
 
     .term-table th {
-      background: rgba(23, 27, 45, 0.95);
+      background: var(--bg-card-elevated);
       color: var(--text-muted);
       font-size: 12.5px;
       text-transform: uppercase;
@@ -543,7 +614,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(3, 4, 9, 0.78);
+      background: rgba(3, 4, 9, 0.72);
       backdrop-filter: blur(5px);
       z-index: 80;
       align-items: center;
@@ -556,8 +627,8 @@
     }
 
     .modal-panel {
-      background: #121523;
-      border: 1px solid rgba(139, 92, 246, 0.32);
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
       color: var(--text-main);
       width: 100%;
       max-width: 960px;
@@ -565,17 +636,117 @@
       overflow-y: auto;
       border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
 
-    .studio-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 6, 11, 0.96);
-      z-index: 120;
-      flex-direction: column;
-      color: #fff;
+    html.light .modal-panel .text-white {
+      color: #0f172a !important;
+    }
+
+    html.light .modal-panel .text-slate-200,
+    html.light .modal-panel .text-slate-300 {
+      color: #334155 !important;
+    }
+
+    html.light .modal-panel .text-slate-400,
+    html.light .modal-panel .text-slate-500 {
+      color: #64748b !important;
+    }
+
+    html.light .modal-panel .text-violet-200,
+    html.light .modal-panel .text-violet-300 {
+      color: #5b21b6 !important;
+    }
+
+    html.light .modal-panel .text-indigo-300 {
+      color: #3730a3 !important;
+    }
+
+    html.light .modal-panel .text-emerald-200,
+    html.light .modal-panel .text-emerald-300 {
+      color: #166534 !important;
+    }
+
+    html.light .modal-panel .text-rose-200 {
+      color: #991b1b !important;
+    }
+
+    html.light .modal-panel .bg-slate-900\/85,
+    html.light .modal-panel .bg-slate-900\/80,
+    html.light .modal-panel .bg-slate-900\/75 {
+      background-color: #f8fafc !important;
+    }
+
+    html.light .modal-panel .bg-slate-950\/85,
+    html.light .modal-panel .bg-slate-950\/80,
+    html.light .modal-panel .bg-slate-950\/75,
+    html.light .modal-panel .bg-slate-950\/70,
+    html.light .modal-panel .bg-slate-950\/65,
+    html.light .modal-panel .bg-slate-950\/60 {
+      background-color: #f1f5f9 !important;
+    }
+
+    html.light .modal-panel .border-slate-800,
+    html.light .modal-panel .border-slate-800\/90,
+    html.light .modal-panel .border-slate-700 {
+      border-color: rgba(15, 23, 42, 0.14) !important;
+    }
+
+    html.light .modal-panel .bg-violet-600\/25 {
+      background-color: rgba(124, 58, 237, 0.14) !important;
+    }
+
+    html.light .modal-panel .bg-violet-950\/25 {
+      background-color: rgba(124, 58, 237, 0.08) !important;
+    }
+
+    html.light .modal-panel .bg-indigo-950\/25 {
+      background-color: rgba(79, 70, 229, 0.08) !important;
+    }
+
+    html.light .modal-panel .bg-emerald-950\/30,
+    html.light .modal-panel .bg-emerald-950\/25 {
+      background-color: rgba(22, 163, 74, 0.1) !important;
+    }
+
+    html.light .modal-panel .bg-amber-950\/20 {
+      background-color: rgba(217, 119, 6, 0.1) !important;
+    }
+
+    html.light .modal-panel .text-amber-100,
+    html.light .modal-panel .text-amber-300 {
+      color: #92400e !important;
+    }
+
+    html.light .modal-panel .text-emerald-50 {
+      color: #14532d !important;
+    }
+
+    html.light .news-strip-card .text-white,
+    html.light .cal-trade-chip .text-white,
+    html.light .term-table .text-white {
+      color: #0f172a !important;
+    }
+
+    html.light .news-strip-card .text-slate-300,
+    html.light .news-strip-card .text-slate-400,
+    html.light .term-table .text-slate-300,
+    html.light .term-table .text-slate-400 {
+      color: #475569 !important;
+    }
+
+    html.light .news-strip-card .text-violet-300,
+    html.light .term-table .text-violet-300 {
+      color: #5b21b6 !important;
+    }
+
+    html.light .news-strip-card .bg-slate-950\/75 {
+      background-color: #f1f5f9 !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+
+    html.light .news-strip-card .bg-slate-800 {
+      background-color: #cbd5e1 !important;
     }
 
     .studio-backdrop.open {
@@ -661,7 +832,7 @@
 </head>
 <body>
   <div class="terminal-app">
-    <!-- Left Sidebar with Clean Menus: TRADES, ENTRY MODELS & CHART READING -->
+    <!-- Left Sidebar with Clean Menus: TRADES, ENTRY MODELS & LIBRARY -->
     <aside class="sidebar" id="sidebar" aria-label="Primary Terminal Navigation">
       <div>
         <div class="sidebar-brand">
@@ -678,13 +849,18 @@
         <!-- 2. ENTRY MODELS MENU -->
         <button type="button" class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')">Entry Models</button>
 
-        <!-- 3. CHART READING MENU -->
-        <button type="button" class="nav-item-btn" id="navChartReadingDashboard" onclick="switchSection('chartReading')">Chart Reading</button>
+        <!-- 3. LIBRARY MENU -->
+        <button type="button" class="nav-item-btn" id="navLibraryDashboard" onclick="switchSection('library')">Library</button>
       </div>
 
-      <!-- Collapsible Backup & Export Controls -->
-      <div class="pt-4 border-t border-slate-800/80 flex flex-col gap-2">
-        <button type="button" class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white bg-transparent border-0" onclick="toggleBackupDrawer()">
+      <!-- Theme Toggle + Collapsible Backup & Export Controls -->
+      <div class="pt-4 border-t border-slate-800/40 flex flex-col gap-2">
+        <button type="button" class="btn-sm w-full justify-between" id="themeToggleBtn" onclick="toggleThemeMode()">
+          <span id="themeToggleText">☀️ Light Mode</span>
+          <span id="themeBadgeLabel" class="text-xs font-bold text-violet-400">DARK</span>
+        </button>
+
+        <button type="button" class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-violet-400 bg-transparent border-0" onclick="toggleBackupDrawer()">
           <span>Data &amp; Backup</span>
           <span id="backupToggleLabel" class="text-xs font-semibold text-violet-400">Show ▼</span>
         </button>
@@ -707,8 +883,8 @@
         <div class="flex items-center gap-3 flex-wrap">
           <button type="button" class="mobile-sidebar-toggle btn-sm" onclick="toggleMobileSidebar()">☰ Menu</button>
           <div>
-            <h1 id="topPageTitle" class="text-xl font-extrabold tracking-tight text-white">Dashboard</h1>
-            <p id="topPageSubtitle" class="text-sm text-slate-400">Trades overview, performance stats, interactive equity curve &amp; multi-timeframe log</p>
+            <h1 id="topPageTitle" class="text-xl font-extrabold tracking-tight text-[var(--text-main)]">Dashboard</h1>
+            <p id="topPageSubtitle" class="text-sm text-[var(--text-muted)]">Trades overview, performance stats, interactive equity curve &amp; multi-timeframe log</p>
           </div>
         </div>
 
@@ -745,8 +921,8 @@
             <div class="term-card lg:col-span-2">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
-                  <h2 class="text-base font-bold text-white">📈 Equity Curve &amp; Drawdown</h2>
-                  <p class="text-sm text-slate-400" id="equityRangeCaption">Move cursor or touch across the curve to inspect each trade</p>
+                  <h2 class="text-base font-bold text-[var(--text-main)]">📈 Equity Curve &amp; Drawdown</h2>
+                  <p class="text-sm text-[var(--text-muted)]" id="equityRangeCaption">Move cursor or touch across the curve to inspect each trade</p>
                 </div>
                 <span class="tag-pill active-mistake" style="cursor:default;">
                   Max Drawdown: <strong id="maxDrawdownStat">$0</strong>
@@ -757,19 +933,19 @@
 
             <div class="term-card flex flex-col justify-between gap-4">
               <div>
-                <h2 class="text-base font-bold text-white">🏷️ Sessions &amp; Execution Tags</h2>
-                <p class="text-sm text-slate-400 mb-3">Click a session or execution tag to filter trades</p>
+                <h2 class="text-base font-bold text-[var(--text-main)]">🏷️ Sessions &amp; Execution Tags</h2>
+                <p class="text-sm text-[var(--text-muted)] mb-3">Click a session or execution tag to filter trades</p>
                 <div class="mb-3">
-                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Sessions</div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2">Sessions</div>
                   <div class="flex flex-wrap gap-2" id="sessionFilterChips"></div>
                 </div>
                 <div class="mb-3">
-                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Execution / Mistake Tags</div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2">Execution / Mistake Tags</div>
                   <div class="flex flex-wrap gap-2" id="mistakeFilterChips"></div>
                 </div>
-                <div id="tagPerformanceSummary" class="mt-3 pt-3 border-t border-slate-800/80 flex flex-col gap-1.5 text-sm"></div>
+                <div id="tagPerformanceSummary" class="mt-3 pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-1.5 text-sm"></div>
               </div>
-              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 text-sm text-slate-400">
+              <div class="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 text-sm text-[var(--text-muted)]">
                 <span id="activeFilterReadout">No tag filter active</span>
                 <button type="button" class="btn-sm" onclick="clearTradeFilters()">Reset</button>
               </div>
@@ -778,15 +954,15 @@
 
           <!-- Calendar & Month Navigation -->
           <div class="term-card mb-6" style="padding:0; overflow:hidden;">
-            <div class="p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="p-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2 flex-wrap">
                 <button type="button" class="btn-sm" onclick="changeMonth(-1)">◀ Prev</button>
-                <span id="calendarMonthTitle" class="text-base font-bold text-white px-2"></span>
+                <span id="calendarMonthTitle" class="text-base font-bold text-[var(--text-main)] px-2"></span>
                 <button type="button" class="btn-sm" onclick="changeMonth(1)">Next ▶</button>
                 <button type="button" class="btn-sm" onclick="goToday()">Today</button>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs text-slate-400">Daily Limit: <strong class="text-rose-300">Max 2 Losses / Day</strong></span>
+                <span class="text-xs text-[var(--text-muted)]">Daily Limit: <strong class="text-[var(--loss)]">Max 2 Losses / Day</strong></span>
                 <button type="button" class="btn-primary btn-sm" onclick="openTradeModal()">+ Add Trade</button>
               </div>
             </div>
@@ -798,10 +974,10 @@
 
           <!-- Filtered Trade Log Table -->
           <div class="term-card" style="padding:0; overflow:hidden;">
-            <div class="p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="p-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-base font-bold text-white">📋 Filtered Trade Log</h2>
-                <p class="text-sm text-slate-400" id="tradeLogCaption">Click Review to inspect charts &amp; notes, or Edit to modify</p>
+                <h2 class="text-base font-bold text-[var(--text-main)]">📋 Filtered Trade Log</h2>
+                <p class="text-sm text-[var(--text-muted)]" id="tradeLogCaption">Click Review to inspect charts &amp; notes, or Edit to modify</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <select id="logOutcomeFilter" onchange="renderTradesDashboard()" style="width:auto; padding:7px 12px; font-size:13.5px;">
@@ -840,14 +1016,14 @@
           <div class="term-card mb-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <h2 class="text-base font-bold text-white">📘 Playbook Models &amp; Performance</h2>
-                <p class="text-sm text-slate-400">Win rate, average R:R, checklist adherence, and net PnL per Entry Model</p>
+                <h2 class="text-base font-bold text-[var(--text-main)]">📘 Playbook Models &amp; Performance</h2>
+                <p class="text-sm text-[var(--text-muted)]">Win rate, average R:R, checklist adherence, and net PnL per Entry Model</p>
               </div>
               <button type="button" class="btn-primary btn-sm" onclick="openModelEditor()">+ Create Entry Model</button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-5" id="modelCardsGrid"></div>
 
-            <div class="overflow-x-auto border border-slate-800/80 rounded-xl">
+            <div class="overflow-x-auto border border-[var(--border-subtle)] rounded-xl">
               <table class="term-table">
                 <thead>
                   <tr>
@@ -868,8 +1044,8 @@
           <div class="term-card">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
-                <h2 class="text-base font-bold text-white">🖼️ Linked LTF Trade Examples</h2>
-                <p class="text-sm text-slate-400">Filter linked trade setups by Entry Model, outcome, pair/asset, or keyword</p>
+                <h2 class="text-base font-bold text-[var(--text-main)]">🖼️ Linked LTF Trade Examples</h2>
+                <p class="text-sm text-[var(--text-muted)]">Filter linked trade setups by Entry Model, outcome, pair/asset, or keyword</p>
               </div>
             </div>
 
@@ -903,13 +1079,13 @@
           </div>
         </section>
 
-        <!-- ==================== SECTION 3: CHART READING BLOG & THEORY ==================== -->
-        <section id="chartReadingSection" style="display:none;" aria-label="Chart Reading Knowledge Base">
+        <!-- ==================== SECTION 3: LIBRARY BLOG & THEORY ==================== -->
+        <section id="librarySection" style="display:none;" aria-label="Library Knowledge Base">
           <div class="term-card mb-5">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
-                <h2 class="text-base font-bold text-white">📚 Chart Reading &amp; Market Mechanics Library</h2>
-                <p class="text-sm text-slate-400">Write and study structured notes on market structure, liquidity, price delivery, and chart case studies</p>
+                <h2 class="text-base font-bold text-[var(--text-main)]">📚 Library &amp; Market Mechanics</h2>
+                <p class="text-sm text-[var(--text-muted)]">Write and study structured notes on market structure, liquidity, price delivery, and case studies</p>
               </div>
               <button type="button" class="btn-primary btn-sm" onclick="openArticleEditor()">+ Write New Article</button>
             </div>
@@ -917,7 +1093,7 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
               <div class="md:col-span-8 flex flex-wrap gap-2" id="articleCategoryChips"></div>
               <div class="md:col-span-4">
-                <input type="text" id="articleSearchInput" placeholder="Search articles, concepts, tags..." oninput="renderChartReadingDashboard()" />
+                <input type="text" id="articleSearchInput" placeholder="Search library articles, concepts, tags..." oninput="renderLibraryDashboard()" />
               </div>
             </div>
           </div>
@@ -1127,13 +1303,13 @@
     </div>
   </div>
 
-  <!-- ==================== CHART READING ARTICLE EDITOR MODAL ==================== -->
+  <!-- ==================== LIBRARY ARTICLE EDITOR MODAL ==================== -->
   <div class="modal-backdrop" id="articleEditorBackdrop" onclick="if(event.target===this) closeArticleEditor()">
     <div class="modal-panel" style="max-width:960px;">
-      <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+      <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--border-subtle)]">
         <div>
-          <h2 id="articleEditorTitle" class="text-lg font-bold text-white">Write Chart Reading Article</h2>
-          <p class="text-xs text-slate-400">Build structured chapters with named sections, custom subsections, quotes, and optional charts</p>
+          <h2 id="articleEditorTitle" class="text-lg font-bold text-[var(--text-main)]">Write Library Article</h2>
+          <p class="text-xs text-[var(--text-muted)]">Build structured chapters with named sections, custom subsections, quotes, and optional charts</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" id="deleteArticleBtn" class="btn-danger btn-sm" style="display:none;" onclick="deleteArticle()">Delete Article</button>
@@ -1211,7 +1387,7 @@
     </div>
   </div>
 
-  <!-- ==================== CHART READING ARTICLE READER MODAL ==================== -->
+  <!-- ==================== LIBRARY ARTICLE READER MODAL ==================== -->
   <div class="modal-backdrop" id="articleReaderBackdrop" onclick="if(event.target===this) closeArticleReader()">
     <div class="modal-panel" style="max-width:920px; padding:28px;">
       <div class="flex flex-wrap items-start justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
@@ -1314,10 +1490,10 @@
   <!-- ==================== SUPABASE CLOUD SYNC MODAL ==================== -->
   <div class="modal-backdrop" id="cloudModalBackdrop" onclick="if(event.target===this) closeCloudModal()">
     <div class="modal-panel" style="max-width:620px;">
-      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+      <div class="flex flex-wrap items-center justify-between pb-3 mb-4 border-b border-slate-800">
         <div>
           <h3 class="text-lg font-bold text-white">☁️ Supabase Cloud Sync</h3>
-          <p class="text-xs text-slate-400">Sync trades, entry models &amp; chart reading articles across desktop and phone</p>
+          <p class="text-xs text-slate-400">Sync trades, entry models &amp; library articles across desktop and phone</p>
         </div>
         <button type="button" class="btn-sm" onclick="closeCloudModal()">✕</button>
       </div>
@@ -1455,6 +1631,7 @@
     const NEWS_STORAGE_KEY = 'tj_high_impact_news_v1';
     const NEWS_INSTRUMENT_KEY = 'tj_news_instrument_v1';
     const CUSTOM_CATEGORIES_KEY = 'tj_custom_article_categories_v1';
+    const THEME_STORAGE_KEY = 'tj_theme_mode_v1';
     const SB_CONFIG_KEY = 'tj_supabase_cfg_v1';
     const CHART_BUCKET_NAME = 'trade-charts';
 
@@ -1476,31 +1653,77 @@
     let selectedMistakeFilter = '';
     let selectedArticleCategory = 'All';
     let selectedNewsInstrument = localStorage.getItem(NEWS_INSTRUMENT_KEY) || 'GOLD';
-    let newsCountdownInterval = null;
-    let lastNewsImminentState = null;
-    let lastNextNewsId = null;
-    let reviewingTradeId = null;
+
+    // Global state declarations for timers, data collections, cloud sync, modals & editors
     let toastTimer = null;
-    let pendingJsonData = null;
-
-    let sbClient = null;
-    let sbUser = null;
-    let sbConfig = { url: '', anonKey: '' };
-
+    let newsCountdownInterval = null;
+    let lastNextNewsId = null;
+    let lastNewsImminentState = false;
     let trades = [];
     let entryModels = [];
     let articles = [];
     let scheduledNews = [];
-
-    let slotImages = { htf: '', mtf: '', ltf: '' };
-    let slotAnnotations = { htf: [], mtf: [], ltf: [] };
+    let sbConfig = { url: '', anonKey: '' };
+    let sbClient = null;
+    let sbUser = null;
     let modalChecklistState = [];
     let modalTradeTagsState = [];
+    let slotImages = { htf: '', mtf: '', ltf: '' };
+    let slotAnnotations = { htf: [], mtf: [], ltf: [] };
+    let reviewingTradeId = null;
     let editorSectionsState = [];
     let editorDiagramsState = [];
+    let pendingJsonData = null;
 
     function uid(prefix = 'id') {
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function setRangePreset(preset) {
+      activeRangePreset = preset || 'calendarMonth';
+      ['calendarMonth', 'last3Months', 'last6Months', 'allTime', 'custom'].forEach(p => {
+        const idMap = {
+          calendarMonth: 'presetCalendarMonth',
+          last3Months: 'presetLast3Months',
+          last6Months: 'presetLast6Months',
+          allTime: 'presetAllTime',
+          custom: 'presetCustom'
+        };
+        const btn = document.getElementById(idMap[p]);
+        if (btn) btn.classList.toggle('active', p === activeRangePreset);
+      });
+      const customBox = document.getElementById('customDatesBox');
+      if (customBox) {
+        customBox.style.display = activeRangePreset === 'custom' ? 'flex' : 'none';
+      }
+      renderAll();
+    }
+
+    function applyThemeMode(mode) {
+      const isLight = mode === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isLight ? 'light' : 'dark');
+      } catch (_e) {}
+
+      const textEl = document.getElementById('themeToggleText');
+      const badgeEl = document.getElementById('themeBadgeLabel');
+      if (textEl) textEl.textContent = isLight ? '🌙 Dark Mode' : '☀️ Light Mode';
+      if (badgeEl) badgeEl.textContent = isLight ? 'LIGHT' : 'DARK';
+    }
+
+    function toggleThemeMode() {
+      const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+      applyThemeMode(next);
+    }
+
+    function initThemeMode() {
+      let saved = 'dark';
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+      } catch (_e) {}
+      applyThemeMode(saved === 'light' ? 'light' : 'dark');
     }
 
     function escapeHtml(str) {
@@ -1789,29 +2012,30 @@
     }
 
     function switchSection(section) {
-      activeSection = section;
-      document.getElementById('tradesSection').style.display = section === 'trades' ? 'block' : 'none';
-      document.getElementById('modelsSection').style.display = section === 'models' ? 'block' : 'none';
-      document.getElementById('chartReadingSection').style.display = section === 'chartReading' ? 'block' : 'none';
+      const normalizedSection = section === 'chartReading' ? 'library' : section;
+      activeSection = normalizedSection;
+      document.getElementById('tradesSection').style.display = normalizedSection === 'trades' ? 'block' : 'none';
+      document.getElementById('modelsSection').style.display = normalizedSection === 'models' ? 'block' : 'none';
+      document.getElementById('librarySection').style.display = normalizedSection === 'library' ? 'block' : 'none';
 
-      document.getElementById('navTradesDashboard').classList.toggle('active', section === 'trades');
-      document.getElementById('navModelsDashboard').classList.toggle('active', section === 'models');
-      document.getElementById('navChartReadingDashboard').classList.toggle('active', section === 'chartReading');
+      document.getElementById('navTradesDashboard').classList.toggle('active', normalizedSection === 'trades');
+      document.getElementById('navModelsDashboard').classList.toggle('active', normalizedSection === 'models');
+      document.getElementById('navLibraryDashboard').classList.toggle('active', normalizedSection === 'library');
 
-      document.getElementById('headerLogTradeBtn').style.display = section === 'trades' ? 'inline-flex' : 'none';
-      document.getElementById('headerNewModelBtn').style.display = section === 'models' ? 'inline-flex' : 'none';
-      document.getElementById('headerNewArticleBtn').style.display = section === 'chartReading' ? 'inline-flex' : 'none';
+      document.getElementById('headerLogTradeBtn').style.display = normalizedSection === 'trades' ? 'inline-flex' : 'none';
+      document.getElementById('headerNewModelBtn').style.display = normalizedSection === 'models' ? 'inline-flex' : 'none';
+      document.getElementById('headerNewArticleBtn').style.display = normalizedSection === 'library' ? 'inline-flex' : 'none';
 
       const titleEl = document.getElementById('topPageTitle');
       const subEl = document.getElementById('topPageSubtitle');
-      if (section === 'trades') {
+      if (normalizedSection === 'trades') {
         titleEl.textContent = 'Dashboard';
         subEl.textContent = 'Trades overview, performance stats, interactive equity curve & multi-timeframe log';
-      } else if (section === 'models') {
+      } else if (normalizedSection === 'models') {
         titleEl.textContent = 'Entry Models';
         subEl.textContent = 'Playbook execution models, checklist adherence & linked LTF trade examples';
       } else {
-        titleEl.textContent = 'Chart Reading';
+        titleEl.textContent = 'Library';
         subEl.textContent = 'Structured articles, market mechanics, liquidity notes & annotated chart walkthroughs';
       }
 
@@ -1821,14 +2045,67 @@
       renderAll();
     }
 
-    function setRangePreset(preset) {
-      activeRangePreset = preset;
-      ['calendarMonth', 'last3Months', 'last6Months', 'allTime', 'custom'].forEach(p => {
-        const btn = document.getElementById('preset' + p.charAt(0).toUpperCase() + p.slice(1));
-        if (btn) btn.classList.toggle('active', p === preset);
-      });
-      document.getElementById('customDatesBox').style.display = preset === 'custom' ? 'flex' : 'none';
-      renderAll();
+    /* ==================== LIBRARY KNOWLEDGE BASE ==================== */
+    function renderLibraryDashboard() {
+      const chipsEl = document.getElementById('articleCategoryChips');
+      const filterCategories = ['All', 'Pinned', ...getAllTopicCategories()];
+      chipsEl.innerHTML = filterCategories.map(cat => `
+        <button type="button" class="tag-pill ${selectedArticleCategory === cat ? 'active-session' : ''}" onclick="selectArticleCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
+      `).join('');
+
+      const query = ((document.getElementById('articleSearchInput') || {}).value || '').trim().toLowerCase();
+      const filtered = articles
+        .filter(a => {
+          if (selectedArticleCategory === 'Pinned' && !a.pinned) return false;
+          if (selectedArticleCategory !== 'All' && selectedArticleCategory !== 'Pinned' && a.category !== selectedArticleCategory) return false;
+          if (query) {
+            const secText = Array.isArray(a.sections)
+              ? a.sections.map(s => `${s.title} ${s.body} ${(s.subsections || []).map(sub => `${sub.title} ${sub.content}`).join(' ')}`).join(' ')
+              : '';
+            const hay = `${a.title} ${a.summary} ${a.body} ${a.keyTakeaways} ${secText}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+
+      const grid = document.getElementById('articlesGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full term-card text-center text-[var(--text-muted)] py-10">No library articles match your filter. Click <strong>+ Write New Article</strong> to create one.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(a => {
+        const linkedModel = entryModels.find(m => m.id === a.linkedModelId);
+        const secCount = Array.isArray(a.sections) ? a.sections.length : 0;
+        return `
+          <div class="term-card flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="tag-pill active-session" style="padding:3px 10px; font-size:12px; cursor:default;">${escapeHtml(a.category || 'Market Structure')}</span>
+                <div class="flex items-center gap-1.5">
+                  ${secCount > 0 ? `<span class="text-xs text-[var(--text-muted)] font-semibold">${secCount} section${secCount === 1 ? '' : 's'}</span>` : ''}
+                  ${a.pinned ? `<span class="tag-pill active-aplus" style="padding:2px 9px; font-size:11.5px; cursor:default;">📌 Pinned</span>` : ''}
+                </div>
+              </div>
+              <h3 class="text-lg font-bold text-[var(--text-main)] mb-1.5">${escapeHtml(a.title)}</h3>
+              <p class="text-sm text-[var(--text-muted)] line-clamp-3">${escapeHtml(a.summary || a.body || '')}</p>
+            </div>
+            <div class="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+              <span class="text-xs text-[var(--text-muted)]">${linkedModel ? `Model: ${escapeHtml(linkedModel.name)}` : `Updated ${escapeHtml(a.updatedAt || '')}`}</span>
+              <div class="flex items-center gap-2">
+                <button type="button" class="btn-sm" onclick="openArticleReader('${escapeHtml(a.id)}')">Read</button>
+                <button type="button" class="btn-sm" onclick="openArticleEditor('${escapeHtml(a.id)}')">Edit</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectArticleCategory(cat) {
+      selectedArticleCategory = cat;
+      renderLibraryDashboard();
     }
 
     function getDateWindow() {
@@ -3488,7 +3765,7 @@
       }
       renderArticleCategorySelect(finalName);
       toggleNewTopicCategoryBox(false);
-      renderChartReadingDashboard();
+      renderLibraryDashboard();
       showToast(`Topic category "${finalName}" selected.`);
     }
 
@@ -3501,7 +3778,7 @@
       if (articleId) {
         const a = articles.find(item => item.id === articleId);
         if (!a) return;
-        document.getElementById('articleEditorTitle').textContent = 'Edit Chart Reading Article';
+        document.getElementById('articleEditorTitle').textContent = 'Edit Library Article';
         document.getElementById('deleteArticleBtn').style.display = 'inline-flex';
         document.getElementById('artId').value = a.id;
         document.getElementById('artTitle').value = a.title || '';
@@ -3541,7 +3818,7 @@
 
         editorDiagramsState = Array.isArray(a.diagrams) ? a.diagrams.map(d => ({ ...d })) : [];
       } else {
-        document.getElementById('articleEditorTitle').textContent = 'Write Chart Reading Article';
+        document.getElementById('articleEditorTitle').textContent = 'Write Library Article';
         document.getElementById('deleteArticleBtn').style.display = 'none';
         document.getElementById('artId').value = '';
         document.getElementById('artTitle').value = '';
@@ -3626,8 +3903,8 @@
       saveStorage();
       await upsertSingleRecordToCloud('chart_articles', artObj);
       closeArticleEditor();
-      renderChartReadingDashboard();
-      showToast('Article published.');
+      renderLibraryDashboard();
+      showToast('Article published to Library.');
     }
 
     async function deleteArticle() {
@@ -3637,8 +3914,8 @@
       saveStorage();
       await deleteSingleRecordFromCloud('chart_articles', id);
       closeArticleEditor();
-      renderChartReadingDashboard();
-      showToast('Article deleted.');
+      renderLibraryDashboard();
+      showToast('Article deleted from Library.');
     }
 
     function renderReaderSubsectionCard(sub, sIdx, subIdx) {
@@ -4059,7 +4336,7 @@
           const mCount = Array.isArray(parsed.entryModels) ? parsed.entryModels.length : 0;
           const aCount = Array.isArray(parsed.articles) ? parsed.articles.length : 0;
           document.getElementById('jsonImportSummary').textContent =
-            `Found ${tCount} trades, ${mCount} entry models, and ${aCount} chart reading articles.`;
+            `Found ${tCount} trades, ${mCount} entry models, and ${aCount} library articles.`;
           document.getElementById('jsonImportBackdrop').classList.add('open');
         } catch (_err) {
           showToast('Could not parse JSON backup file.', true);
@@ -4505,11 +4782,12 @@
         renderTradesDashboard();
       } else if (activeSection === 'models') {
         renderModelsDashboard();
-      } else if (activeSection === 'chartReading') {
-        renderChartReadingDashboard();
+      } else if (activeSection === 'library') {
+        renderLibraryDashboard();
       }
     }
 
+    initThemeMode();
     loadStorage();
     bindStudioInputEvents();
     registerStandalonePwa();
