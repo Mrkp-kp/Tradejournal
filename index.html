@@ -290,7 +290,7 @@
       margin-top: 4px;
     }
 
-    /* High-Impact News Strip (Styled natively to TradeJournal .term-card tokens) */
+    /* High-Impact News Strip */
     .news-strip-card {
       background: linear-gradient(165deg, rgba(22, 26, 43, 0.96) 0%, rgba(13, 16, 28, 0.99) 100%);
       border: 1px solid var(--border-subtle);
@@ -507,14 +507,6 @@
       gap: 4px;
     }
 
-    .cal-day-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-      font-size: 11.5px;
-    }
-
     .cal-limit-flag {
       display: inline-block;
       padding: 2px 6px;
@@ -722,6 +714,34 @@
       color: #14532d !important;
     }
 
+    html.light .modal-panel .text-slate-100 {
+      color: #1e293b !important;
+    }
+
+    html.light #modelsSection .bg-slate-950\/75 {
+      background-color: #f8fafc !important;
+    }
+
+    html.light #modelsSection .border-slate-800 {
+      border-color: rgba(15, 23, 42, 0.14) !important;
+    }
+
+    html.light #modelsSection .text-white {
+      color: #0f172a !important;
+    }
+
+    html.light #modelsSection .text-slate-300 {
+      color: #334155 !important;
+    }
+
+    html.light #modelsSection .text-slate-400 {
+      color: #64748b !important;
+    }
+
+    html.light #modelsSection .text-violet-300 {
+      color: #5b21b6 !important;
+    }
+
     html.light .news-strip-card .text-white,
     html.light .cal-trade-chip .text-white,
     html.light .term-table .text-white {
@@ -749,6 +769,21 @@
       background-color: #cbd5e1 !important;
     }
 
+    .studio-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 11, 0.96);
+      z-index: 120;
+      flex-direction: column;
+      color: #fff;
+    }
+
+    html.light .studio-backdrop {
+      background: rgba(241, 245, 249, 0.97);
+      color: #0f172a;
+    }
+
     .studio-backdrop.open {
       display: flex;
     }
@@ -762,6 +797,30 @@
       padding: 12px 16px;
       background: #0f121e;
       border-bottom: 1px solid var(--border-subtle);
+    }
+
+    html.light .studio-toolbar {
+      background: #ffffff;
+    }
+
+    html.light .studio-toolbar button:not(.btn-primary) {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.16);
+    }
+
+    html.light .studio-toolbar button:not(.btn-primary):hover {
+      background: #e2e8f0;
+    }
+
+    html.light .studio-toolbar select {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.16);
+    }
+
+    html.light .studio-toolbar .text-violet-300 {
+      color: #5b21b6 !important;
     }
 
     .studio-stage {
@@ -801,7 +860,6 @@
       border-color: #f87171;
     }
 
-    /* Mobile Drawer */
     .mobile-sidebar-toggle {
       display: none;
     }
@@ -843,13 +901,8 @@
           </div>
         </div>
 
-        <!-- 1. TRADES MENU -->
         <button type="button" class="nav-item-btn active" id="navTradesDashboard" onclick="switchSection('trades')">Trades</button>
-
-        <!-- 2. ENTRY MODELS MENU -->
         <button type="button" class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')">Entry Models</button>
-
-        <!-- 3. LIBRARY MENU -->
         <button type="button" class="nav-item-btn" id="navLibraryDashboard" onclick="switchSection('library')">Library</button>
       </div>
 
@@ -910,13 +963,15 @@
       <main class="workspace-container">
         <!-- ==================== SECTION 1: TRADES DASHBOARD ==================== -->
         <section id="tradesSection" aria-label="Trades Dashboard">
-          <!-- High-Impact News Countdown Strip -->
           <div class="news-strip-card" id="highImpactNewsStrip" aria-label="Upcoming High-Impact News"></div>
 
-          <!-- Primary & Risk KPI Stats -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
+            <div class="term-card" id="sessionGuardrailCard" aria-label="Today's Session Status"></div>
+            <div class="term-card" id="leakBreakdownCard" aria-label="Best vs Worst Leak Breakdown"></div>
+          </div>
+
           <div class="kpi-grid" id="tradesKpiGrid"></div>
 
-          <!-- Equity Curve + Session & Mistake Tag Analytics -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
             <div class="term-card lg:col-span-2">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -952,7 +1007,6 @@
             </div>
           </div>
 
-          <!-- Calendar & Month Navigation -->
           <div class="term-card mb-6" style="padding:0; overflow:hidden;">
             <div class="p-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2 flex-wrap">
@@ -972,7 +1026,6 @@
             <div class="cal-days" id="calendarDaysGrid"></div>
           </div>
 
-          <!-- Filtered Trade Log Table -->
           <div class="term-card" style="padding:0; overflow:hidden;">
             <div class="p-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1039,6 +1092,17 @@
                 <tbody id="modelComparisonBody"></tbody>
               </table>
             </div>
+          </div>
+
+          <div class="term-card mb-5" id="modelLibraryLinksCard">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-base font-bold text-[var(--text-main)]">📖 Linked Library Playbook Notes</h2>
+                <p class="text-sm text-[var(--text-muted)]">Jump straight to pinned or model-linked Library articles before a session</p>
+              </div>
+              <button type="button" class="btn-sm" onclick="switchSection('library')">Open Full Library →</button>
+            </div>
+            <div id="modelLibraryLinksGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
           </div>
 
           <div class="term-card">
@@ -1109,7 +1173,8 @@
     <div class="modal-panel">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
         <h2 id="tradeModalTitle" class="text-lg font-bold text-white">Trade Entry</h2>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="duplicateLastTradeBtn" class="btn-sm" onclick="duplicateLastTradeIntoForm()">⎘ Duplicate Last</button>
           <button type="button" id="deleteTradeBtn" class="btn-danger btn-sm" style="display:none;" onclick="deleteTrade()">Delete</button>
           <button type="button" class="btn-sm" onclick="closeTradeModal()">✕</button>
         </div>
@@ -1356,7 +1421,6 @@
         </div>
       </div>
 
-      <!-- Structured Sections & Custom Subsections Builder -->
       <div class="mb-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
@@ -1368,7 +1432,6 @@
         <div id="articleSectionsEditorList" class="flex flex-col gap-4"></div>
       </div>
 
-      <!-- Optional General / Appendix Chart Diagrams -->
       <div class="mb-5 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
@@ -1654,7 +1717,6 @@
     let selectedArticleCategory = 'All';
     let selectedNewsInstrument = localStorage.getItem(NEWS_INSTRUMENT_KEY) || 'GOLD';
 
-    // Global state declarations for timers, data collections, cloud sync, modals & editors
     let toastTimer = null;
     let newsCountdownInterval = null;
     let lastNextNewsId = null;
@@ -1975,26 +2037,10 @@
           : []
       }));
 
-      try {
-        localStorage.setItem(TRADES_STORAGE_KEY, JSON.stringify(compactTrades));
-      } catch (err) {
-        console.warn('localStorage trades quota warning:', err);
-      }
-      try {
-        localStorage.setItem(MODELS_STORAGE_KEY, JSON.stringify(entryModels));
-      } catch (err) {
-        console.warn('localStorage models quota warning:', err);
-      }
-      try {
-        localStorage.setItem(ARTICLES_STORAGE_KEY, JSON.stringify(compactArticles));
-      } catch (err) {
-        console.warn('localStorage articles quota warning:', err);
-      }
-      try {
-        localStorage.setItem(NEWS_STORAGE_KEY, JSON.stringify(scheduledNews));
-      } catch (err) {
-        console.warn('localStorage news quota warning:', err);
-      }
+      try { localStorage.setItem(TRADES_STORAGE_KEY, JSON.stringify(compactTrades)); } catch (err) { console.warn(err); }
+      try { localStorage.setItem(MODELS_STORAGE_KEY, JSON.stringify(entryModels)); } catch (err) { console.warn(err); }
+      try { localStorage.setItem(ARTICLES_STORAGE_KEY, JSON.stringify(compactArticles)); } catch (err) { console.warn(err); }
+      try { localStorage.setItem(NEWS_STORAGE_KEY, JSON.stringify(scheduledNews)); } catch (err) { console.warn(err); }
     }
 
     function toggleBackupDrawer() {
@@ -2574,9 +2620,7 @@
               importedCount++;
             }
           }
-        } catch (_err) {
-          // CORS or network restrictions in browser are handled gracefully
-        }
+        } catch (_err) {}
       }
 
       if (importedCount > 0) {
@@ -2596,26 +2640,95 @@
     }
 
     /* ==================== TRADES DASHBOARD RENDERING ==================== */
+    function renderSessionAndLeakCards(rangeTrades) {
+      const guardEl = document.getElementById('sessionGuardrailCard');
+      const leakEl = document.getElementById('leakBreakdownCard');
+      if (!guardEl || !leakEl) return;
+
+      const todayIso = dateToIso(new Date());
+      const todayTrades = trades.filter(t => t && t.date === todayIso);
+      const todayPnl = todayTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+      const todayLosses = todayTrades.filter(t => (Number(t.pnl) || 0) < 0).length;
+      const capReached = todayLosses >= 2;
+
+      guardEl.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Today's Session Guardrail (${escapeHtml(todayIso)})</div>
+            <div class="text-lg font-extrabold mt-1 ${capReached ? 'neg-text' : 'pos-text'}">
+              ${capReached ? '🛑 Daily Loss Cap Reached (Done for Day)' : '✅ Within Daily Rules'}
+            </div>
+            <div class="text-xs text-[var(--text-muted)] mt-1">
+              Today PnL: <strong class="${todayPnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(todayPnl)}</strong>
+              • Losses: <strong class="${todayLosses >= 2 ? 'neg-text' : 'text-[var(--text-main)]'}">${todayLosses} / 2</strong> max
+              • Trades: <strong class="text-[var(--text-main)]">${todayTrades.length}</strong>
+            </div>
+          </div>
+          <span class="tag-pill ${capReached ? 'active-mistake' : 'active-aplus'}" style="cursor:default;">
+            ${capReached ? '2/2 Losses' : `${Math.max(0, 2 - todayLosses)} Left`}
+          </span>
+        </div>
+      `;
+
+      const groupByKey = (arr, getter) => {
+        const map = new Map();
+        arr.forEach(item => {
+          const k = getter(item);
+          if (!k) return;
+          const prev = map.get(k) || { key: k, pnl: 0, count: 0 };
+          prev.pnl += Number(item.pnl) || 0;
+          prev.count += 1;
+          map.set(k, prev);
+        });
+        return Array.from(map.values());
+      };
+
+      const sessionStats = groupByKey(rangeTrades, t => t.session).sort((a, b) => b.pnl - a.pnl);
+      const pairStats = groupByKey(rangeTrades, t => t.pair).sort((a, b) => b.pnl - a.pnl);
+
+      const bestSession = sessionStats[0] || null;
+      const worstSession = sessionStats.length > 1 ? sessionStats[sessionStats.length - 1] : null;
+      const bestPair = pairStats[0] || null;
+      const worstPair = pairStats.length > 1 ? pairStats[pairStats.length - 1] : null;
+
+      leakEl.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2">Best vs. Worst Leak (Selected Range)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-elevated)]">
+            <div class="font-bold text-[var(--text-main)] mb-1">Sessions</div>
+            ${bestSession ? `<div class="flex justify-between gap-2"><span class="truncate text-[var(--text-muted)]">Best: ${escapeHtml(bestSession.key)}</span><span class="font-bold ${bestSession.pnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(bestSession.pnl)}</span></div>` : `<div class="text-[var(--text-muted)]">No session data</div>`}
+            ${worstSession ? `<div class="flex justify-between gap-2 mt-1"><span class="truncate text-[var(--text-muted)]">Leak: ${escapeHtml(worstSession.key)}</span><span class="font-bold ${worstSession.pnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(worstSession.pnl)}</span></div>` : ''}
+          </div>
+          <div class="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-elevated)]">
+            <div class="font-bold text-[var(--text-main)] mb-1">Pairs / Assets</div>
+            ${bestPair ? `<div class="flex justify-between gap-2"><span class="truncate text-[var(--text-muted)]">Best: ${escapeHtml(bestPair.key)}</span><span class="font-bold ${bestPair.pnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(bestPair.pnl)}</span></div>` : `<div class="text-[var(--text-muted)]">No pair data</div>`}
+            ${worstPair ? `<div class="flex justify-between gap-2 mt-1"><span class="truncate text-[var(--text-muted)]">Leak: ${escapeHtml(worstPair.key)}</span><span class="font-bold ${worstPair.pnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(worstPair.pnl)}</span></div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
     function renderTradesDashboard() {
       renderHighImpactNewsStrip();
 
       const filtered = getFilteredTrades();
       const win = getDateWindow();
+      renderSessionAndLeakCards(filtered);
 
-      const totalPnl = filtered.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
+      const totalPnl = filtered.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
       const wins = filtered.filter(t => (Number(t.pnl) || 0) > 0);
       const losses = filtered.filter(t => (Number(t.pnl) || 0) < 0);
       const winRate = filtered.length > 0 ? ((wins.length / filtered.length) * 100).toFixed(1) : '0.0';
 
-      const grossWin = wins.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
-      const grossLoss = Math.abs(losses.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0));
+      const grossWin = wins.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+      const grossLoss = Math.abs(losses.reduce((s, t) => s + (Number(t.pnl) || 0), 0));
       const profitFactor = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? '∞' : '0.00');
 
-      const rrValues = filtered.map(t => parseRrNumeric(t.rr)).filter(v => v !== null && !Number.isNaN(v));
-      const avgRr = rrValues.length > 0 ? (rrValues.reduce((a, b) => a + b, 0) / rrValues.length).toFixed(2) : '0.00';
+      const rrs = filtered.map(t => parseRrNumeric(t.rr)).filter(v => v !== null && !Number.isNaN(v));
+      const avgRr = rrs.length > 0 ? (rrs.reduce((a, b) => a + b, 0) / rrs.length).toFixed(2) : '0.00';
 
       const aPlusCount = filtered.filter(t => Array.isArray(t.tags) && t.tags.includes('A+ Execution')).length;
-      const aPlusRate = filtered.length > 0 ? ((aPlusCount / filtered.length) * 100).toFixed(0) : '0';
+      const aPlusRate = filtered.length > 0 ? Math.round((aPlusCount / filtered.length) * 100) : 0;
 
       document.getElementById('tradesKpiGrid').innerHTML = `
         <div class="kpi-card">
@@ -2631,29 +2744,30 @@
         <div class="kpi-card">
           <div class="kpi-label">Profit Factor</div>
           <div class="kpi-value">${profitFactor}</div>
-          <div class="kpi-sub">Gross Win ${formatCurrency(grossWin)} / Loss ${formatCurrency(-grossLoss)}</div>
+          <div class="kpi-sub">Avg R:R 1:${avgRr}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Average R:R</div>
-          <div class="kpi-value">1:${avgRr}</div>
-          <div class="kpi-sub">A+ Execution: ${aPlusRate}% (${aPlusCount}/${filtered.length})</div>
+          <div class="kpi-label">A+ Execution Rate</div>
+          <div class="kpi-value">${aPlusRate}%</div>
+          <div class="kpi-sub">${aPlusCount} of ${filtered.length} tagged A+</div>
         </div>
       `;
 
-      document.getElementById('equityRangeCaption').textContent = `${win.label} • ${filtered.length} logged trade(s)`;
+      document.getElementById('equityRangeCaption').textContent = `${win.label} • ${filtered.length} trade${filtered.length === 1 ? '' : 's'}`;
       renderEquityCurve(filtered);
       renderTagAnalytics(filtered);
       renderCalendar();
       renderTradeLogTable(filtered);
+      document.getElementById('tradeLogCaption').textContent = `${filtered.length} trade${filtered.length === 1 ? '' : 's'} matching current range & filters`;
     }
 
     function renderEquityCurve(list) {
       const container = document.getElementById('equityChartContainer');
       if (!container) return;
 
-      if (!list || list.length === 0) {
+      if (!Array.isArray(list) || list.length === 0) {
         document.getElementById('maxDrawdownStat').textContent = '$0';
-        container.innerHTML = `<div class="text-sm text-slate-400 py-10 text-center">No trades in the selected range to plot equity.</div>`;
+        container.innerHTML = `<div class="text-sm text-[var(--text-muted)] py-12 text-center">No trades in this range to plot equity curve.</div>`;
         return;
       }
 
@@ -2747,14 +2861,14 @@
         if (matching.length === 0) return null;
         const pnl = matching.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
         return `<div class="flex items-center justify-between text-xs">
-          <span class="text-slate-300">${escapeHtml(tag)} (${matching.length})</span>
+          <span class="text-[var(--text-muted)]">${escapeHtml(tag)} (${matching.length})</span>
           <span class="font-bold ${pnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(pnl)}</span>
         </div>`;
       }).filter(Boolean);
 
       summaryEl.innerHTML = tagRows.length > 0
         ? tagRows.join('')
-        : `<div class="text-xs text-slate-400">Tag breakdown appears as trades are logged in range.</div>`;
+        : `<div class="text-xs text-[var(--text-muted)]">Tag breakdown appears as trades are logged in range.</div>`;
     }
 
     function toggleSessionFilter(s) {
@@ -2830,7 +2944,7 @@
           <div class="cal-cell ${cell.otherMonth ? 'other-month' : ''}">
             <div class="cal-day-top">
               <span class="${isToday ? 'px-1.5 py-0.5 rounded bg-violet-600 text-white font-bold' : 'font-semibold'}">${cell.dayNum}</span>
-              ${dayTrades.length > 0 ? `<span class="font-bold ${dayPnl > 0 ? 'pos-text' : dayPnl < 0 ? 'neg-text' : 'text-slate-400'}">${formatCurrency(dayPnl)}</span>` : ''}
+              ${dayTrades.length > 0 ? `<span class="font-bold ${dayPnl > 0 ? 'pos-text' : dayPnl < 0 ? 'neg-text' : 'text-[var(--text-muted)]'}">${formatCurrency(dayPnl)}</span>` : ''}
             </div>
             ${limitHit ? `<div class="cal-limit-flag">⚠ Max 2 Losses Hit</div>` : ''}
             <div class="flex flex-col gap-1">
@@ -2840,7 +2954,7 @@
                 return `
                   <div class="cal-trade-chip" onclick="openTradeReviewModal('${escapeHtml(t.id)}')">
                     <div class="flex items-center justify-between gap-1">
-                      <span class="font-bold text-white truncate">${escapeHtml(t.pair || 'Trade')}</span>
+                      <span class="font-bold text-[var(--text-main)] truncate">${escapeHtml(t.pair || 'Trade')}</span>
                       <span class="font-bold ${tone}">${formatCurrency(pnl)}</span>
                     </div>
                   </div>
@@ -2867,7 +2981,7 @@
 
       const tbody = document.getElementById('tradeLogTableBody');
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="text-center text-slate-400 py-8">No matching trades found for current filters.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center text-[var(--text-muted)] py-8">No matching trades found for current filters.</td></tr>`;
         return;
       }
 
@@ -2877,12 +2991,12 @@
         const tags = Array.isArray(t.tags) ? t.tags : [];
         return `
           <tr>
-            <td class="whitespace-nowrap text-slate-300">${escapeHtml(t.date)}</td>
-            <td class="font-bold text-white">${escapeHtml(t.pair || '—')}</td>
+            <td class="whitespace-nowrap text-[var(--text-muted)]">${escapeHtml(t.date)}</td>
+            <td class="font-bold text-[var(--text-main)]">${escapeHtml(t.pair || '—')}</td>
             <td><span class="tag-pill" style="padding:3px 9px; font-size:12px; cursor:default;">${escapeHtml(t.direction || 'LONG')}</span></td>
-            <td class="text-slate-300">${escapeHtml(t.session || '—')}</td>
-            <td class="text-violet-300">${escapeHtml(model ? model.name : '—')}</td>
-            <td class="text-slate-300">${escapeHtml(t.rr || '—')}</td>
+            <td class="text-[var(--text-muted)]">${escapeHtml(t.session || '—')}</td>
+            <td class="text-[var(--accent-violet)] font-semibold">${escapeHtml(model ? model.name : '—')}</td>
+            <td class="text-[var(--text-muted)]">${escapeHtml(t.rr || '—')}</td>
             <td class="font-bold ${pnl > 0 ? 'pos-text' : pnl < 0 ? 'neg-text' : 'be-text'}">${formatCurrency(pnl)}</td>
             <td>
               <div class="flex flex-wrap gap-1">
@@ -2957,6 +3071,7 @@
       const box = document.getElementById(`t_${slot}Box`);
       const img = document.getElementById(`t_${slot}Preview`);
       const src = slotImages[slot] || '';
+      if (!box || !img) return;
       if (src) {
         img.src = src;
         box.style.display = 'block';
@@ -2981,9 +3096,33 @@
     function clearSlotFile(slot) {
       slotImages[slot] = '';
       slotAnnotations[slot] = [];
-      const input = document.getElementById(`t_${slot}File`);
-      if (input) input.value = '';
+      const inp = document.getElementById(`t_${slot}File`);
+      if (inp) inp.value = '';
       refreshSlotPreview(slot);
+    }
+
+    function duplicateLastTradeIntoForm() {
+      if (!Array.isArray(trades) || trades.length === 0) {
+        showToast('No previous trade available to duplicate.', true);
+        return;
+      }
+      const last = trades[trades.length - 1];
+      document.getElementById('tPair').value = last.pair || 'XAUUSD';
+      document.getElementById('tDir').value = last.direction || 'LONG';
+      document.getElementById('tDate').value = dateToIso(new Date());
+      document.getElementById('tRr').value = last.rr || '';
+      document.getElementById('tSession').value = last.session || '';
+      document.getElementById('tModelId').value = last.modelId || '';
+      document.getElementById('tSituation').value = last.situation || '';
+      document.getElementById('tHtfNotes').value = last.htfNotes || '';
+      document.getElementById('tMtfNotes').value = last.mtfNotes || '';
+      document.getElementById('tLtfNotes').value = '';
+      modalChecklistState = Array.isArray(last.checklistCompleted) ? [...last.checklistCompleted] : [];
+      modalTradeTagsState = Array.isArray(last.tags) ? [...last.tags] : [];
+      renderModalTradeTags();
+      renderTradeChecklistInModal();
+      renderDailyLossLimitWarning();
+      showToast(`Duplicated setup fields from ${last.pair || 'last trade'}.`);
     }
 
     function openTradeModal(tradeId = null) {
@@ -3297,7 +3436,34 @@
         uniquePairs.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
       if (prevPairVal) exPairSel.value = prevPairVal;
 
+      renderModelLibraryLinks();
       renderModelExamplesDashboard();
+    }
+
+    function renderModelLibraryLinks() {
+      const gridEl = document.getElementById('modelLibraryLinksGrid');
+      if (!gridEl) return;
+
+      const relevant = articles.filter(a => a && (a.pinned || a.linkedModelId)).slice(0, 6);
+      const list = relevant.length > 0 ? relevant : articles.slice(0, 3);
+
+      if (list.length === 0) {
+        gridEl.innerHTML = `<div class="col-span-full text-xs text-[var(--text-muted)]">No Library articles available yet.</div>`;
+        return;
+      }
+
+      gridEl.innerHTML = list.map(art => {
+        const linked = entryModels.find(m => m.id === art.linkedModelId);
+        return `
+          <div class="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-elevated)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[var(--accent-violet)] truncate">${escapeHtml(linked ? linked.name : (art.category || 'Library'))}</div>
+              <div class="text-sm font-bold text-[var(--text-main)] truncate">${escapeHtml(art.title)}</div>
+            </div>
+            <button type="button" class="btn-sm shrink-0" onclick="openArticleReader('${escapeHtml(art.id)}')">Read</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderModelExamplesDashboard() {
@@ -3425,69 +3591,6 @@
       showToast('Entry Model deleted.');
     }
 
-    /* ==================== CHART READING KNOWLEDGE BASE ==================== */
-    function renderChartReadingDashboard() {
-      const chipsEl = document.getElementById('articleCategoryChips');
-      const filterCategories = ['All', 'Pinned', ...getAllTopicCategories()];
-      chipsEl.innerHTML = filterCategories.map(cat => `
-        <button type="button" class="tag-pill ${selectedArticleCategory === cat ? 'active-session' : ''}" onclick="selectArticleCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
-      `).join('');
-
-      const query = ((document.getElementById('articleSearchInput') || {}).value || '').trim().toLowerCase();
-      const filtered = articles
-        .filter(a => {
-          if (selectedArticleCategory === 'Pinned' && !a.pinned) return false;
-          if (selectedArticleCategory !== 'All' && selectedArticleCategory !== 'Pinned' && a.category !== selectedArticleCategory) return false;
-          if (query) {
-            const secText = Array.isArray(a.sections)
-              ? a.sections.map(s => `${s.title} ${s.body} ${(s.subsections || []).map(sub => `${sub.title} ${sub.content}`).join(' ')}`).join(' ')
-              : '';
-            const hay = `${a.title} ${a.summary} ${a.body} ${a.keyTakeaways} ${secText}`.toLowerCase();
-            if (!hay.includes(query)) return false;
-          }
-          return true;
-        })
-        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
-
-      const grid = document.getElementById('articlesGrid');
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full term-card text-center text-slate-400 py-10">No chart reading articles match your filter. Click <strong>+ Write New Article</strong> to create one.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(a => {
-        const linkedModel = entryModels.find(m => m.id === a.linkedModelId);
-        const secCount = Array.isArray(a.sections) ? a.sections.length : 0;
-        return `
-          <div class="term-card flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="tag-pill active-session" style="padding:3px 10px; font-size:12px; cursor:default;">${escapeHtml(a.category || 'Market Structure')}</span>
-                <div class="flex items-center gap-1.5">
-                  ${secCount > 0 ? `<span class="text-xs text-slate-400 font-semibold">${secCount} section${secCount === 1 ? '' : 's'}</span>` : ''}
-                  ${a.pinned ? `<span class="tag-pill active-aplus" style="padding:2px 9px; font-size:11.5px; cursor:default;">📌 Pinned</span>` : ''}
-                </div>
-              </div>
-              <h3 class="text-lg font-bold text-white mb-1.5">${escapeHtml(a.title)}</h3>
-              <p class="text-sm text-slate-300 line-clamp-3">${escapeHtml(a.summary || a.body || '')}</p>
-            </div>
-            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-              <span class="text-xs text-slate-400">${linkedModel ? `Model: ${escapeHtml(linkedModel.name)}` : `Updated ${escapeHtml(a.updatedAt || '')}`}</span>
-              <div class="flex items-center gap-2">
-                <button type="button" class="btn-sm" onclick="openArticleReader('${escapeHtml(a.id)}')">Read</button>
-                <button type="button" class="btn-sm" onclick="openArticleEditor('${escapeHtml(a.id)}')">Edit</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function selectArticleCategory(cat) {
-      selectedArticleCategory = cat;
-      renderChartReadingDashboard();
-    }
-
     function createDefaultArticleSection(index = 1) {
       return {
         id: uid('sec'),
@@ -3556,7 +3659,6 @@
               >${escapeHtml(sec.body || '')}</textarea>
             </div>
 
-            <!-- Subsections inside this Section -->
             <div class="pl-3 border-l-2 border-violet-500/40 flex flex-col gap-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Subsections (${subs.length})</span>
@@ -3803,7 +3905,6 @@
               : []
           }));
         } else {
-          // Migrate legacy flat article into structured sections seamlessly
           const migratedSubs = [];
           if (a.keyTakeaways && a.keyTakeaways.trim()) {
             migratedSubs.push({ id: uid('sub'), title: 'Key Takeaway', style: 'takeaway', content: a.keyTakeaways.trim(), image: '' });
@@ -4268,9 +4369,7 @@
         try {
           slotImages[studioSlot] = canvas.toDataURL('image/png');
           refreshSlotPreview(studioSlot);
-        } catch (_err) {
-          // Cross-origin canvas export guard
-        }
+        } catch (_err) {}
       }
       document.getElementById('studioBackdrop').classList.remove('open');
     }
@@ -4709,9 +4808,7 @@
             cloudNews.forEach(row => { if (row && row.data && row.data.id) nMap.set(row.data.id, row.data); });
             scheduledNews = Array.from(nMap.values());
           }
-        } catch (_newsErr) {
-          // Optional table; local schedule remains intact if news_schedule is not created yet
-        }
+        } catch (_newsErr) {}
 
         saveStorage();
         const syncEl = document.getElementById('cloudLastSyncText');
