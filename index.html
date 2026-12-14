@@ -1178,18 +1178,15 @@ body.reader-focus .reader-brandbar{background:#100e13f5!important;border-bottom:
 <div class="kp-mobile-controls"><button aria-label="Toggle light or dark theme" class="btn-sm" onclick="toggleThemeMode()">Theme</button><button class="btn-sm" onclick="openCloudModal()">Account</button></div><nav aria-label="App sections" class="kp-primary-nav"><button class="nav-item-btn active" id="navTradesDashboard" onclick="switchSection('trades')"><svg aria-hidden="true" fill="none" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="19"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"></path></svg><span>Journal</span></button><button class="nav-item-btn kp-dashboard-nav" data-view="calendar" onclick="kpDashboard('calendar')"><svg fill="none" height="19" stroke="currentColor" stroke-width="1.6" viewbox="0 0 24 24" width="19"><path d="M3 5h18v16H3z M3 10h18 M7 2v6 M17 2v6"></path></svg><span>Calendar</span></button><button class="nav-item-btn kp-dashboard-nav" data-view="performance" onclick="kpDashboard('performance')"><svg fill="none" height="19" stroke="currentColor" stroke-width="1.6" viewbox="0 0 24 24" width="19"><path d="M4 20V10 M10 20V4 M16 20V8 M22 20V2"></path></svg><span>Performance</span></button><button class="nav-item-btn kp-dashboard-nav" data-view="analytics" onclick="kpDashboard('analytics')"><svg fill="none" height="19" stroke="currentColor" stroke-width="1.6" viewbox="0 0 24 24" width="19"><path d="M12 3v9h9 M20 15a9 9 0 1 1-11-12"></path></svg><span>Analytics</span></button><button class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')"><svg aria-hidden="true" fill="none" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="19"><path d="M5 3v18 M2 8h6v7H2z M12 2v20 M9 5h6v8H9z M19 4v17 M16 10h6v6h-6z"></path></svg><span>Entry Models</span></button><button class="nav-item-btn" id="navLibraryDashboard" onclick="switchSection('library')"><svg aria-hidden="true" fill="none" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="19"><path d="M3 4h5v16H3z M10 4h5v16h-5z M17 5l4-1 3 15-4 1z"></path></svg><span>Books</span></button><button class="nav-item-btn kp-nav" data-kp="academy" onclick="switchSection('academy')"><svg aria-hidden="true" fill="none" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="19"><path d="m2 9 10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7"></path></svg><span>Courses</span></button></nav>
 </div>
 <div class="pt-4 border-t border-indigo-500/20 flex flex-col gap-2">
-<button class="btn-sm w-full justify-between" id="themeToggleBtn" onclick="toggleThemeMode()" type="button">
-<span id="themeToggleText">☀️ Light Mode</span>
-<span class="text-xs font-bold text-indigo-400" id="themeBadgeLabel">INDIGO DARK</span>
-</button>
+
 <button class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-indigo-300 bg-transparent border-0" onclick="toggleBackupDrawer()" type="button">
 <span>Data &amp; Backup</span>
 <span class="text-xs font-semibold text-indigo-400" id="backupToggleLabel">Show ▼</span>
 </button>
 <div class="flex flex-col gap-2" id="backupDrawerBody" style="display:none;">
 <button class="btn-primary btn-sm w-full justify-start" id="cloudSyncNavBtn" onclick="openCloudModal()" type="button">
-<span>☁️ Cloud Sync</span>
-<span class="ml-auto text-xs px-2 py-0.5 rounded bg-black/30" id="cloudStatusDot">Local</span>
+<span>☁️ Supabase</span>
+<span class="ml-auto text-xs px-2 py-0.5 rounded bg-black/30" id="cloudStatusDot">Setup</span>
 </button>
 <button class="btn-sm w-full justify-start" onclick="exportJSON()" type="button">💾 Export JSON Backup</button>
 <button class="btn-sm w-full justify-start" onclick="triggerImportJSON()" type="button">📂 Import JSON Restore</button>
@@ -1638,15 +1635,15 @@ body.reader-focus .reader-brandbar{background:#100e13f5!important;border-bottom:
 <div class="modal-panel" style="max-width:620px;">
 <div class="flex flex-wrap items-center justify-between pb-3 mb-4 border-b border-slate-800">
 <div>
-<h3 class="text-lg font-bold text-white">☁️ KPJOURNAL Cloud Sync</h3>
+<h3 class="text-lg font-bold text-white">☁️ KPJOURNAL Supabase</h3>
 <p class="text-xs text-slate-400">Sync trades, entry models &amp; books across desktop and phone</p>
 </div>
 <button class="btn-sm" onclick="closeCloudModal()" type="button">✕</button>
 </div>
 <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 mb-4 flex flex-wrap items-center justify-between gap-2">
 <div>
-<div class="text-xs font-bold text-white" id="cloudSessionStateText">Local Storage Mode (Offline / Unconfigured)</div>
-<div class="text-[11px] text-slate-400" id="cloudLastSyncText">Changes save locally and sync to cloud when signed in.</div>
+<div class="text-xs font-bold text-white" id="cloudSessionStateText">Supabase — Project setup required</div>
+<div class="text-[11px] text-slate-400" id="cloudLastSyncText">Enter your Supabase project details once, then sign in to synchronize your records.</div>
 </div>
 <div class="flex items-center gap-2">
 <button class="btn-sm" onclick="syncNowFromCloud(true)" type="button">🔄 Sync Now</button>
@@ -1802,6 +1799,7 @@ body.reader-focus .reader-brandbar{background:#100e13f5!important;border-bottom:
     let entryModels = [];
     let articles = [];
     let scheduledNews = [];
+    let sbAuthSubscription = null;
     let sbConfig = { url: '', anonKey: '' };
     let sbClient = null;
     let sbUser = null;
@@ -3956,7 +3954,7 @@ body.reader-focus .reader-brandbar{background:#100e13f5!important;border-bottom:
       if (!dot) return;
 
       if (sbClient && sbUser) {
-        dot.textContent = 'Synced';
+        dot.textContent = 'Connected';
         dot.style.background = 'rgba(34, 197, 94, 0.28)';
         dot.style.color = '#86efac';
         if (stateText) stateText.textContent = 'Connected to Supabase Cloud';
@@ -3964,7 +3962,7 @@ body.reader-focus .reader-brandbar{background:#100e13f5!important;border-bottom:
         if (signedBox) signedBox.style.display = 'flex';
         if (userEmailEl) userEmailEl.textContent = sbUser.email || 'Authenticated Trader';
         if (signOutBtn) signOutBtn.style.display = 'inline-flex';
-      } else if (sbConfig.url && sbConfig.anonKey) {
+      } else if (sbClient) {
         dot.textContent = 'Sign In';
         dot.style.background = 'rgba(250, 204, 21, 0.22)';
         dot.style.color = '#fde047';
@@ -3973,10 +3971,10 @@ body.reader-focus .reader-brandbar{background:#100e13f5!important;border-bottom:
         if (signedBox) signedBox.style.display = 'none';
         if (signOutBtn) signOutBtn.style.display = 'none';
       } else {
-        dot.textContent = 'Local';
+        dot.textContent = 'Setup';
         dot.style.background = 'rgba(148, 163, 184, 0.22)';
         dot.style.color = '#e2e8f0';
-        if (stateText) stateText.textContent = 'Local Storage Mode (Offline / Unconfigured)';
+        if (stateText) stateText.textContent = sbConfig.url && sbConfig.anonKey ? 'Supabase — Connection unavailable. Retry setup.' : 'Supabase — Project setup required';
         if (authForm) authForm.style.display = 'grid';
         if (signedBox) signedBox.style.display = 'none';
         if (signOutBtn) signOutBtn.style.display = 'none';
@@ -3995,6 +3993,7 @@ body.reader-focus .reader-brandbar{background:#100e13f5!important;border-bottom:
     }
 
     async function initSupabaseClient() {
+      if (sbAuthSubscription) { sbAuthSubscription.unsubscribe(); sbAuthSubscription = null; }
       if (!sbConfig.url || !sbConfig.anonKey || !window.supabase || !window.supabase.createClient) {
         sbClient = null;
         sbUser = null;
@@ -4003,20 +4002,23 @@ body.reader-focus .reader-brandbar{background:#100e13f5!important;border-bottom:
       }
       try {
         sbClient = window.supabase.createClient(sbConfig.url, sbConfig.anonKey);
-        const { data } = await sbClient.auth.getSession();
+        const { data, error } = await sbClient.auth.getSession();
+        if (error) throw error;
         sbUser = (data && data.session && data.session.user) ? data.session.user : null;
 
-        sbClient.auth.onAuthStateChange((_event, session) => {
+        const authListener = sbClient.auth.onAuthStateChange((_event, session) => {
           sbUser = (session && session.user) ? session.user : null;
           updateCloudBadge();
-          if (sbUser) syncNowFromCloud(false);
+          if (sbUser) setTimeout(() => syncNowFromCloud(false), 0);
         });
+        sbAuthSubscription = authListener.data.subscription;
 
         updateCloudBadge();
         if (sbUser) await syncNowFromCloud(false);
       } catch (err) {
         console.warn('Supabase init error:', err);
         sbClient = null;
+        sbUser = null;
         updateCloudBadge();
       }
     }
@@ -4028,22 +4030,26 @@ body.reader-focus .reader-brandbar{background:#100e13f5!important;border-bottom:
         showToast('Enter both Project URL and Anon Key.', true);
         return;
       }
+      try { if (new URL(url).protocol !== 'https:') throw new Error(); } catch (_) { showToast('Enter a valid HTTPS Supabase project URL.', true); return; }
+      if (anonKey.startsWith('sb_secret_')) { showToast('Use a publishable key, never a secret key.', true); return; }
+      try { if (JSON.parse(atob(anonKey.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role === 'service_role') { showToast('Never use a service role key.', true); return; } } catch (_) {}
       sbConfig = { url, anonKey };
       localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
       await initSupabaseClient();
-      showToast('Supabase project saved.');
+      showToast(sbClient ? 'Supabase project configured. Sign in to continue.' : 'Supabase could not initialize. Check your connection and project settings.', !sbClient);
     }
 
     async function signInCloud() {
       if (!sbClient) await saveSupabaseConfig();
       if (!sbClient) return;
       const email = (document.getElementById('sbEmailInput').value || '').trim();
-      const password = (document.getElementById('sbPasswordInput').value || '').trim();
+      const password = document.getElementById('sbPasswordInput').value || '';
       if (!email || !password) {
         showToast('Please enter email and password.', true);
         return;
       }
-      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      let data, error;
+      try { ({data,error} = await sbClient.auth.signInWithPassword({ email, password })); } catch (err) { showToast(err.message || 'Supabase connection failed.', true); return; }
       if (error) {
         showToast(error.message || 'Sign-in failed.', true);
         return;
@@ -4058,7 +4064,7 @@ body.reader-focus .reader-brandbar{background:#100e13f5!important;border-bottom:
       if (!sbClient) await saveSupabaseConfig();
       if (!sbClient) return;
       const email = (document.getElementById('sbEmailInput').value || '').trim();
-      const password = (document.getElementById('sbPasswordInput').value || '').trim();
+      const password = document.getElementById('sbPasswordInput').value || '';
       if (!email || !password) {
         showToast('Please enter email and password.', true);
         return;
