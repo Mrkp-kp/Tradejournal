@@ -1113,6 +1113,19 @@
 @media(min-width:901px){.terminal-app{flex-direction:row}.sidebar{width:248px;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}.main-column{min-width:0}}
 @media(max-width:900px){.sidebar{width:100%;height:auto;padding:8px 10px;overflow:visible}.sidebar>div:first-child{display:block;min-width:0}.sidebar-brand{margin:0;padding:2px 0 8px}.kp-primary-nav{display:flex;overflow-x:auto;gap:5px;white-space:nowrap;scrollbar-width:thin;overscroll-behavior-x:contain;padding-bottom:4px}.kp-nav-group{display:contents}.kp-nav-heading{display:none}.kp-primary-nav .nav-item-btn{flex:0 0 auto;min-height:40px;font-size:13px;margin:0;padding:8px 12px}.kp-mobile-controls{display:flex;gap:6px;position:absolute;right:10px;top:9px}.kp-mobile-controls button{font-size:11px;padding:6px 9px}.top-header>div:last-child{display:flex!important}.top-header{flex-wrap:wrap}.kp-cert{padding:24px 15px}.kp-cert h2{font-size:20px}}
 @media print{@page{size:A4 landscape;margin:12mm}.kp-cert{width:100%;min-height:170mm;box-sizing:border-box;outline-offset:-13px}.kp-cert h2{font-size:28px}}
+</style><style>#highImpactNewsStrip[hidden],body.reader-focus #highImpactNewsStrip{display:none!important}.reader-actions{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;color:#fff;padding:8px;width:100%}.reader-actions button{background:#172033;color:white}body.reader-focus #bookReaderView{position:fixed;inset:0;z-index:60;overflow:auto;background:#111827;justify-content:flex-start;padding:62px 12px 12px}body.reader-focus .book-reader-stage{width:100%;max-width:none;margin:0;flex:1}body.reader-focus .book-spread{min-height:calc(100dvh - 145px)}#readingNotes{width:min(100%,420px);background:var(--bg-card);color:var(--text-main);padding:16px;position:fixed;right:12px;top:115px;bottom:12px;overflow:auto;z-index:80;border:1px solid var(--border-subtle);border-radius:12px}#readingNotes[hidden]{display:none}#readingNotes textarea{width:100%}.reader-book-label{position:static!important;transform:none!important;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:760px){body.reader-focus #bookReaderView{padding:64px 5px 5px}.reader-actions{font-size:11px}.reader-brand-lockup{font-size:11px}.reader-book-label{display:none}#readingNotes{top:145px;left:8px;right:8px;width:auto}.kp-primary-nav{justify-content:space-between}.kp-primary-nav .nav-item-btn{flex:1;text-align:center}}</style><style>
+#modelLibraryLinksCard,#modelDevelopment,#modelsKpiGrid,#articleCategoryChips{display:none!important}
+#modelCardsGrid{margin-bottom:0!important} #modelCardsGrid + div{display:none!important}
+#bookshelfView> .term-card:first-child{display:none!important}
+#modelsSection> .term-card:first-of-type>div:first-child{display:none!important}
+#tradeLogTableBody td:last-child{white-space:normal!important} #tradeLogTableBody td:last-child button{margin:2px 0;padding:5px 7px;font-size:11px}
+#tradeLogTableBody td,#tradeLogTableBody td *{overflow-wrap:anywhere} #tradeLogTableBody td{padding:9px 6px;font-size:12px} .trade-fit{width:100%;table-layout:fixed;min-width:0!important} .trade-fit th{padding:9px 6px;font-size:10px;overflow-wrap:anywhere} .trade-fit th:last-child{width:16%} .trade-fit th:first-child{width:12%} .trade-fit td{white-space:normal!important}
+#modelEditorBackdrop .modal-panel{max-width:1250px!important;width:100%;max-height:95dvh;padding:clamp(12px,2vw,26px)} .play-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.play-block{border:1px solid var(--border-subtle);border-radius:12px;padding:16px;margin:14px 0}.play-block h3{font-size:16px;font-weight:700;margin-bottom:12px}.play-block textarea{min-height:85px;padding:10px}.play-block input,.play-block select{padding:9px}.play-chart img{width:100%;max-height:520px;object-fit:contain;background:var(--bg-card);border-radius:8px}.play-chart{margin:12px 0;padding:12px;border:1px solid var(--border-subtle);border-radius:10px}.play-read{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 14px}.play-actions{display:flex;gap:8px;flex-wrap:wrap}.play-sticky{position:sticky;bottom:0;background:var(--bg-card);padding:12px 0;z-index:2}
+@media(max-width:760px){.play-grid{grid-template-columns:1fr}.trade-fit thead{display:none}.trade-fit,.trade-fit tbody,.trade-fit tr{display:block;width:100%}.trade-fit tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;border-bottom:1px solid var(--border-subtle)}.trade-fit td{display:block;border:0;padding:6px!important}.trade-fit td:before{content:attr(data-label);display:block;color:var(--text-muted);font-size:10px;text-transform:uppercase}.trade-fit td:last-child{grid-column:1/-1}.trade-fit td[colspan]{grid-column:1/-1}}
+</style><style>
+.top-header{display:none!important}.section-action{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 18px}.workspace-container{padding-top:16px!important}#articlesGrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(155px,220px))!important;gap:30px 24px!important;align-items:start}.book-tile{min-width:0;cursor:pointer}.portrait-book{aspect-ratio:2/3;position:relative;border-radius:3px 7px 7px 3px;background:#182641;box-shadow:5px 4px 0 #c4c7ce,8px 5px 0 #788394,10px 10px 20px #0004;overflow:hidden;border-left:5px solid #0005}.portrait-book:after{content:'';position:absolute;inset:0 auto 0 0;width:12px;background:linear-gradient(90deg,#0005,transparent);pointer-events:none}.portrait-book img{width:100%;height:100%;object-fit:cover;display:block}.fallback-cover{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:18px 14px;background:linear-gradient(145deg,#1d3557,#101827 70%,#343071);color:#f5f1e7}.fallback-cover h3{font-family:Georgia,serif;font-size:clamp(19px,2vw,28px);line-height:1.15;overflow-wrap:anywhere}.fallback-cover small,.fallback-cover span{font-size:10px;letter-spacing:1px}.book-meta{display:grid;gap:8px;padding:14px 0;color:var(--text-main)}.book-meta small,.course-info small,.lesson-line small{color:var(--text-muted)}.book-meta .kp-row{gap:6px}.course-catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}.course-tile{border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden;background:var(--bg-card);color:var(--text-main);display:flex;flex-direction:column}.course-thumb{aspect-ratio:16/10;background:#182641;overflow:hidden}.course-thumb img{width:100%;height:100%;object-fit:cover}.course-art{height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(125deg,#111827,#3730a3);color:white}.course-art strong{font-size:25px;line-height:1.15}.course-art small,.course-art span{font-size:10px;letter-spacing:2px}.course-info{padding:16px;display:grid;gap:9px;flex:1}.course-info h3,.lesson-line h3{font-weight:700;font-size:17px}.course-info p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-muted)}.lesson-line{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-subtle);padding:16px 0}.studio-preview{max-width:280px;max-height:180px;object-fit:contain}.kp-card p{white-space:pre-wrap}html.light #modelsSection [class*="bg-slate-9"],html.light .modal-panel [class*="bg-slate-9"],html.light #tradesSection [class*="bg-slate-9"]{background:#f1f5f9!important}html.light #modelsSection .text-white,html.light #tradesSection .text-white{color:#172033!important}html.light #modelsSection [class*="text-slate-"],html.light #tradesSection [class*="text-slate-"]{color:#475569!important}html.light #modelsSection [class*="text-indigo-"],html.light #tradesSection [class*="text-indigo-"]{color:#3730a3!important}html.light #modelsSection [class*="border-slate-"],html.light #tradesSection [class*="border-slate-"]{border-color:#d5dbea!important}html.light #kpExtra input,html.light #kpExtra textarea,html.light #kpExtra select{background:#f8fafc;color:#172033;border-color:#d5dbea} @media(max-width:760px){#articlesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}.book-meta .kp-row{flex-wrap:wrap}.course-catalog{grid-template-columns:1fr}.section-action{margin-bottom:12px}}
+</style><style>
+.kp-back{position:sticky;top:0;z-index:5;background:var(--bg-card);padding:6px 0 10px}.reader-brandbar{position:fixed!important;inset:0 0 auto!important;padding:6px 12px;gap:8px;background:#111827;pointer-events:auto!important;min-height:48px}.reader-brandbar .reader-book-label{display:none}.reader-brandbar .reader-actions{width:auto;flex:1;padding:0;gap:4px;flex-wrap:nowrap;font-size:11px}.reader-brandbar button{padding:5px 8px!important;font-size:11px!important;white-space:nowrap}.reader-brandbar .brand-mark{width:27px;height:27px}.reader-brand-lockup{font-size:12px;white-space:nowrap}.reader-exit{flex-shrink:0}body.reader-focus #bookReaderView{padding:50px 7px 7px!important}body.reader-focus .book-hardcover-frame{padding:6px!important}body.reader-focus .book-spread{min-height:calc(100dvh - 66px)!important}.book-page{background:#fff!important;padding:24px 30px 30px!important}.book-prose{font-size:clamp(13px,1vw,15px)!important;line-height:1.7!important;color:#172033!important}.book-page-heading{font-size:clamp(19px,1.65vw,24px)!important}.book-page-kicker{font-size:10px!important}#readingNotes{top:55px}.model-visual-card{background:var(--bg-card);color:var(--text-main);border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden;min-width:0}.model-visual-head,.model-visual-body{padding:14px}.model-visual-head>span{font-size:10px;letter-spacing:2px;color:#818cf8}.model-visual-head h3{font-size:19px;font-weight:800}.model-visual-head p,.model-visual-body p{font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}.model-visual-chart{background:#101827;color:#dbe4f4;position:relative}.model-visual-chart img{width:100%;height:190px;object-fit:contain}.model-visual-chart span{display:block;padding:6px 12px;font-size:11px}.model-empty-chart{padding:30px 12px;text-align:center;font-size:12px}.model-visual-flow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.model-visual-flow>div{border:1px solid var(--border-subtle);padding:8px;border-radius:6px;min-width:0}.model-visual-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.model-visual-body small{color:var(--text-muted)}@media(max-width:760px){.reader-brandbar{flex-wrap:wrap;gap:4px}.reader-brandbar .reader-actions{order:3;flex-basis:100%;overflow-x:auto;justify-content:flex-start}.reader-exit{margin-left:auto}body.reader-focus #bookReaderView{padding-top:78px!important}body.reader-focus .book-spread{min-height:calc(100dvh - 94px)!important}.book-page{padding:18px!important}#readingNotes{top:85px}}
 </style></head>
 <body>
   <div class="terminal-app">
@@ -1134,7 +1147,7 @@
           </div>
         </div>
 
-<div class="kp-mobile-controls"><button class="btn-sm" onclick="toggleThemeMode()" aria-label="Toggle light or dark theme">Theme</button><button class="btn-sm" onclick="openCloudModal()">Account</button></div><nav class="kp-primary-nav" aria-label="App sections"><div class="kp-nav-group"><div class="kp-nav-heading">Workspace</div><button type="button" class="nav-item-btn kp-nav" data-kp="overview" onclick="switchSection('overview')">Overview</button><button type="button" class="nav-item-btn active" id="navTradesDashboard" onclick="switchSection('trades')">Journal</button><button type="button" class="nav-item-btn kp-nav" data-kp="performance" onclick="switchSection('performance')">Performance</button><button type="button" class="nav-item-btn kp-nav" data-kp="markets" onclick="switchSection('markets')">Markets</button></div><div class="kp-nav-group"><div class="kp-nav-heading">Development</div><button type="button" class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')">Entry Models</button><button type="button" class="nav-item-btn kp-nav" data-kp="lab" onclick="switchSection('lab')">Model Lab</button><button type="button" class="nav-item-btn kp-nav" data-kp="simulator" onclick="switchSection('simulator')">Simulator</button><button type="button" class="nav-item-btn kp-nav" data-kp="mindset" onclick="switchSection('mindset')">Mindset</button></div><div class="kp-nav-group"><div class="kp-nav-heading">Education</div><button type="button" class="nav-item-btn kp-nav" data-kp="academy" onclick="switchSection('academy')">Academy</button><button type="button" class="nav-item-btn" id="navLibraryDashboard" onclick="switchSection('library')">Library</button><button type="button" class="nav-item-btn kp-nav" data-kp="community" onclick="switchSection('community')">Community</button></div><div class="kp-nav-group"><div class="kp-nav-heading">Utilities</div><button type="button" class="nav-item-btn kp-nav" data-kp="tools" onclick="switchSection('tools')">Tools</button></div></nav>
+<div class="kp-mobile-controls"><button class="btn-sm" onclick="toggleThemeMode()" aria-label="Toggle light or dark theme">Theme</button><button class="btn-sm" onclick="openCloudModal()">Account</button></div><nav class="kp-primary-nav" aria-label="App sections"><button class="nav-item-btn active" id="navTradesDashboard" onclick="switchSection('trades')"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"/></svg><span>Journal</span></button><button class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18 M2 8h6v7H2z M12 2v20 M9 5h6v8H9z M19 4v17 M16 10h6v6h-6z"/></svg><span>Entry Models</span></button><button class="nav-item-btn kp-nav" data-kp="academy" onclick="switchSection('academy')"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7"/></svg><span>Courses</span></button><button class="nav-item-btn" id="navLibraryDashboard" onclick="switchSection('library')"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h5v16H3z M10 4h5v16h-5z M17 5l4-1 3 15-4 1z"/></svg><span>Books</span></button></nav>
       </div>
 
       <div class="pt-4 border-t border-indigo-500/20 flex flex-col gap-2">
@@ -1171,8 +1184,8 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" class="btn-primary btn-sm" id="headerNewModelBtn" style="display:none;" onclick="openModelEditor()">+ New Entry Model</button>
-          <button type="button" class="btn-primary btn-sm" id="headerNewBookBtn" style="display:none;" onclick="openNewBookModal()">+ New Book</button>
+          
+          
 
         </div>
       </header>
@@ -1238,9 +1251,9 @@
               </div>
               <div class="calendar-actions flex items-center gap-2 flex-wrap">
                 <div class="calendar-range" id="headerRangeBar">
-                  <button type="button" class="btn-sm pill-btn active" id="presetCustom" onclick="setRangePreset('custom')">Custom</button>
-                  <button type="button" class="btn-sm pill-btn" id="presetAllTime" onclick="setRangePreset('allTime')">All</button>
-                  <div id="customDatesBox" class="custom-dates-box">
+                  <button type="button" class="btn-sm pill-btn" id="presetCustom" onclick="setRangePreset('custom')">Custom</button>
+                  <button type="button" class="btn-sm pill-btn active" id="presetAllTime" onclick="setRangePreset('allTime')">All</button>
+                  <div id="customDatesBox" class="custom-dates-box" style="display:none">
                     <input type="date" id="filterStart" aria-label="Start date" onchange="renderAll()" />
                     <span>to</span>
                     <input type="date" id="filterEnd" aria-label="End date" onchange="renderAll()" />
@@ -1272,7 +1285,7 @@
               </div>
             </div>
             <div style="overflow-x:auto;">
-              <table class="term-table">
+              <table class="term-table trade-fit">
                 <thead>
                   <tr>
                     <th>Date</th>
@@ -1293,16 +1306,16 @@
         </section>
 
         <!-- ==================== SECTION 2: ENTRY MODELS DASHBOARD ==================== -->
-        <section id="modelsSection" style="display:none;" aria-label="Entry Models Dashboard">
+        <section id="modelsSection" style="display:none;" aria-label="Entry Models Dashboard"><div class="section-action"><button type="button" class="btn-primary btn-sm" id="headerNewModelBtn" style="display:none;" onclick="openModelEditor()">+ New Entry Model</button></div>
           <div class="kpi-grid" id="modelsKpiGrid"></div>
 
           <div class="term-card mb-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <h2 class="text-base font-bold text-[var(--text-main)]">📘 Playbook Models &amp; Performance</h2>
-                <p class="text-sm text-[var(--text-muted)]">Win rate, average R:R, checklist adherence, and net PnL per Entry Model</p>
+                <h2 class="text-base font-bold text-[var(--text-main)]">Entry Models</h2>
+                
               </div>
-              <button type="button" class="btn-primary btn-sm" onclick="openModelEditor()">+ Create Entry Model</button>
+              <button type="button" class="btn-primary btn-sm" onclick="openModelEditor()">+ New Entry Model</button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-5" id="modelCardsGrid"></div>
 
@@ -1338,8 +1351,8 @@
           <div class="term-card">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
-                <h2 class="text-base font-bold text-[var(--text-main)]">🖼️ Linked LTF Trade Examples</h2>
-                <p class="text-sm text-[var(--text-muted)]">Filter linked trade setups by Entry Model, outcome, pair/asset, or keyword</p>
+                <h2 class="text-base font-bold text-[var(--text-main)]">Trades</h2>
+                
               </div>
             </div>
 
@@ -1374,7 +1387,7 @@
         </section>
 
         <!-- ==================== SECTION 3: LIBRARY BOOKSHELF & PAGE-FOLDING READER ==================== -->
-        <section id="librarySection" style="display:none;" aria-label="Library Bookshelf & Page Reader">
+        <section id="librarySection" style="display:none;" aria-label="Library Bookshelf & Page Reader"><div class="section-action"><button type="button" class="btn-primary btn-sm" id="headerNewBookBtn" style="display:none;" onclick="openNewBookModal()">+ New Book</button></div>
           <div id="bookshelfView">
             <div class="term-card mb-5">
               <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -1399,7 +1412,7 @@
           <div id="bookReaderView" style="display:none;">
             <div class="reader-brandbar">
               <div class="reader-brand-lockup"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 16L9.5 10.5L13 14L20 6.5" stroke="#a5b4fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 6.5H20V11" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>KPJOURNAL</span></div>
-              <div class="reader-book-label" id="readerBookTitleImmersive">Book Title</div>
+              <div class="reader-book-label" id="readerBookTitleImmersive">Book Title</div><div class="reader-actions"><button class="btn-sm" onclick="turnBookPage(-1)">← Previous</button><span id="readingStatus"></span><button class="btn-sm" onclick="turnBookPage(1)">Next →</button><button class="btn-sm" onclick="reading.mark()">Mark read</button><button class="btn-sm" onclick="reading.toggle()">Notes</button><button class="btn-sm" onclick="toggleBookEditMode()">Edit</button><button class="btn-sm" onclick="addPageToCurrentBook()">+ Page</button></div>
               <button type="button" class="reader-exit" onclick="closeBookReader()" aria-label="Close book and return to bookshelf">✕ <span>Close book</span></button>
             </div>
             <div class="reader-toolbar term-card mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -1415,7 +1428,7 @@
               </div>
             </div>
 
-            <div class="book-reader-stage">
+            <aside id="readingNotes" hidden><h3>Personal reading notes</h3><p id="notePage"></p><textarea id="readingNote" rows="8" oninput="reading.saveNote(this.value)" placeholder="Write notes for this page…"></textarea><div id="readingNoteList"></div></aside><div class="book-reader-stage">
               <div class="book-hardcover-frame">
                 <div class="book-spread" id="bookSpreadContainer">
                   <div class="book-page book-page-left" id="bookLeftPage"></div>
@@ -1438,7 +1451,7 @@
         <button type="button" class="btn-sm" onclick="closeNewBookModal()">✕</button>
       </div>
       <div class="mb-3">
-        <label for="newBookTitleInput">Book Title</label>
+        <label for="newBookCover">Custom cover image (portrait recommended)</label><input id="newBookCover" type="file" accept="image/png,image/jpeg,image/webp"><label for="newBookTitleInput">Book Title</label>
         <input type="text" id="newBookTitleInput" placeholder="e.g., Liquidity Sweeps & Session Delivery" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
@@ -1622,42 +1635,8 @@
         </div>
       </div>
 
-      <input type="hidden" id="mId" />
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-        <div>
-          <label for="mName">Model Name</label>
-          <input type="text" id="mName" placeholder="e.g., Session Sweep + CISD" />
-        </div>
-        <div>
-          <label for="mConditions">Ideal Market Conditions</label>
-          <input type="text" id="mConditions" placeholder="e.g., Trending / London & NY Open" />
-        </div>
-      </div>
+      <input type="hidden" id="mId"/><div id="playbookBody"></div>
 
-      <div class="mb-4">
-        <label for="mRules">Core Rules &amp; Narrative</label>
-        <textarea id="mRules" placeholder="Step-by-step rules required before taking this model..."></textarea>
-      </div>
-
-      <div class="mb-4">
-        <label for="mEntrySl">Entry, Stop-Loss &amp; Take-Profit Rules</label>
-        <textarea id="mEntrySl" placeholder="Entry trigger, invalidation / stop placement, target logic..."></textarea>
-      </div>
-
-      <div class="mb-5">
-        <label>Model Checklist Conditions (Up to 4)</label>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input type="text" id="mCond1" placeholder="Condition 1 (e.g., HTF bias aligned)" />
-          <input type="text" id="mCond2" placeholder="Condition 2 (e.g., Key level tapped)" />
-          <input type="text" id="mCond3" placeholder="Condition 3 (e.g., LTF confirmation)" />
-          <input type="text" id="mCond4" placeholder="Condition 4 (e.g., Session & risk rules met)" />
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
-        <button type="button" class="btn-sm" onclick="closeModelEditor()">Cancel</button>
-        <button type="button" class="btn-primary btn-sm" onclick="saveModel()">Save Model</button>
-      </div>
     </div>
   </div>
 
@@ -1857,7 +1836,7 @@
 
     let activeSection = 'trades';
     let currentCalDate = new Date();
-    let activeRangePreset = 'custom';
+    let activeRangePreset = 'allTime';
     let selectedSessionFilter = '';
     let selectedMistakeFilter = '';
     let selectedArticleCategory = 'All';
@@ -2345,7 +2324,7 @@
         titleEl.textContent = 'KPJOURNAL — Entry Models';
         subEl.textContent = 'Playbook execution models, checklist adherence & linked LTF trade examples';
       } else {
-        titleEl.textContent = 'KPJOURNAL — Library';
+        titleEl.textContent = 'KPJOURNAL — Books';
         subEl.textContent = 'Bookshelf & page-folding reader for market mechanics, liquidity & edge notes';
       }
 
@@ -2410,23 +2389,9 @@
         const pageCount = Array.isArray(b.pages) ? b.pages.length : 0;
         const linkedModel = entryModels.find(m => m.id === b.linkedModelId);
         return `
-          <div class="book-shelf-card" role="button" tabindex="0" aria-label="Open book: ${escapeHtml(b.title)}" onclick="openBookReader('${escapeHtml(b.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBookReader('${escapeHtml(b.id)}')}">
-            <div class="book-cover-spine" aria-hidden="true"></div>
-            <div class="book-cover-pages-edge" aria-hidden="true"></div>
-            <div class="book-cover-inner">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/25 border border-indigo-300/35 text-indigo-100">${escapeHtml(b.category || 'Trading Psychology')}</span>
-                  <span class="text-[11px] font-bold text-slate-300">${pageCount} pg${pageCount === 1 ? '' : 's'}</span>
-                </div>
-                <h3 class="book-cover-title mb-2">${escapeHtml(b.title)}</h3>
-                <p class="text-xs text-slate-200/85 line-clamp-3 leading-relaxed">${escapeHtml(b.summary || '')}</p>
-              </div>
-              <div class="pt-3 border-t border-white/15 flex items-center justify-between gap-2">
-                <span class="text-[11px] text-slate-300/80 truncate">${linkedModel ? `Model: ${escapeHtml(linkedModel.name)}` : 'KPJOURNAL Edition'}</span>
-                <button type="button" class="btn-primary btn-sm" onclick="event.stopPropagation();openBookReader('${escapeHtml(b.id)}')">Open Book →</button>
-              </div>
-            </div>
+          <div class="book-tile" role="button" tabindex="0" aria-label="Open book: ${escapeHtml(b.title)}" onclick="openBookReader('${escapeHtml(b.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBookReader('${escapeHtml(b.id)}')}">
+            <div class="portrait-book">${b.cover?`<img src="${escapeHtml(b.cover)}" alt="${escapeHtml(b.title)} cover">`:`<div class="fallback-cover"><small>KPJOURNAL PRESS</small><h3>${escapeHtml(b.title)}</h3><span>${escapeHtml(b.category||'Trading')}</span></div>`}</div>
+            <div class="book-meta"><strong>${escapeHtml(b.title)}</strong><small>${pageCount} pages · ${reading.percent(b)}% read · ${Object.keys(reading.get(b.id).notes||{}).length} notes</small><div class="kp-progress"><span style="width:${reading.percent(b)}%"></span></div><div class="kp-row"><button class="btn-sm" onclick="event.stopPropagation();changeBookCover('${escapeHtml(b.id)}')">Edit cover</button><button class="btn-primary btn-sm" onclick="event.stopPropagation();openBookReader('${escapeHtml(b.id)}')">${reading.get(b.id).page!=null?'Continue':'Read'}</button></div></div>
           </div>
         `;
       }).join('');
@@ -2449,7 +2414,7 @@
           `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`
         ).join('');
       }
-      document.getElementById('newBookTitleInput').value = '';
+      document.getElementById('newBookTitleInput').value = ''; document.getElementById('newBookCover').value='';
       document.getElementById('newBookSummaryInput').value = '';
       document.getElementById('newBookModalBackdrop').classList.add('open');
     }
@@ -2480,6 +2445,7 @@
         pages: buildDefaultBookPages(title, summary, '', '')
       };
 
+      const coverFile=document.getElementById("newBookCover").files[0]; if(coverFile){try{book.cover=await kpImageFile(coverFile)}catch(e){return showToast(e.message,true)}}
       articles.unshift(book);
       saveStorage();
       await upsertSingleRecordToCloud('chart_articles', book);
@@ -2490,7 +2456,7 @@
 
     function openBookReader(bookId) {
       activeBookId = bookId;
-      activeSpreadIndex = 0;
+      activeSpreadIndex = Math.floor((reading.get(bookId).page||0)/(window.matchMedia('(max-width: 760px)').matches?1:2));
       bookEditMode = false;
       document.body.classList.add('reader-focus');
       renderLibraryDashboard();
@@ -2756,7 +2722,7 @@
 
       if (cardsGrid) {
         if (entryModels.length === 0) {
-          cardsGrid.innerHTML = `<div class="col-span-full text-center text-[var(--text-muted)] py-8">No entry models yet. Click <strong>+ Create Entry Model</strong> to build your first setup.</div>`;
+          cardsGrid.innerHTML = `<div class="col-span-full text-center text-[var(--text-muted)] py-8">No entry models yet. Click <strong>+ New Entry Model</strong> to build your first setup.</div>`;
         } else {
           cardsGrid.innerHTML = entryModels.map(m => {
             const mTrades = trades.filter(t => t.modelId === m.id);
@@ -2764,27 +2730,9 @@
             const mWr = mTrades.length > 0 ? Math.round((mWins / mTrades.length) * 100) : 0;
             const mPnl = mTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
             const checks = Array.isArray(m.checklist) ? m.checklist.filter(Boolean) : [];
-            return `
-              <div class="p-4 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-col justify-between gap-3">
-                <div>
-                  <div class="flex items-start justify-between gap-2 mb-1.5">
-                    <h3 class="text-base font-bold text-white">${escapeHtml(m.name)}</h3>
-                    <span class="font-bold text-sm ${mPnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(mPnl)}</span>
-                  </div>
-                  <div class="text-xs text-indigo-300 font-semibold mb-2">${escapeHtml(m.conditions || 'All market conditions')}</div>
-                  <p class="text-xs text-slate-300 mb-3">${escapeHtml(m.rules || '')}</p>
-                  ${checks.length > 0 ? `
-                    <div class="flex flex-wrap gap-1.5">
-                      ${checks.map(c => `<span class="tag-pill" style="padding:2px 8px; font-size:11px; cursor:default;">✓ ${escapeHtml(c)}</span>`).join('')}
-                    </div>
-                  ` : ''}
-                </div>
-                <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-400">
-                  <span>${mTrades.length} trades • ${mWr}% WR</span>
-                  <button type="button" class="btn-sm" onclick="openModelEditor('${escapeHtml(m.id)}')">Edit Model</button>
-                </div>
-              </div>
-            `;
+            const examples=Array.isArray(m.examples)?m.examples:[];
+            const chart=examples.find(x=>x.image&&/^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(x.image));
+            return `<article class="model-visual-card"><div class="model-visual-head"><span>ENTRY MODEL</span><h3>${escapeHtml(m.name)}</h3><p>${escapeHtml(m.conditions||'')}</p></div><div class="model-visual-chart">${chart?playImage(chart.image):'<div class="model-empty-chart">Add chart examples to build your visual playbook</div>'}${chart?`<span>${escapeHtml(chart.timeframe||'Chart')} · ${escapeHtml(chart.title||'Example')}</span>`:''}</div><div class="model-visual-body"><p>${escapeHtml(m.rules||'')}</p><div class="model-visual-flow">${[['Context',m.direction||m.objective],['Entry',m.entry],['Risk',m.stop||m.risk],['Target',m.target]].filter(x=>x[1]).map(x=>`<div><strong>${x[0]}</strong><p>${escapeHtml(x[1])}</p></div>`).join('')}</div><small>${examples.length} chart examples · ${checks.length} checklist rules · ${mTrades.length} trades</small><div class="model-visual-footer"><button class="btn-sm" onclick="openModelEditor('${escapeHtml(m.id)}')">Edit</button><button class="btn-primary btn-sm" onclick="openPlaybook('${escapeHtml(m.id)}',true)">View model</button></div></div></article>`;
           }).join('');
         }
       }
@@ -2923,67 +2871,16 @@
       }).join('');
     }
 
-    function openModelEditor(modelId = '') {
-      const m = entryModels.find(item => item.id === modelId) || null;
-      document.getElementById('mId').value = m ? m.id : '';
-      document.getElementById('modelEditorTitle').textContent = m ? 'Edit Entry Model' : 'New Entry Model';
-      document.getElementById('deleteModelBtn').style.display = m ? 'inline-flex' : 'none';
-
-      document.getElementById('mName').value = m ? (m.name || '') : '';
-      document.getElementById('mConditions').value = m ? (m.conditions || '') : '';
-      document.getElementById('mRules').value = m ? (m.rules || '') : '';
-      document.getElementById('mEntrySl').value = m ? (m.entrySl || '') : '';
-
-      const checks = (m && Array.isArray(m.checklist)) ? m.checklist : [];
-      document.getElementById('mCond1').value = checks[0] || '';
-      document.getElementById('mCond2').value = checks[1] || '';
-      document.getElementById('mCond3').value = checks[2] || '';
-      document.getElementById('mCond4').value = checks[3] || '';
-
-      document.getElementById('modelEditorBackdrop').classList.add('open');
-    }
-
-    function closeModelEditor() {
-      document.getElementById('modelEditorBackdrop').classList.remove('open');
-    }
-
-    async function saveModel() {
-      const id = (document.getElementById('mId').value || '').trim() || uid('model');
-      const name = (document.getElementById('mName').value || '').trim();
-      if (!name) {
-        showToast('Please enter an Entry Model name.', true);
-        return;
-      }
-
-      const checklist = [
-        document.getElementById('mCond1').value,
-        document.getElementById('mCond2').value,
-        document.getElementById('mCond3').value,
-        document.getElementById('mCond4').value
-      ].map(s => (s || '').trim()).filter(Boolean);
-
-      const record = {
-        id,
-        name,
-        conditions: (document.getElementById('mConditions').value || '').trim(),
-        rules: (document.getElementById('mRules').value || '').trim(),
-        entrySl: (document.getElementById('mEntrySl').value || '').trim(),
-        checklist
-      };
-
-      const idx = entryModels.findIndex(m => m.id === id);
-      if (idx >= 0) {
-        entryModels[idx] = record;
-      } else {
-        entryModels.push(record);
-      }
-
-      saveStorage();
-      await upsertSingleRecordToCloud('entry_models', record);
-      closeModelEditor();
-      renderAll();
-      showToast('Entry Model saved.');
-    }
+    const playFields=[['name','Model name'],['conditions','Ideal market conditions'],['markets','Markets / instruments to trade'],['avoidMarkets','Markets / conditions to avoid'],['sessions','Trading sessions and time windows'],['direction','Directional bias and market structure'],['objective','Price objective and liquidity'],['timeframes','Analysis and execution timeframes'],['rules','Core rules and setup formation'],['entrySl','Entry, stop-loss and target rules (original)'],['entry','Entry trigger'],['stop','Stop-loss and invalidation'],['target','Take-profit and trade management'],['risk','Risk limits and minimum R:R'],['avoid','No-trade conditions and exceptions'],['research','Research hypothesis and backtest evidence'],['practice','Practice, simulation and review'],['mindset','Discipline and psychological rules']];
+    let playDraft=null,playRead=false;
+    function openModelEditor(id=''){openPlaybook(id,false)}
+    function openPlaybook(id='',read=false){const m=entryModels.find(x=>x.id===id);playDraft=JSON.parse(JSON.stringify(m||{id:uid('model'),name:'',checklist:[],examples:[]}));playDraft.examples=Array.isArray(playDraft.examples)?playDraft.examples:[];playDraft.checklist=Array.isArray(playDraft.checklist)?playDraft.checklist:[];playRead=read;document.getElementById('mId').value=m?m.id:'';document.getElementById('deleteModelBtn').style.display=m&&!read?'inline-flex':'none';document.getElementById('modelEditorTitle').textContent=read?playDraft.name:(m?'Edit Entry Model':'New Entry Model');renderPlaybook();document.getElementById('modelEditorBackdrop').classList.add('open');document.querySelector('#modelEditorBackdrop .modal-panel').scrollTop=0;}
+    function playCapture(){if(playRead)return;document.querySelectorAll('[data-play-field]').forEach(e=>playDraft[e.dataset.playField]=e.value);playDraft.checklist=document.getElementById('playChecks').value.split(/\n/).map(x=>x.trim()).filter(Boolean);document.querySelectorAll('[data-example]').forEach(e=>{const [i,k]=e.dataset.example.split(':');playDraft.examples[i][k]=e.value})}
+    function playImage(v){return /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(v||'')?`<img src="${escapeHtml(v)}" alt="Chart example" loading="lazy">`:''}
+    function renderPlaybook(){let d=playDraft,r=playRead;let groups=[['Market selection and context',playFields.slice(0,8)],['Setup and execution',playFields.slice(8,16)],['Development and discipline',playFields.slice(16)]];document.getElementById('playbookBody').innerHTML=groups.map(([title,fields])=>`<section class="play-block"><h3>${title}</h3><div class="play-grid">${fields.filter(([k])=>!r||d[k]).map(([k,l])=>`<div><label>${l}</label>${r?`<div class="play-read">${escapeHtml(d[k]||'Not specified')}</div>`:k==='name'?`<input data-play-field="${k}" value="${escapeHtml(d[k]||'')}">`:`<textarea data-play-field="${k}">${escapeHtml(d[k]||'')}</textarea>`}</div>`).join('')}</div></section>`).join('')+`<section class="play-block"><h3>Execution checklist</h3>${r?d.checklist.map(x=>`<p>✓ ${escapeHtml(x)}</p>`).join('')||'No conditions defined':`<label>One condition per line — add as many as needed</label><textarea id="playChecks">${escapeHtml(d.checklist.join('\n'))}</textarea>`}</section><section class="play-block"><h3>Multi-timeframe chart examples</h3>${d.examples.map((x,i)=>`<div class="play-chart">${r?`<h3>${escapeHtml(x.timeframe||'Chart')} · ${escapeHtml(x.title||'Example')}</h3>${playImage(x.image)}<div class="play-read">${escapeHtml(x.notes||'')}</div>`:`<div class="play-grid"><label>Timeframe<input data-example="${i}:timeframe" placeholder="Daily / 4H / 1H / 15m / 5m / 1m" value="${escapeHtml(x.timeframe||'')}"></label><label>Example title / valid or invalid<input data-example="${i}:title" value="${escapeHtml(x.title||'')}"></label></div><label>Chart image URL<input data-example="${i}:image" value="${escapeHtml(x.image||'')}"></label><label>Or upload chart<input type="file" accept="image/png,image/jpeg,image/webp" onchange="playUpload(${i},this)"></label>${playImage(x.image)}<label>Chart explanation and reasoning<textarea data-example="${i}:notes">${escapeHtml(x.notes||'')}</textarea></label><button class="btn-sm" onclick="playCapture();playDraft.examples.splice(${i},1);renderPlaybook()">Remove chart</button>`}</div>`).join('')}${r?'':`<button class="btn-primary btn-sm" onclick="playCapture();playDraft.examples.push({timeframe:'',title:'',image:'',notes:''});renderPlaybook()">+ Add chart example</button>`}</section><div class="play-actions play-sticky"><button class="btn-sm" onclick="closeModelEditor()">${r?'Close':'Cancel'}</button>${r?`<button class="btn-primary btn-sm" onclick="openModelEditor(document.getElementById('mId').value)">Edit model</button>`:`<button class="btn-primary btn-sm" onclick="saveModel()">Save model</button>`}</div>`;}
+    function playUpload(i,input){const f=input.files[0];if(!f)return;if(f.size>8*1024*1024)return showToast('Choose an image under 8 MB.',true);playCapture();const draft=playDraft;const example=draft.examples[i];const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{if(playDraft!==draft||!draft.examples.includes(example))return;playCapture();const canvas=document.createElement('canvas');const scale=Math.min(1,1400/img.width,1000/img.height);canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);example.image=canvas.toDataURL('image/jpeg',0.78);renderPlaybook()};img.src=reader.result};reader.readAsDataURL(f)}
+    function closeModelEditor(){document.getElementById('modelEditorBackdrop').classList.remove('open')}
+    async function saveModel(){playCapture();const record=playDraft;record.name=record.name.trim();if(!record.name)return showToast('Enter a model name.',true);const idx=entryModels.findIndex(m=>m.id===record.id);if(idx>=0)entryModels[idx]=record;else entryModels.push(record);saveStorage();await upsertSingleRecordToCloud('entry_models',record);closeModelEditor();renderAll();showToast('Entry Model saved.');}
 
     async function deleteModel() {
       const id = (document.getElementById('mId').value || '').trim();
@@ -3304,19 +3201,19 @@
         const tags = Array.isArray(t.tags) ? t.tags : [];
         return `
           <tr>
-            <td class="whitespace-nowrap">${escapeHtml(t.date || '')}</td>
-            <td class="font-bold text-white">${escapeHtml(t.pair || '—')}</td>
-            <td><span class="font-bold ${t.direction === 'LONG' ? 'pos-text' : 'neg-text'}">${escapeHtml(t.direction || '')}</span></td>
-            <td>${escapeHtml(t.session || '—')}</td>
-            <td>${escapeHtml(model ? model.name : '—')}</td>
-            <td>${escapeHtml(t.rr || '—')}</td>
-            <td class="font-bold whitespace-nowrap ${pnl > 0 ? 'pos-text' : pnl < 0 ? 'neg-text' : 'be-text'}">${formatCurrency(pnl)}</td>
-            <td>
+            <td data-label="Date" class="whitespace-nowrap">${escapeHtml(t.date || '')}</td>
+            <td data-label="Pair" class="font-bold text-white">${escapeHtml(t.pair || '—')}</td>
+            <td data-label="Side"><span class="font-bold ${t.direction === 'LONG' ? 'pos-text' : 'neg-text'}">${escapeHtml(t.direction || '')}</span></td>
+            <td data-label="Session">${escapeHtml(t.session || '—')}</td>
+            <td data-label="Entry model">${escapeHtml(model ? model.name : '—')}</td>
+            <td data-label="R:R">${escapeHtml(t.rr || '—')}</td>
+            <td data-label="PnL" class="font-bold whitespace-nowrap ${pnl > 0 ? 'pos-text' : pnl < 0 ? 'neg-text' : 'be-text'}">${formatCurrency(pnl)}</td>
+            <td data-label="Tags">
               <div class="flex flex-wrap gap-1">
                 ${tags.map(tg => `<span class="tag-pill ${tg === 'A+ Execution' ? 'active-aplus' : 'active-mistake'}" style="padding:2px 8px; font-size:11px; cursor:default;">${escapeHtml(tg)}</span>`).join('')}
               </div>
             </td>
-            <td class="whitespace-nowrap">
+            <td data-label="Actions" class="whitespace-nowrap">
               <button type="button" class="btn-sm" onclick="openTradeReviewModal('${escapeHtml(t.id)}')">Review</button>
               <button type="button" class="btn-sm" onclick="openTradeModal('${escapeHtml(t.id)}')">Edit</button>
               <button type="button" class="btn-sm" title="Clone trade for today" onclick="cloneTradeForToday('${escapeHtml(t.id)}')">⎘</button>
@@ -4661,12 +4558,12 @@
     registerStandalonePwa();
     initSupabaseClient();
     startNewsCountdownTicker();
-    fetchLiveEconomicNews(false);
+    // Live calendar initialized below.
     renderAll();
   </script>
 <script>
 (()=>{
-const names={overview:'Overview',performance:'Performance',lab:'Model Lab',academy:'Academy',simulator:'Simulator',mindset:'Mindset',markets:'Markets',tools:'Tools',community:'Community'};
+const names={overview:'Overview',performance:'Performance',lab:'Model Lab',academy:'Courses',simulator:'Simulator',mindset:'Mindset',markets:'Markets',tools:'Tools',community:'Community'};
 const el=document.getElementById('kpExtra'), esc=escapeHtml;
 const key=()=> 'kp_extension_v1_'+(sbUser?.id||'local');
 let state={},loaded='',view='path',ci=0,li=0,exam=false;
@@ -4678,16 +4575,55 @@ const card=(title,body)=>`<div class="kp-card"><h2>${esc(title)}</h2>${body}</di
 const btn=(text,action,disabled=false)=>`<button class="btn-primary btn-sm" onclick="${action}" ${disabled?'disabled':''}>${text}</button>`;
 function progress(i){return state.progress[i]??={done:[],passed:false};}
 function unlocked(i){return i===0||progress(i-1).passed;}
-function academy(){let c=state.courses[ci],p=progress(ci);if(view==='editor'){el.innerHTML=card('Local course builder',`<p class="kp-muted">Starter content is draft. Edit JSON to add full lessons, video URLs, chart URLs and question banks. Publishing here is local only.</p><textarea id="kpCourseJson" rows="20">${esc(JSON.stringify(state.courses,null,2))}</textarea>${btn('Save curriculum','kp.saveCourses()')} ${btn('Back','kp.path()')}`);return}if(view==='certificate'&&p.passed){el.innerHTML=card('Certificate',`<div class="kp-cert"><h2>KPJOURNAL ACADEMY</h2><p style="letter-spacing:3px;color:#94783d">CERTIFICATE OF ACHIEVEMENT</p><p>This certifies that</p><h2>${esc(p.name)}</h2><p>has successfully completed the prescribed curriculum and passed the required assessments in</p><h2>${esc(c.title)}</h2><p>Final assessment: ${p.score}% · ${p.score>=95?"High Distinction":p.score>=90?"Distinction":"Pass"}</p><div class="kp-row"><div>${state.signature?`<img src="${esc(state.signature)}" alt="Uploaded signature">`:'________________'}<p>Authorised instructor</p><small>KPJOURNAL Academy</small></div><div style="border:5px double #94783d;border-radius:50%;background:#e5d4a5;color:#172b45;width:95px;height:95px;display:grid;place-content:center;font-size:12px;font-weight:bold">✦<br>ACADEMY<br>SEAL</div><div><strong>${esc(p.date)}</strong><hr><p>Date of issuance</p></div></div><p>Record ID: ${esc(p.id)}</p><small>Local educational completion record · Not independently verified or accredited</small></div><div class="kp-row">${btn('Print / Save PDF','window.print()')} ${btn('Back','kp.path()')}</div>`);return}if(view==='lesson'&&unlocked(ci)&&!c.draft){let l=c.lessons[li];if(!l||li>p.done.length){view='path';return academy()}el.innerHTML=card(c.title,`<p class="kp-muted">Lesson ${li+1} of ${c.lessons.length}</p><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p>${l.video&&/^https?:\/\//i.test(l.video)?`<video id="kpVideo" controls playsinline style="width:100%;max-height:450px" src="${esc(l.video)}"></video>`:''}${l.chart&&/^https?:\/\//i.test(l.chart)?`<img style="max-width:100%" src="${esc(l.chart)}" alt="Lesson chart">`:''}<label>Personal notes<textarea id="kpNote" onchange="kp.note(this.value)">${esc(state.notes[ci+'-'+li]||'')}</textarea></label><label class="kp-choice"><input id="kpRead" type="checkbox">I completed the lesson and reviewed its examples.</label><h3>${esc(l.question)}</h3>${choices(l,'lesson')}${btn('Submit lesson quiz','kp.finishLesson()')} ${btn('Back','kp.path()')}`);let v=document.getElementById('kpVideo');if(v){let furthest=0;v.addEventListener('timeupdate',()=>{if(!v.seeking)furthest=Math.max(furthest,v.currentTime)});v.addEventListener('seeking',()=>{if(v.currentTime>furthest+1)v.currentTime=furthest});}return}if(view==='exam'&&p.done.length===c.lessons.length&&!c.draft){let bank=c.exam?.length?c.exam:c.lessons;el.innerHTML=card('Final examination — '+c.title,`<p>Passing score: 85%. ${bank.length} questions.</p><label>Certificate name<input id="kpName" required></label>${bank.map((q,i)=>`<h3>${i+1}. ${esc(q.question)}</h3>${choices(q,'exam'+i)}`).join('')}${btn('Submit final examination','kp.finishExam()')} ${btn('Back','kp.path()')}`);return}view='path';el.innerHTML=card('Academy',`<p class="kp-muted">Sequential learning · quizzes · final assessments · certificates</p><div class="kp-row">${btn('Local course builder','kp.editor()')}<label>Instructor signature <input type="file" accept="image/png,image/jpeg" onchange="kp.signature(this)"></label></div>`)+`<div class="kp-grid">${state.courses.map((c,i)=>{let p=progress(i),u=unlocked(i);return card((i+1)+'. '+c.title,`<p class="kp-muted">${c.draft?'Draft — author content before publishing':p.passed?'Completed':u?'Available':'Locked'}</p><div class="kp-progress"><span style="width:${100*p.done.length/Math.max(1,c.lessons.length)}%"></span></div><p>${p.done.length}/${c.lessons.length} lessons</p>${c.lessons.map((l,j)=>btn(esc(l.title),'kp.lesson('+i+','+j+')',c.draft||!u||j>p.done.length)).join(' ')}<div class="kp-row">${btn('Final exam','kp.exam('+i+')',c.draft||!u||p.done.length!==c.lessons.length)}${btn('Certificate','kp.cert('+i+')',!p.passed)}</div>`) }).join('')}</div>`;}
+function academy(){let c=state.courses[ci],p=progress(ci);if(view==='detail'&&c){return courseDetail(c,p)}if(view==='editor'){return courseBuilder()}if(view==='certificate'&&p.passed){el.innerHTML=card('Certificate',`<div class="kp-back">${btn("← Back to course","kp.openCourse("+ci+")")}</div><div class="kp-cert"><h2>KPJOURNAL ACADEMY</h2><p style="letter-spacing:3px;color:#94783d">CERTIFICATE OF ACHIEVEMENT</p><p>This certifies that</p><h2>${esc(p.name)}</h2><p>has successfully completed the prescribed curriculum and passed the required assessments in</p><h2>${esc(c.title)}</h2><p>Final assessment: ${p.score}% · ${p.score>=95?"High Distinction":p.score>=90?"Distinction":"Pass"}</p><div class="kp-row"><div>${state.signature?`<img src="${esc(state.signature)}" alt="Uploaded signature">`:'________________'}<p>Authorised instructor</p><small>KPJOURNAL Academy</small></div><div style="border:5px double #94783d;border-radius:50%;background:#e5d4a5;color:#172b45;width:95px;height:95px;display:grid;place-content:center;font-size:12px;font-weight:bold">✦<br>ACADEMY<br>SEAL</div><div><strong>${esc(p.date)}</strong><hr><p>Date of issuance</p></div></div><p>Record ID: ${esc(p.id)}</p><small>Local educational completion record · Not independently verified or accredited</small></div><div class="kp-row">${btn('Print / Save PDF','window.print()')} ${btn('Back','kp.path()')}</div>`);return}if(view==='lesson'&&unlocked(ci)&&!c.draft){let l=c.lessons[li];if(!l||li>p.done.length){view='path';return academy()}el.innerHTML=card(c.title,`<div class="kp-back">${btn("← Back to course","kp.openCourse("+ci+")")}</div><p class="kp-muted">Lesson ${li+1} of ${c.lessons.length}</p><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p>${l.video&&/^https?:\/\//i.test(l.video)?`<video id="kpVideo" controls playsinline style="width:100%;max-height:450px" src="${esc(l.video)}"></video>`:''}${l.chart&&/^https?:\/\//i.test(l.chart)?`<img style="max-width:100%" src="${esc(l.chart)}" alt="Lesson chart">`:''}<label>Personal notes<textarea id="kpNote" onchange="kp.note(this.value)">${esc(state.notes[ci+'-'+li]||'')}</textarea></label><label class="kp-choice"><input id="kpRead" type="checkbox">I completed the lesson and reviewed its examples.</label><h3>${esc(l.question)}</h3>${choices(l,'lesson')}${btn('Submit lesson quiz','kp.finishLesson()')} ${btn('Back','kp.path()')}`);let v=document.getElementById('kpVideo');if(v){let furthest=0;v.addEventListener('timeupdate',()=>{if(!v.seeking)furthest=Math.max(furthest,v.currentTime)});v.addEventListener('seeking',()=>{if(v.currentTime>furthest+1)v.currentTime=furthest});}return}if(view==='exam'&&p.done.length===c.lessons.length&&!c.draft){let bank=c.exam?.length?c.exam:c.lessons;el.innerHTML=card('Final examination — '+c.title,`<div class="kp-back">${btn("← Back to course","kp.openCourse("+ci+")")}</div><p>Passing score: 85%. ${bank.length} questions.</p><label>Certificate name<input id="kpName" required></label>${bank.map((q,i)=>`<h3>${i+1}. ${esc(q.question)}</h3>${choices(q,'exam'+i)}`).join('')}${btn('Submit final examination','kp.finishExam()')} ${btn('Back','kp.path()')}`);return}view='path';el.innerHTML=`<div class="section-action">${btn('+ New course','kp.editCourse(-1)')} ${btn('Manage courses','kp.editor()')}</div><div class="course-catalog">${state.courses.map((c,i)=>{let p=progress(i);return `<article class="course-tile"><div class="course-thumb">${c.thumbnail?`<img src="${esc(c.thumbnail)}" alt="Course thumbnail">`:`<div class="course-art"><small>KPJOURNAL ACADEMY</small><strong>${esc(c.title)}</strong><span>TRADING EDUCATION</span></div>`}</div><div class="course-info"><small>${esc(c.level||'Course')} · ${c.lessons.length} lessons</small><h3>${esc(c.title)}</h3><p>${esc(c.description||'')}</p><div class="kp-progress"><span style="width:${100*p.done.length/Math.max(1,c.lessons.length)}%"></span></div><small>${c.draft?'Draft':p.passed?'Completed':unlocked(i)?p.done.length+' lessons completed':'Locked — complete previous course'}</small><div class="kp-row">${btn(c.draft?'Edit draft':p.passed?'View course':'Open course',c.draft?'kp.editCourse('+i+')':'kp.openCourse('+i+')',!c.draft&&!unlocked(i))}</div></div></article>`}).join('')}</div>`;}
+
 function choices(q,n){return q.options.map((o,i)=>`<label class="kp-choice"><input type="radio" name="${n}" value="${i}">${esc(o)}</label>`).join('')}
 function recordPage(k,title,fields){let rows=state.records[k]||[];el.innerHTML=card(title,fields.map(f=>`<label>${esc(f)}<textarea data-kp-field="${esc(f)}" rows="2"></textarea></label>`).join('')+btn('Save record',`kp.record('${k}')`))+rows.map((r,i)=>card(r.date,Object.entries(r.values).map(([a,b])=>`<h3>${esc(a)}</h3><p style="white-space:pre-wrap">${esc(b)}</p>`).join('')+btn('Delete',`kp.remove('${k}',${i})`))).join('')}
 function render(k){load();if(k==='academy')return academy();if(k==='overview'||k==='performance'){let n=trades.length,w=trades.filter(t=>Number(t.pnl)>0),loss=trades.filter(t=>Number(t.pnl)<0),sum=trades.reduce((a,t)=>a+Number(t.pnl||0),0);el.innerHTML=`<div class="kp-grid">${[['Trades',n],['Net P&L','$'+sum.toFixed(2)],['Win rate',n?(100*w.length/n).toFixed(1)+'%':'—'],['Profit factor',loss.length?(w.reduce((a,t)=>a+Number(t.pnl),0)/-loss.reduce((a,t)=>a+Number(t.pnl),0)).toFixed(2):'—']].map(([a,b])=>card(a,`<h2>${b}</h2>`)).join('')}</div>`+card('Trading workspace',btn('Open journal',"switchSection('trades')")+' '+btn('Continue learning',"switchSection('academy')"));return}if(k==='markets'){el.innerHTML=card('Economic calendar',btn('Refresh feed','fetchLiveEconomicNews(true)')+' '+btn('Manage events','openNewsModal()')+`<p class="kp-muted">Existing USD high-impact feed · times in IST · actual releases not supplied.</p>${scheduledNews.slice().sort((a,b)=>(a.date+a.timeIst).localeCompare(b.date+b.timeIst)).map(e=>`<p>${esc(e.date)} ${esc(e.timeIst)} · ${esc(e.currency)} · ${esc(e.title)} · Forecast ${esc(e.forecast||'—')} · Previous ${esc(e.previous||'—')}</p>`).join('')}`);return}if(k==='tools'){el.innerHTML=card('Position size calculator','<p class="kp-muted">Use broker-specific contract value per unit of price movement per lot, expressed in account currency.</p>'+['Account balance','Risk %','Stop distance','Value per price unit per lot'].map((x,i)=>`<label>${x}<input id="kpCalc${i}" type="number" min="0" step="any"></label>`).join('')+btn('Calculate','kp.calc()')+'<h3 id="kpResult"></h3>');return}if(k==='lab')return recordPage(k,'Strategy research',['Model name','Hypothesis','Rules and invalidation','Backtest sample and results','Forward test and conclusions']);if(k==='mindset')return recordPage(k,'Discipline journal',['Mental readiness','Rule adherence','Mistakes and triggers','Improvement action']);if(k==='simulator')return recordPage(k,'Manual practice journal — no live replay',['Instrument and historical date','Market context','Simulated entry / stop / target','Outcome and review']);if(k==='community')return recordPage(k,'Private mentorship notes — local only',['Question for instructor','Chart context','Feedback notes']);}
-window.kp={path(){view='path';academy()},editor(){view='editor';academy()},saveCourses(){try{let a=JSON.parse(document.getElementById('kpCourseJson').value);if(!Array.isArray(a)||!a.length||a.some(c=>!c.title||!Array.isArray(c.lessons)||!c.lessons.length||[...c.lessons,...(c.exam||[])].some(q=>!q.question||!Array.isArray(q.options)||q.options.length<2||!Number.isInteger(q.correct)||q.correct<0||q.correct>=q.options.length)))throw Error();if(!confirm('Save curriculum? Existing course progress will reset.'))return;state.courses=a;state.progress={};save();this.path()}catch{showToast('Invalid course JSON or question configuration.',true)}},lesson(i,j){ci=i;li=j;view='lesson';academy()},exam(i){ci=i;view='exam';academy()},cert(i){ci=i;view='certificate';academy()},note(v){state.notes[ci+'-'+li]=v;save()},signature(input){let f=input.files[0];if(!f||f.size>500000)return showToast('Use a PNG/JPEG under 500 KB.',true);let r=new FileReader();r.onload=()=>{state.signature=r.result;save()};r.readAsDataURL(f)},finishLesson(){let c=state.courses[ci],p=progress(ci),l=c.lessons[li],v=document.getElementById('kpVideo');if(!unlocked(ci)||c.draft||li>p.done.length||!document.getElementById('kpRead').checked||(v&&!v.ended))return showToast('Complete the required lesson first.',true);if(Number(document.querySelector('input[name=lesson]:checked')?.value)!==l.correct)return showToast('Review the lesson and retry.',true);if(!p.done.includes(li))p.done.push(li);save();this.path()},finishExam(){let c=state.courses[ci],p=progress(ci),bank=c.exam?.length?c.exam:c.lessons,name=document.getElementById('kpName').value.trim();if(!name||c.draft||!unlocked(ci)||p.done.length!==c.lessons.length||bank.some((q,i)=>!document.querySelector(`input[name=exam${i}]:checked`)))return showToast('Complete all fields and requirements.',true);let score=100*bank.filter((q,i)=>Number(document.querySelector(`input[name=exam${i}]:checked`).value)===q.correct).length/bank.length;if(score<85)return showToast('Score '+score.toFixed(0)+'%. Revise and retry.',true);Object.assign(p,{passed:true,name,score:Math.round(score),date:new Date().toLocaleDateString(),id:uid('KPJ')});save();this.cert(ci)},record(k){let values={};document.querySelectorAll('[data-kp-field]').forEach(e=>values[e.dataset.kpField]=e.value);(state.records[k]??=[]).unshift({date:new Date().toLocaleString(),values});save();render(k)},remove(k,i){if(confirm('Delete record?')){state.records[k].splice(i,1);save();render(k)}},calc(){let [b,r,d,v]=[0,1,2,3].map(i=>Number(document.getElementById('kpCalc'+i).value));document.getElementById('kpResult').textContent=b>0&&r>0&&r<=100&&d>0&&v>0?'Raw lots: '+(b*r/100/d/v).toFixed(6)+' · round down to broker lot step':'Enter valid positive values.'}};
-const oldSwitch=switchSection;switchSection=function(k){if(!names[k]){el.style.display='none';document.querySelectorAll('.kp-nav').forEach(b=>b.classList.remove('active'));oldSwitch(k);return}oldSwitch(k);el.style.display='block';document.querySelectorAll('.kp-nav').forEach(b=>b.classList.toggle('active',b.dataset.kp===k));document.getElementById('topPageTitle').textContent='KPJOURNAL — '+names[k];document.getElementById('topPageSubtitle').textContent='Evidence Creates Edge.';render(k)};
-const oldRender=renderAll;renderAll=function(){oldRender();if(names[activeSection])render(activeSection)};
+window.kp={path(){view='path';academy()},editor(){view='editor';academy()},saveCourses(){try{let a=JSON.parse(document.getElementById('kpCourseJson').value);if(!Array.isArray(a)||!a.length||a.some(c=>!c.title||!Array.isArray(c.lessons)||!c.lessons.length||[...c.lessons,...(c.exam||[])].some(q=>!q.question||!Array.isArray(q.options)||q.options.length<2||!Number.isInteger(q.correct)||q.correct<0||q.correct>=q.options.length)))throw Error();if(!confirm('Save curriculum? Existing course progress will reset.'))return;state.courses=a;state.progress={};save();this.path()}catch{showToast('Invalid course JSON or question configuration.',true)}},lesson(i,j){ci=i;li=j;view='lesson';academy()},exam(i){ci=i;view='exam';academy()},cert(i){ci=i;view='certificate';academy()},note(v){state.notes[ci+'-'+li]=v;save()},signature(input){let f=input.files[0];if(!f||f.size>500000)return showToast('Use a PNG/JPEG under 500 KB.',true);let r=new FileReader();r.onload=()=>{state.signature=r.result;save()};r.readAsDataURL(f)},finishLesson(){let c=state.courses[ci],p=progress(ci),l=c.lessons[li],v=document.getElementById('kpVideo');if(!unlocked(ci)||c.draft||li>p.done.length||!document.getElementById('kpRead').checked||(v&&!v.ended))return showToast('Complete the required lesson first.',true);if(Number(document.querySelector('input[name=lesson]:checked')?.value)!==l.correct)return showToast('Review the lesson and retry.',true);if(!p.done.includes(li))p.done.push(li);save();this.openCourse(ci)},finishExam(){let c=state.courses[ci],p=progress(ci),bank=c.exam?.length?c.exam:c.lessons,name=document.getElementById('kpName').value.trim();if(!name||c.draft||!unlocked(ci)||p.done.length!==c.lessons.length||bank.some((q,i)=>!document.querySelector(`input[name=exam${i}]:checked`)))return showToast('Complete all fields and requirements.',true);let score=100*bank.filter((q,i)=>Number(document.querySelector(`input[name=exam${i}]:checked`).value)===q.correct).length/bank.length;if(score<85)return showToast('Score '+score.toFixed(0)+'%. Revise and retry.',true);Object.assign(p,{passed:true,name,score:Math.round(score),date:new Date().toLocaleDateString(),id:uid('KPJ')});save();this.cert(ci)},record(k){let values={};document.querySelectorAll('[data-kp-field]').forEach(e=>values[e.dataset.kpField]=e.value);(state.records[k]??=[]).unshift({date:new Date().toLocaleString(),values});save();render(k)},remove(k,i){if(confirm('Delete record?')){state.records[k].splice(i,1);save();render(k)}},calc(){let [b,r,d,v]=[0,1,2,3].map(i=>Number(document.getElementById('kpCalc'+i).value));document.getElementById('kpResult').textContent=b>0&&r>0&&r<=100&&d>0&&v>0?'Raw lots: '+(b*r/100/d/v).toFixed(6)+' · round down to broker lot step':'Enter valid positive values.'}};
+function modelWorkspace(){let host=document.getElementById('modelDevelopment');if(!host){host=document.createElement('div');host.id='modelDevelopment';document.getElementById('modelsSection').append(host)}load();if(host.dataset.account===key())return;host.dataset.account=key();host.innerHTML=['lab','simulator','mindset'].map((k,i)=>card(['Strategy research','Practice and backtesting','Trading discipline'][i],`<form onsubmit="event.preventDefault();kp.saveDevelopment('${k}',this)">${[['Model name','Hypothesis and rules','Backtest results','Forward test conclusions'],['Instrument and date','Market context','Entry, stop and target','Outcome and review'],['Mental readiness','Rule adherence','Mistakes and triggers','Improvement action']][i].map(f=>`<label>${f}<textarea name="${f}" rows="2"></textarea></label>`).join('')}<button class="btn-primary btn-sm">Save record</button></form><div id="dev-${k}"></div>`)).join('');['lab','simulator','mindset'].forEach(devRows)}
+function devRows(k){document.getElementById('dev-'+k).innerHTML=(state.records[k]||[]).map((r,i)=>`<details><summary>${esc(r.date)}</summary>${Object.entries(r.values).map(([a,b])=>`<p><strong>${esc(a)}</strong> — ${esc(b)}</p>`).join('')}${btn('Delete',`kp.deleteDevelopment('${k}',${i})`)}</details>`).join('')}
+kp.saveDevelopment=(k,f)=>{load();let values=Object.fromEntries(new FormData(f));if(!Object.values(values).some(v=>v.trim()))return;(state.records[k]??=[]).unshift({date:new Date().toLocaleString(),values});save();f.reset();devRows(k)};kp.deleteDevelopment=(k,i)=>{if(confirm('Delete record?')){state.records[k].splice(i,1);save();devRows(k)}};
+let draftCourse=null,editIndex=-1;
+const blankQuestion=()=>({question:'',options:['','','',''],correct:0});
+const blankLesson=()=>({title:'',text:'',video:'',chart:'',...blankQuestion()});
+function courseBuilder(){el.innerHTML=card('Course studio',`<label>Instructor signature<input type="file" accept="image/png,image/jpeg" onchange="kp.signature(this)"></label><p class="kp-muted">Create and edit courses without code. Changes are saved on this device only.</p>${btn('+ New course','kp.editCourse(-1)')} ${btn('Back to courses','kp.path()')}<div class="kp-stack">${state.courses.map((c,i)=>`<div class="kp-row"><strong>${esc(c.title)}</strong><span>${c.draft?'Draft':'Published locally'}</span>${btn('Edit','kp.editCourse('+i+')')}</div>`).join('')}</div>`)}
+function questionFields(q,path){return `<label>Question<input data-path="${path}.question" value="${esc(q.question)}"></label>${q.options.map((o,i)=>`<label>Option ${i+1}<input data-path="${path}.options.${i}" value="${esc(o)}"></label>`).join('')}<label>Correct answer<select data-path="${path}.correct">${q.options.map((o,i)=>`<option value="${i}" ${i===q.correct?'selected':''}>Option ${i+1}</option>`).join('')}</select></label>`}
+function capture(){el.querySelectorAll('[data-path]').forEach(e=>{let p=e.dataset.path.split('.'),last=p.pop(),o=p.reduce((a,k)=>a[k],draftCourse);o[last]=last==='correct'?Number(e.value):e.value})}
+function studio(){el.innerHTML=card('Edit course',`<div class="kp-back">${btn('← Back','kp.backStudio()')}</div><label>Course thumbnail<input type="file" accept="image/png,image/jpeg,image/webp" onchange="kp.thumbnail(this)"></label>${draftCourse.thumbnail?`<img class="studio-preview" src="${esc(draftCourse.thumbnail)}" alt="Thumbnail preview">`:''}<label>Description<textarea data-path="description">${esc(draftCourse.description||'')}</textarea></label><label>Difficulty<input data-path="level" value="${esc(draftCourse.level||'')}"></label><label>Course title<input data-path="title" value="${esc(draftCourse.title)}"></label><h3>Lessons</h3>${draftCourse.lessons.map((l,i)=>`<div class="kp-card"><h3>Lesson ${i+1}</h3>${['title','text','video','chart'].map(k=>`<label>${({title:'Lesson title',text:'Written lesson',video:'Direct video URL (optional)',chart:'Chart image URL (optional)'})[k]}<textarea rows="${k==='text'?6:1}" data-path="lessons.${i}.${k}">${esc(l[k]||'')}</textarea></label>`).join('')}${questionFields(l,'lessons.'+i)}${btn('Remove lesson','kp.dropItem(0,'+i+')')}</div>`).join('')}${btn('+ Add lesson','kp.addItem(0)')}<h3>Final examination</h3>${draftCourse.exam.map((q,i)=>`<div class="kp-card"><h3>Question ${i+1}</h3>${questionFields(q,'exam.'+i)}${btn('Remove question','kp.dropItem(1,'+i+')')}</div>`).join('')}${btn('+ Add exam question','kp.addItem(1)')}<div class="kp-row">${btn('Save draft','kp.commitCourse(true)')}${btn('Publish locally','kp.commitCourse(false)')}${btn('Cancel','kp.editor()')}</div>`)}
+kp.backStudio=()=>{if(confirm("Leave the editor? Unsaved changes will be discarded."))kp.editor()};kp.editCourse=i=>{editIndex=i;draftCourse=i<0?{title:'',lessons:[blankLesson()],exam:[blankQuestion()],draft:true}:JSON.parse(JSON.stringify(state.courses[i]));draftCourse.exam??=[];studio()};kp.addItem=k=>{capture();(k?draftCourse.exam:draftCourse.lessons).push(k?blankQuestion():blankLesson());studio()};kp.dropItem=(k,i)=>{capture();(k?draftCourse.exam:draftCourse.lessons).splice(i,1);studio()};kp.commitCourse=d=>{capture();let c=draftCourse;if(!c.title.trim())return showToast('Enter a course title.',true);if(!d&&(!c.lessons.length||!c.exam.length||c.lessons.some(l=>!l.title.trim()||!l.text.trim())||[...c.lessons,...c.exam].some(q=>!q.question.trim()||q.options.some(o=>!o.trim()))))return showToast('Complete lessons and all assessment questions before publishing.',true);if(editIndex>=0&&state.progress[editIndex]?.done?.length&&!confirm('Editing this course resets its progress and subsequent course progress. Continue?'))return;c.draft=d;if(editIndex<0)state.courses.push(c);else{state.courses[editIndex]=c;for(let i=editIndex;i<state.courses.length;i++)delete state.progress[i]}save();kp.editor()};
+
+function courseDetail(c,p){el.innerHTML=card(c.title,`<div class="kp-row">${btn('Back to courses','kp.path()')}${btn('Edit course','kp.editCourse('+ci+')')}</div><p>${esc(c.description||'')}</p><h3>Curriculum</h3>${c.lessons.map((l,j)=>`<div class="lesson-line"><div><small>LESSON ${j+1} · ${p.done.includes(j)?'Completed':j>p.done.length?'Locked':'Ready'}</small><h3>${esc(l.title)}</h3><small>${l.video?'Video · ':''}Written lesson · Quiz</small></div>${btn(p.done.includes(j)?'Review':'Start lesson','kp.lesson('+ci+','+j+')',c.draft||!unlocked(ci)||j>p.done.length)}</div>`).join('')}<div class="lesson-line"><div><h3>Final examination</h3><small>${(c.exam||[]).length} questions · 85% passing score</small></div>${btn('Start exam','kp.exam('+ci+')',c.draft||!unlocked(ci)||p.done.length!==c.lessons.length)}</div>${btn('View certificate','kp.cert('+ci+')',!p.passed)}`)}
+kp.openCourse=i=>{ci=i;view='detail';academy()};kp.thumbnail=async input=>{let f=input.files[0];if(!f)return;capture();let d=draftCourse;try{let image=await kpImageFile(f);if(d===draftCourse){capture();d.thumbnail=image;studio()}}catch(e){showToast(e.message,true)}};
+
+const oldSwitch=switchSection;switchSection=function(k){document.getElementById('highImpactNewsStrip').hidden=k!=='trades';if(!names[k]){el.style.display='none';document.querySelectorAll('.kp-nav').forEach(b=>b.classList.remove('active'));oldSwitch(k);return}oldSwitch(k);el.style.display='block';document.querySelectorAll('.kp-nav').forEach(b=>b.classList.toggle('active',b.dataset.kp===k));document.getElementById('topPageTitle').textContent='KPJOURNAL — '+names[k];document.getElementById('topPageSubtitle').textContent='Evidence Creates Edge.';render(k)};
+const oldRender=renderAll;renderAll=function(){oldRender();if(names[activeSection])render(activeSection);};
 const oldNews=renderHighImpactNewsStrip;renderHighImpactNewsStrip=function(){oldNews();let strip=document.getElementById('highImpactNewsStrip');if(strip){strip.querySelectorAll('.grid.grid-cols-1.sm\\:grid-cols-2').forEach(e=>e.remove());}};renderHighImpactNewsStrip();
 })();
 
+
+async function kpImageFile(f){if(!f||!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024)throw Error('Choose a PNG, JPEG or WebP image under 10 MB.');return new Promise((resolve,reject)=>{let r=new FileReader();r.onerror=()=>reject(Error('Unable to read image'));r.onload=()=>{let im=new Image();im.onerror=()=>reject(Error('Invalid image'));im.onload=()=>{let c=document.createElement('canvas'),scale=Math.min(1,1000/im.width,1200/im.height);c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(f)})}
+function changeBookCover(id){let input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.onchange=async()=>{if(!input.files[0])return;try{let cover=await kpImageFile(input.files[0]),b=articles.find(x=>x.id===id);if(!b)return;b.cover=cover;saveStorage();renderLibraryDashboard();await upsertSingleRecordToCloud('chart_articles',b)}catch(e){showToast(e.message,true)}};input.click()}
+const reading={key(id){return 'kp_reading_v2_'+(sbUser?.id||'local')+'_'+id},get(id){try{return JSON.parse(localStorage.getItem(this.key(id))||'{}')}catch{return {}}},put(id,r){try{localStorage.setItem(this.key(id),JSON.stringify(r))}catch{showToast('Unable to save reading progress.',true)}},percent(b){return Math.round(100*(this.get(b.id).read||[]).filter(i=>i<(b.pages||[]).length).length/Math.max(1,(b.pages||[]).length))},page(){return activeSpreadIndex*(matchMedia('(max-width:760px)').matches?1:2)},update(){if(!activeBookId)return;let b=articles.find(x=>x.id===activeBookId),r=this.get(activeBookId);r.page=this.page();this.put(activeBookId,r);document.getElementById('readingStatus').textContent=`Page ${r.page+1} / ${b.pages.length} · ${this.percent(b)}% read`;document.getElementById('notePage').textContent='Page '+(r.page+1);document.getElementById('readingNote').value=r.notes?.[r.page]||'';document.getElementById('readingNoteList').innerHTML=Object.entries(r.notes||{}).filter(([i,n])=>n.trim()).map(([i,n])=>`<button class="btn-sm" onclick="jumpToBookChapter(${Number(i)})">Page ${Number(i)+1}</button><p style="white-space:pre-wrap">${escapeHtml(n)}</p>`).join('')},mark(){let b=articles.find(x=>x.id===activeBookId),r=this.get(activeBookId);r.read=[...new Set([...(r.read||[]),this.page(),...(!matchMedia('(max-width:760px)').matches&&this.page()+1<b.pages.length?[this.page()+1]:[])])];this.put(activeBookId,r);this.update()},saveNote(v){let r=this.get(activeBookId);(r.notes??={})[this.page()]=v;this.put(activeBookId,r)},toggle(){let e=document.getElementById('readingNotes');e.hidden=!e.hidden;this.update()}};const priorReader=renderBookReader;renderBookReader=function(b){priorReader(b);reading.update()};
+</script>
+<style>.kp-primary-nav .nav-item-btn{display:flex;align-items:center;gap:9px}.kp-primary-nav svg{flex:none}.kp-news-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.kp-news-value{min-width:65px}.kp-news-value small{display:block;color:var(--text-muted)}.kp-news-list{display:grid;gap:8px;margin-top:12px}.kp-news-event{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(128,128,160,.25);padding-top:8px}.kp-news-muted{color:var(--text-muted);font-size:12px}</style>
+<script>
+(()=>{
+const markets={GOLD:['USD'],BTCUSD:['USD'],ETHUSD:['USD'],EURUSD:['EUR','USD'],GBPUSD:['GBP','USD'],USDJPY:['USD','JPY'],NAS100:['USD'],AUDUSD:['AUD','USD'],USDCAD:['USD','CAD'],USDCHF:['USD','CHF'],ALL:[]};
+const esc=escapeHtml, urls=['https://nfs.faireconomy.media/ff_calendar_thisweek.json','https://nfs.faireconomy.media/ff_calendar_nextweek.json'];
+let feed=[],last=0,busy=false,status='Connecting…',partial=false, endpoint=localStorage.getItem('kpScheduleEndpoint')||'';
+let prefs={before:15,after:15,enabled:true};try{Object.assign(prefs,JSON.parse(localStorage.getItem('kpNewsWarnings')||'{}'));let c=JSON.parse(localStorage.getItem('kpScheduleCache')||'null');if(c&&Array.isArray(c.events)){feed=c.events;last=c.last;status='Cached calendar';partial=c.partial;}}catch{}
+if(!Object.hasOwn(markets,selectedNewsInstrument))selectedNewsInstrument='GOLD';
+function relevant(){return feed.filter(e=>selectedNewsInstrument==='ALL'||markets[selectedNewsInstrument].includes(e.currency)).sort((a,b)=>a.time-b.time)}
+function next(){return relevant().find(e=>e.time>Date.now())}
+function date(e){return new Date(e.time).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}
+function draw(){let el=document.getElementById('highImpactNewsStrip');if(!el)return;let n=next(),up=relevant().filter(e=>e.time>Date.now());el.innerHTML=`<div class="kp-news-row"><strong>High-impact news</strong><select aria-label="News instrument" style="width:auto" onchange="changeNewsInstrument(this.value)">${Object.keys(markets).map(k=>`<option value="${k}" ${k===selectedNewsInstrument?'selected':''}>${k==='GOLD'?'Gold (XAUUSD)':k==='ALL'?'All currencies':k}</option>`).join('')}</select><button class="btn-sm" onclick="fetchLiveEconomicNews()">Refresh</button><button class="btn-sm" onclick="kpNewsSettings()">Settings</button><span class="kp-news-muted">${esc(status)}${partial?' · partial coverage':''}${last?' · fetched '+esc(new Date(last).toLocaleString()):''}</span></div>${n?`<div class="kp-news-event"><div><strong>${esc(n.currency)} · ${esc(n.title)}</strong><div class="kp-news-muted">${esc(date(n))}</div></div><strong id="kpLiveCountdown"></strong></div>`:'<p>No upcoming event in the available schedule. This does not confirm a news-free market.</p>'}<div id="kpNewsWarning" role="status"></div><details><summary>Upcoming events (${up.length})</summary>${up.map(e=>`<div class="kp-news-event"><strong>${esc(e.currency)} · ${esc(e.title)}</strong><span>${esc(date(e))}</span></div>`).join('')||'No events loaded'}</details><div id="kpNewsPrefs" hidden><label><input type="checkbox" ${prefs.enabled?'checked':''} onchange="kpNewsPref('enabled',this.checked)"> Enable warnings</label> ${['before','after'].map(k=>`<label>${k} <select style="width:auto" onchange="kpNewsPref('${k}',Number(this.value))">${[5,10,15,30,60].map(v=>`<option ${prefs[k]===v?'selected':''}>${v}</option>`).join('')}</select> min</label>`).join(' ')} <button class="btn-sm" onclick="kpNewsEndpoint()">Configure backend</button></div>`;current=n?.id||'';tick()}
+let current='';function tick(){let n=next();if((n?.id||'')!==current){draw();return}let now=Date.now(),el=document.getElementById('kpLiveCountdown');if(el&&n){let t=Math.max(0,Math.ceil((n.time-now)/1000));el.textContent=`${Math.floor(t/86400)}d ${Math.floor(t%86400/3600)}h ${Math.floor(t%3600/60)}m ${t%60}s`}let w=document.getElementById('kpNewsWarning'),active=prefs.enabled&&relevant().filter(e=>now>=e.time-prefs.before*60000&&now<=e.time+prefs.after*60000);if(w){w.textContent=active?.length?'⚠ News avoidance window: '+active.map(e=>e.title).join(', '):'';w.style.color='#d97706'}document.getElementById('highImpactNewsStrip')?.classList.toggle('imminent-alert',!!active?.length)}
+function normalize(r){let time=Date.parse(r.date);return {id:[r.country,r.title,time].join('|'),title:String(r.title||''),currency:String(r.country||''),time,high:String(r.impact).toLowerCase()==='high'}}
+async function refresh(){if(busy)return;busy=true;try{let results=await Promise.allSettled((endpoint?[endpoint]:urls).map(async u=>{let r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('HTTP '+r.status);let a=await r.json();if(!Array.isArray(a))throw Error('Invalid calendar');return a.map(normalize).filter(e=>e.high&&e.title&&Number.isFinite(e.time))}));let good=results.filter(r=>r.status==='fulfilled');if(!good.length)throw Error('Unavailable');partial=good.length<results.length;feed=[...new Map([...(partial?feed:[]),...good.flatMap(r=>r.value)].map(e=>[e.id,e])).values()].filter(e=>e.time>Date.now()-86400000);last=Date.now();status=endpoint?'Backend calendar':'Public schedule feed';try{localStorage.setItem('kpScheduleCache',JSON.stringify({events:feed,last,partial}))}catch{}}catch{status='Feed unavailable · '+(last?'cached schedule, may be stale':'no verified schedule')}finally{busy=false;draw()}}
+window.kpNewsSettings=()=>{let e=document.getElementById('kpNewsPrefs');e.hidden=!e.hidden};window.kpNewsPref=(k,v)=>{prefs[k]=v;localStorage.setItem('kpNewsWarnings',JSON.stringify(prefs));tick()};window.kpNewsEndpoint=()=>{let v=prompt('Public HTTPS calendar endpoint (leave blank for direct feed)',endpoint);if(v===null)return;if(v&&!/^https:\/\//i.test(v))return alert('HTTPS required');endpoint=v.trim();localStorage.setItem('kpScheduleEndpoint',endpoint);refresh()};
+renderHighImpactNewsStrip=draw;fetchLiveEconomicNews=refresh;changeNewsInstrument=v=>{selectedNewsInstrument=v;localStorage.setItem(NEWS_INSTRUMENT_KEY,v);draw()};if(newsCountdownInterval)clearInterval(newsCountdownInterval);newsCountdownInterval=setInterval(tick,1000);setInterval(refresh,15*60000);draw();refresh();
+})();
 </script>
 </body>
 </html>
