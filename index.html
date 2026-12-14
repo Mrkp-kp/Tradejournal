@@ -3,8 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradeJournal — Trades, Entry Models &amp; Library Terminal</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>KPJOURNAL — Evidence Creates Edge. TRADE WITH EVIDENCE. NOT ASSUMPTIONS.</title>
+  <script src="https://cdn.tailwindcss.com">
+    document.addEventListener('keydown', function(event) {
+      if (!document.body.classList.contains('reader-focus')) return;
+      if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+      if (event.key === 'ArrowRight') { event.preventDefault(); turnBookPage(1, 'flip-next'); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); turnBookPage(-1, 'flip-prev'); }
+      if (event.key === 'Escape') { event.preventDefault(); closeBookReader(); }
+      if (event.key.toLowerCase() === 'e') { event.preventDefault(); toggleBookEditMode(); }
+      if (event.key.toLowerCase() === 'a') { event.preventDefault(); addPageToCurrentBook(); }
+    });
+
+</script>
   <script>
     tailwind.config = {
       darkMode: 'class'
@@ -13,20 +24,21 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-void: #07080d;
-      --bg-shell: #0c0e17;
-      --bg-card: #121522;
-      --bg-card-elevated: #171b2d;
-      --bg-input: #0e111b;
-      --border-subtle: rgba(148, 163, 184, 0.14);
-      --border-glow: rgba(139, 92, 246, 0.35);
+      --bg-void: #060711;
+      --bg-shell: #0a0d1c;
+      --bg-card: #101529;
+      --bg-card-elevated: #161c38;
+      --bg-input: #0b0f1f;
+      --border-subtle: rgba(129, 140, 248, 0.16);
+      --border-glow: rgba(99, 102, 241, 0.45);
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --accent-violet: #8b5cf6;
       --accent-indigo: #6366f1;
+      --accent-indigo-bright: #818cf8;
+      --accent-violet: #8b5cf6;
       --win: #22c55e;
       --win-bg: rgba(34, 197, 94, 0.14);
       --loss: #ef4444;
@@ -36,17 +48,18 @@
     }
 
     html.light {
-      --bg-void: #f1f5f9;
+      --bg-void: #eef2ff;
       --bg-shell: #f8fafc;
       --bg-card: #ffffff;
-      --bg-card-elevated: #f1f5f9;
+      --bg-card-elevated: #eef2ff;
       --bg-input: #f8fafc;
-      --border-subtle: rgba(15, 23, 42, 0.12);
-      --border-glow: rgba(124, 58, 237, 0.32);
+      --border-subtle: rgba(49, 46, 129, 0.14);
+      --border-glow: rgba(79, 70, 229, 0.36);
       --text-main: #0f172a;
       --text-muted: #475569;
-      --accent-violet: #7c3aed;
       --accent-indigo: #4f46e5;
+      --accent-indigo-bright: #4338ca;
+      --accent-violet: #7c3aed;
       --win: #15803d;
       --win-bg: rgba(22, 163, 74, 0.12);
       --loss: #b91c1c;
@@ -55,7 +68,7 @@
       --be-bg: rgba(2, 132, 199, 0.12);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -66,8 +79,9 @@
       font-size: 14px;
       line-height: 1.55;
       background:
-        radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.14), transparent 36%),
-        radial-gradient(circle at 85% 18%, rgba(79, 70, 229, 0.12), transparent 40%),
+        radial-gradient(circle at 12% 8%, rgba(79, 70, 229, 0.22), transparent 38%),
+        radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(49, 46, 129, 0.18), transparent 50%),
         var(--bg-void);
       color: var(--text-main);
       min-height: 100vh;
@@ -77,12 +91,11 @@
 
     html.light body {
       background:
-        radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.08), transparent 38%),
-        radial-gradient(circle at 85% 18%, rgba(79, 70, 229, 0.07), transparent 42%),
+        radial-gradient(circle at 14% 10%, rgba(79, 70, 229, 0.1), transparent 40%),
+        radial-gradient(circle at 85% 18%, rgba(99, 102, 241, 0.08), transparent 44%),
         var(--bg-void);
     }
 
-    /* Layout Shell: Left Sidebar + Main Terminal Canvas */
     .terminal-app {
       display: flex;
       min-height: 100vh;
@@ -90,9 +103,9 @@
     }
 
     .sidebar {
-      width: 256px;
+      width: 264px;
       flex-shrink: 0;
-      background: linear-gradient(180deg, #0d0f1a 0%, #090b12 100%);
+      background: linear-gradient(180deg, #0b0e1e 0%, #070914 100%);
       border-right: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
@@ -114,41 +127,42 @@
       display: flex;
       align-items: center;
       gap: 11px;
-      padding: 4px 6px 18px;
+      padding: 4px 6px 16px;
       border-bottom: 1px solid var(--border-subtle);
       margin-bottom: 16px;
     }
 
     .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 55%, #22c55e 140%);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5 0%, #312e81 65%, #1e1b4b 100%);
+      border: 1px solid rgba(129, 140, 248, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      color: #fff;
-      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45);
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       color: var(--text-main);
       line-height: 1.15;
     }
 
     .brand-title span {
-      color: var(--accent-violet);
+      color: var(--accent-indigo-bright);
     }
 
     .brand-sub {
-      font-size: 12px;
+      font-size: 10.5px;
+      font-weight: 600;
       color: var(--text-muted);
+      line-height: 1.3;
+      margin-top: 2px;
     }
 
     .nav-item-btn {
@@ -171,20 +185,20 @@
     }
 
     .nav-item-btn:hover {
-      background: rgba(139, 92, 246, 0.08);
+      background: rgba(99, 102, 241, 0.12);
       color: var(--text-main);
     }
 
     .nav-item-btn.active {
-      background: linear-gradient(90deg, rgba(124, 58, 237, 0.22) 0%, rgba(79, 70, 229, 0.12) 100%);
-      border-color: rgba(139, 92, 246, 0.45);
+      background: linear-gradient(90deg, rgba(79, 70, 229, 0.28) 0%, rgba(49, 46, 129, 0.14) 100%);
+      border-color: rgba(129, 140, 248, 0.45);
       color: var(--text-main);
-      box-shadow: inset 3px 0 0 #8b5cf6;
+      box-shadow: inset 3px 0 0 #6366f1;
     }
 
     html.light .nav-item-btn.active {
-      background: linear-gradient(90deg, rgba(124, 58, 237, 0.14) 0%, rgba(79, 70, 229, 0.08) 100%);
-      color: #4c1d95;
+      background: linear-gradient(90deg, rgba(79, 70, 229, 0.14) 0%, rgba(99, 102, 241, 0.08) 100%);
+      color: #312e81;
     }
 
     .main-column {
@@ -198,7 +212,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(10, 12, 20, 0.88);
+      background: rgba(9, 12, 24, 0.88);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-subtle);
       padding: 14px 24px;
@@ -210,7 +224,7 @@
     }
 
     html.light .top-header {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
     }
 
     .workspace-container {
@@ -220,13 +234,12 @@
       padding: 24px 24px 84px;
     }
 
-    /* Terminal Cards & Surfaces */
     .term-card {
-      background: linear-gradient(180deg, rgba(20, 24, 38, 0.92) 0%, rgba(15, 18, 30, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(18, 24, 46, 0.94) 0%, rgba(12, 16, 32, 0.98) 100%);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 18px 20px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
     }
 
     html.light .term-card {
@@ -235,18 +248,18 @@
     }
 
     .term-card:hover {
-      border-color: rgba(139, 92, 246, 0.28);
+      border-color: rgba(129, 140, 248, 0.32);
     }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
 
     .kpi-card {
-      background: linear-gradient(160deg, rgba(24, 28, 45, 0.95) 0%, rgba(14, 17, 29, 0.98) 100%);
+      background: linear-gradient(160deg, rgba(22, 29, 56, 0.96) 0%, rgba(11, 15, 30, 0.99) 100%);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 16px 18px;
@@ -264,8 +277,8 @@
       position: absolute;
       inset: 0 0 auto 0;
       height: 2px;
-      background: linear-gradient(90deg, #8b5cf6, #38bdf8);
-      opacity: 0.7;
+      background: linear-gradient(90deg, #6366f1, #38bdf8);
+      opacity: 0.85;
     }
 
     .kpi-label {
@@ -290,14 +303,13 @@
       margin-top: 4px;
     }
 
-    /* High-Impact News Strip */
     .news-strip-card {
-      background: linear-gradient(165deg, rgba(22, 26, 43, 0.96) 0%, rgba(13, 16, 28, 0.99) 100%);
+      background: linear-gradient(165deg, rgba(20, 27, 52, 0.96) 0%, rgba(11, 15, 30, 0.99) 100%);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 16px 20px;
       margin-bottom: 18px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
       position: relative;
       overflow: hidden;
     }
@@ -311,26 +323,26 @@
       content: "";
       position: absolute;
       inset: 0 auto 0 0;
-      width: 3px;
-      background: linear-gradient(180deg, #8b5cf6, #ef4444);
+      width: 3.5px;
+      background: linear-gradient(180deg, #6366f1, #ef4444);
     }
 
     .news-strip-card.imminent-alert {
-      border-color: rgba(239, 68, 68, 0.55);
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.6);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.18);
     }
 
     .news-timer-unit {
-      background: rgba(10, 12, 20, 0.85);
+      background: rgba(8, 11, 24, 0.9);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       padding: 6px 10px;
-      min-width: 54px;
+      min-width: 56px;
       text-align: center;
     }
 
     html.light .news-timer-unit {
-      background: #f1f5f9;
+      background: #eef2ff;
     }
 
     .news-timer-digits {
@@ -359,7 +371,6 @@
     .neg-text { color: var(--loss); }
     .be-text { color: var(--be); }
 
-    /* Buttons & Inputs */
     button, .btn-ui {
       cursor: pointer;
       font-family: inherit;
@@ -378,20 +389,20 @@
     }
 
     button:hover, .btn-ui:hover {
-      background: rgba(139, 92, 246, 0.14);
-      border-color: rgba(139, 92, 246, 0.45);
+      background: rgba(99, 102, 241, 0.16);
+      border-color: rgba(129, 140, 248, 0.45);
       color: var(--text-main);
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
-      border-color: rgba(167, 139, 250, 0.5);
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      border-color: rgba(129, 140, 248, 0.55);
       color: #fff;
-      box-shadow: 0 6px 18px rgba(109, 40, 217, 0.35);
+      box-shadow: 0 6px 18px rgba(67, 56, 202, 0.4);
     }
 
     .btn-primary:hover {
-      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
       color: #fff;
     }
 
@@ -413,8 +424,8 @@
     }
 
     .pill-btn.active {
-      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
-      border-color: rgba(167, 139, 250, 0.55);
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      border-color: rgba(129, 140, 248, 0.55);
       color: #fff;
     }
 
@@ -433,7 +444,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 120px;
+      min-height: 110px;
     }
 
     input::placeholder, textarea::placeholder {
@@ -443,8 +454,8 @@
     }
 
     input:focus, select:focus, textarea:focus {
-      border-color: var(--accent-violet);
-      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25);
+      border-color: var(--accent-indigo-bright);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
     }
 
     label {
@@ -455,7 +466,6 @@
       margin-bottom: 6px;
     }
 
-    /* Calendar Grid */
     .cal-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -474,7 +484,7 @@
     }
 
     .cal-cell {
-      min-height: 132px;
+      min-height: 126px;
       border-right: 1px solid var(--border-subtle);
       border-bottom: 1px solid var(--border-subtle);
       padding: 8px;
@@ -489,7 +499,7 @@
     }
 
     .cal-cell.other-month {
-      background: rgba(8, 10, 17, 0.65);
+      background: rgba(7, 9, 18, 0.65);
       color: #475569;
     }
 
@@ -530,10 +540,9 @@
 
     .cal-trade-chip:hover {
       transform: translateY(-1px);
-      border-color: rgba(167, 139, 250, 0.55);
+      border-color: rgba(129, 140, 248, 0.55);
     }
 
-    /* Tag Chips */
     .tag-pill {
       display: inline-flex;
       align-items: center;
@@ -562,12 +571,11 @@
     }
 
     .tag-pill.active-session {
-      background: rgba(139, 92, 246, 0.18);
-      border-color: rgba(139, 92, 246, 0.45);
-      color: var(--accent-violet);
+      background: rgba(99, 102, 241, 0.2);
+      border-color: rgba(129, 140, 248, 0.5);
+      color: var(--accent-indigo-bright);
     }
 
-    /* Data Table */
     .term-table {
       width: 100%;
       border-collapse: collapse;
@@ -598,15 +606,372 @@
     }
 
     .term-table tr:hover td {
-      background: rgba(139, 92, 246, 0.06);
+      background: rgba(99, 102, 241, 0.07);
     }
 
-    /* Modals & Drawing Studio */
+    /* Book & Page-Folding Library Styling */
+    .book-shelf-card {
+      background: linear-gradient(155deg, #1b2845 0%, #101729 58%, #0b0f1c 100%);
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      border-radius: 6px 16px 16px 6px;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 255px;
+      box-shadow:
+        -6px 0 14px rgba(0, 0, 0, 0.45),
+        0 16px 32px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    html.light .book-shelf-card {
+      background: linear-gradient(155deg, #1e3a5f 0%, #162944 62%, #0f1c2e 100%);
+      color: #f8fafc;
+      box-shadow:
+        -6px 0 12px rgba(15, 23, 42, 0.28),
+        0 14px 28px rgba(15, 23, 42, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .book-shelf-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 78% 28%, rgba(99, 102, 241, 0.28), transparent 46%),
+        radial-gradient(circle at 22% 82%, rgba(56, 189, 248, 0.18), transparent 52%);
+      pointer-events: none;
+    }
+
+    .book-shelf-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(129, 140, 248, 0.7);
+      box-shadow:
+        -8px 0 18px rgba(0, 0, 0, 0.55),
+        0 22px 42px rgba(79, 70, 229, 0.32);
+    }
+
+    .book-cover-spine {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 22px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(0, 0, 0, 0.35) 35%,
+        rgba(255, 255, 255, 0.08) 70%,
+        rgba(0, 0, 0, 0.52) 100%
+      );
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 2;
+    }
+
+    .book-cover-pages-edge {
+      position: absolute;
+      top: 6px;
+      right: 0;
+      bottom: 6px;
+      width: 7px;
+      background: repeating-linear-gradient(
+        90deg,
+        #e2e8f0 0px,
+        #cbd5e1 1.5px,
+        #94a3b8 2.5px
+      );
+      border-radius: 0 4px 4px 0;
+      opacity: 0.85;
+      z-index: 2;
+    }
+
+    .book-cover-inner {
+      position: relative;
+      z-index: 3;
+      padding: 20px 22px 18px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      gap: 14px;
+      color: #f8fafc;
+    }
+
+    .book-cover-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .book-reader-stage {
+      perspective: 2200px;
+      width: 100%;
+      padding: 8px 12px 18px;
+      background: radial-gradient(ellipse at 50% 65%, rgba(49, 46, 129, 0.35), transparent 72%);
+      border-radius: 20px;
+    }
+
+    html.light .book-reader-stage {
+      background: radial-gradient(ellipse at 50% 68%, rgba(79, 70, 229, 0.14), transparent 72%);
+    }
+
+    .book-hardcover-frame {
+      background: linear-gradient(145deg, #17233b 0%, #0e1627 100%);
+      padding: 10px 14px 14px;
+      border-radius: 18px;
+      box-shadow:
+        0 28px 64px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+    }
+
+    html.light .book-hardcover-frame {
+      background: linear-gradient(145deg, #1e3352 0%, #142238 100%);
+      box-shadow:
+        0 24px 52px rgba(15, 23, 42, 0.24),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .book-spread {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr;
+      background: #faf7f0;
+      color: #18202c;
+      border-radius: 10px;
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.45),
+        0 3px 0 #d6cfc2,
+        0 6px 0 #b8b0a2;
+      position: relative;
+      overflow: hidden;
+      min-height: 520px;
+      transform-style: preserve-3d;
+    }
+
+    .book-page {
+      padding: 26px 30px 36px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #18202c;
+    }
+
+    .book-page-left {
+      background:
+        linear-gradient(90deg, rgba(15, 23, 42, 0.06) 0%, transparent 18px, rgba(15, 23, 42, 0.02) 88%, rgba(15, 23, 42, 0.14) 100%),
+        linear-gradient(180deg, #fcfaf5 0%, #f5efe3 100%);
+      border-radius: 10px 0 0 10px;
+    }
+
+    .book-page-right {
+      background:
+        linear-gradient(90deg, rgba(15, 23, 42, 0.15) 0%, rgba(15, 23, 42, 0.02) 12%, transparent 86%, rgba(15, 23, 42, 0.06) 100%),
+        linear-gradient(180deg, #fcfaf5 0%, #f5efe3 100%);
+      border-radius: 0 10px 10px 0;
+    }
+
+    .book-center-spine {
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.08) 0%,
+        rgba(15, 23, 42, 0.34) 42%,
+        rgba(15, 23, 42, 0.52) 50%,
+        rgba(15, 23, 42, 0.34) 58%,
+        rgba(15, 23, 42, 0.08) 100%
+      );
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .book-page-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #4f46e5;
+      margin-bottom: 6px;
+    }
+
+    .book-page-heading {
+      font-family: 'Inter', sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .book-prose {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 16px;
+      line-height: 1.65;
+      color: #1e293b;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .book-visual-box {
+      margin: 10px 0 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 10px 12px;
+    }
+
+    .book-visual-caption {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #475569;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .book-callout {
+      border-left: 3.5px solid #4f46e5;
+      background: rgba(79, 70, 229, 0.09);
+      color: #1e1b4b;
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+      margin-top: 12px;
+    }
+
+    .book-edit-input {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid #94a3b8 !important;
+      font-size: 13.5px !important;
+    }
+
+    .book-edit-textarea {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid #94a3b8 !important;
+      font-family: 'Newsreader', Georgia, serif !important;
+      font-size: 15px !important;
+      line-height: 1.6 !important;
+    }
+
+    .page-fold-corner-right {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 52px;
+      height: 52px;
+      cursor: pointer;
+      background: linear-gradient(
+        135deg,
+        transparent 48%,
+        rgba(15, 23, 42, 0.14) 49%,
+        #ebe4d6 50%,
+        #ffffff 100%
+      );
+      border-top-left-radius: 12px;
+      box-shadow: -4px -4px 12px rgba(15, 23, 42, 0.24);
+      transition: width 0.22s ease, height 0.22s ease;
+      z-index: 6;
+    }
+
+    .page-fold-corner-right:hover {
+      width: 72px;
+      height: 72px;
+    }
+
+    .page-fold-corner-left {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 52px;
+      height: 52px;
+      cursor: pointer;
+      background: linear-gradient(
+        225deg,
+        transparent 48%,
+        rgba(15, 23, 42, 0.14) 49%,
+        #ebe4d6 50%,
+        #ffffff 100%
+      );
+      border-top-right-radius: 12px;
+      box-shadow: 4px -4px 12px rgba(15, 23, 42, 0.24);
+      transition: width 0.22s ease, height 0.22s ease;
+      z-index: 6;
+    }
+
+    .page-fold-corner-left:hover {
+      width: 72px;
+      height: 72px;
+    }
+
+    @keyframes flipNextAnim {
+      0% { transform: rotateY(0deg) scale(1); opacity: 1; }
+      45% { transform: rotateY(-12deg) scale(0.988); opacity: 0.72; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes flipPrevAnim {
+      0% { transform: rotateY(0deg) scale(1); opacity: 1; }
+      45% { transform: rotateY(12deg) scale(0.988); opacity: 0.72; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+
+    .book-spread.flip-next {
+      animation: flipNextAnim 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-spread.flip-prev {
+      animation: flipPrevAnim 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+
+    body.reader-focus{overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#26334b 0%,#111827 58%,#070b13 100%)}
+    body.reader-focus .sidebar,body.reader-focus .top-header{display:none!important}
+    body.reader-focus .terminal-app,body.reader-focus .main-column{width:100%;min-height:100vh}
+    body.reader-focus .workspace-container{max-width:none;width:100%;height:100vh;padding:0;overflow:auto}
+    body.reader-focus #librarySection{min-height:100vh}
+    body.reader-focus #bookReaderView{min-height:100vh;display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:76px 3vw 24px;position:relative}
+    .reader-brandbar{position:fixed;z-index:70;inset:18px 24px auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+    .reader-brand-lockup,.reader-exit{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;color:#f8fafc;text-decoration:none}
+    .reader-brand-lockup{font-weight:800;letter-spacing:.035em;font-size:15px}
+    .reader-brand-lockup .brand-mark{width:34px;height:34px;border-radius:10px}
+    .reader-exit{border:1px solid rgba(226,232,240,.24);background:rgba(15,23,42,.72);color:#f8fafc;border-radius:999px;padding:8px 14px;backdrop-filter:blur(12px)}
+    body.reader-focus .reader-toolbar,body.reader-focus .reader-pagination{display:none!important}
+    body.reader-focus .book-reader-stage{width:min(1160px,96vw);padding:0;margin:auto;background:transparent}
+    body.reader-focus .book-hardcover-frame{padding:12px 16px 16px;border-radius:12px;background:linear-gradient(145deg,#26364d,#101827);box-shadow:0 36px 90px rgba(0,0,0,.58),inset 0 1px 1px rgba(255,255,255,.22)}
+    .book-spread{background:#fff;min-height:min(72vh,760px);grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);border-radius:5px}
+    .book-page,.book-page-left,.book-page-right,html.light body.reader-focus .book-page-left,html.light body.reader-focus .book-page-right{background:#fff!important;color:#172033}
+    .book-page{padding:clamp(24px,3.2vw,52px) clamp(22px,3vw,48px) 42px}
+    .book-page-heading{color:#111827;font-size:clamp(21px,2vw,28px);line-height:1.25;letter-spacing:-.025em}
+    .book-prose{font-family:'Inter',Arial,sans-serif;font-size:clamp(15px,1.15vw,17px);line-height:1.85;color:#273449;white-space:pre-wrap;overflow-wrap:anywhere}
+    .book-page-kicker{color:#4f46e5}
+    .book-center-spine{background:linear-gradient(90deg,#e5e7eb 0%,#cbd5e1 42%,#94a3b8 50%,#cbd5e1 58%,#e5e7eb 100%);box-shadow:inset 0 0 12px rgba(15,23,42,.18)}
+    .page-fold-corner-right,.page-fold-corner-left{width:62px;height:62px;background:linear-gradient(135deg,transparent 46%,#d1d5db 48%,#f3f4f6 52%,#fff 78%);filter:drop-shadow(-5px -5px 5px rgba(15,23,42,.12));transition:width .28s ease,height .28s ease,filter .28s ease}
+    .page-fold-corner-right:hover,.page-fold-corner-left:hover{width:88px;height:88px;filter:drop-shadow(-8px -8px 8px rgba(15,23,42,.2));transform:perspective(420px) rotateY(-24deg) rotateX(10deg);transform-origin:bottom right}
+    .page-fold-corner-left:hover{transform:perspective(420px) rotateY(24deg) rotateX(10deg);transform-origin:bottom left}
+    .page-turn-sheet{position:absolute;z-index:20;top:0;bottom:0;width:calc((100% - 30px)/2);background:#fff;transform-style:preserve-3d;backface-visibility:visible;pointer-events:none;overflow:hidden;box-shadow:0 4px 18px rgba(15,23,42,.18)}
+    .page-turn-sheet.forward{right:0;transform-origin:left center;animation:pageCurlForward 1.28s cubic-bezier(.42,.05,.2,1) forwards}
+    .page-turn-sheet.backward{left:0;transform-origin:right center;animation:pageCurlBackward 1.28s cubic-bezier(.42,.05,.2,1) forwards}
+    .page-turn-sheet .turn-front,.page-turn-sheet .turn-back{position:absolute;inset:0;padding:clamp(20px,3vw,48px);background:linear-gradient(90deg,#fff 0%,#fff 82%,#e5e7eb 100%);color:#172033;overflow:hidden;backface-visibility:hidden}
+    .page-turn-sheet .turn-back{transform:rotateY(180deg);background:linear-gradient(90deg,#e5e7eb 0%,#fff 18%,#fff 100%)}
+    .page-turn-sheet .turn-front:after,.page-turn-sheet .turn-back:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,rgba(15,23,42,.16));opacity:.65}
+    @keyframes pageCurlForward{0%{transform:rotateY(0);box-shadow:0 2px 5px rgba(0,0,0,.08)}25%{box-shadow:12px 8px 24px rgba(0,0,0,.22)}50%{filter:brightness(.88)}100%{transform:rotateY(-180deg);box-shadow:-8px 4px 18px rgba(0,0,0,.08)}}
+    @keyframes pageCurlBackward{0%{transform:rotateY(0);box-shadow:0 2px 5px rgba(0,0,0,.08)}25%{box-shadow:-12px 8px 24px rgba(0,0,0,.22)}50%{filter:brightness(.88)}100%{transform:rotateY(180deg);box-shadow:8px 4px 18px rgba(0,0,0,.08)}}
+    @media(max-width:760px){body.reader-focus #bookReaderView{padding:70px 10px 18px}.reader-brandbar{inset:12px 12px auto}.reader-book-label{top:48px;max-width:70vw;font-size:12px}body.reader-focus .book-reader-stage{width:100%}body.reader-focus .book-hardcover-frame{padding:7px}.book-spread{display:block;min-height:74vh;overflow:hidden;border-radius:5px}.book-page-left,.book-center-spine{display:none!important}.book-page-right{display:flex!important;width:100%;min-height:74vh;border-radius:5px!important;padding:25px 22px 40px}.book-page{padding:20px 13px 34px}.book-prose{font-size:15px;line-height:1.8}.book-page-heading{font-size:20px}.page-fold-corner-right,.page-fold-corner-left{width:44px;height:44px}.page-turn-sheet{width:100%}.page-turn-sheet.forward,.page-turn-sheet.backward{left:0;right:auto;transform-origin:left center}.page-turn-sheet.backward{transform-origin:right center}}
+    @media(prefers-reduced-motion:reduce){.page-turn-sheet.forward,.page-turn-sheet.backward{animation-duration:.01ms!important}}
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(3, 4, 9, 0.72);
+      background: rgba(3, 4, 12, 0.76);
       backdrop-filter: blur(5px);
       z-index: 80;
       align-items: center;
@@ -628,211 +993,24 @@
       overflow-y: auto;
       border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
-    html.light .modal-panel .text-white {
-      color: #0f172a !important;
-    }
-
+    html.light .modal-panel .text-white { color: #0f172a !important; }
     html.light .modal-panel .text-slate-200,
-    html.light .modal-panel .text-slate-300 {
-      color: #334155 !important;
-    }
-
+    html.light .modal-panel .text-slate-300 { color: #334155 !important; }
     html.light .modal-panel .text-slate-400,
-    html.light .modal-panel .text-slate-500 {
-      color: #64748b !important;
-    }
-
-    html.light .modal-panel .text-violet-200,
-    html.light .modal-panel .text-violet-300 {
-      color: #5b21b6 !important;
-    }
-
-    html.light .modal-panel .text-indigo-300 {
-      color: #3730a3 !important;
-    }
-
-    html.light .modal-panel .text-emerald-200,
-    html.light .modal-panel .text-emerald-300 {
-      color: #166534 !important;
-    }
-
-    html.light .modal-panel .text-rose-200 {
-      color: #991b1b !important;
-    }
-
+    html.light .modal-panel .text-slate-500 { color: #64748b !important; }
+    html.light .modal-panel .text-indigo-200,
+    html.light .modal-panel .text-indigo-300,
+    html.light .modal-panel .text-violet-300 { color: #3730a3 !important; }
     html.light .modal-panel .bg-slate-900\/85,
     html.light .modal-panel .bg-slate-900\/80,
-    html.light .modal-panel .bg-slate-900\/75 {
-      background-color: #f8fafc !important;
-    }
-
-    html.light .modal-panel .bg-slate-950\/85,
     html.light .modal-panel .bg-slate-950\/80,
     html.light .modal-panel .bg-slate-950\/75,
-    html.light .modal-panel .bg-slate-950\/70,
-    html.light .modal-panel .bg-slate-950\/65,
-    html.light .modal-panel .bg-slate-950\/60 {
-      background-color: #f1f5f9 !important;
-    }
-
+    html.light .modal-panel .bg-slate-950\/70 { background-color: #f1f5f9 !important; }
     html.light .modal-panel .border-slate-800,
-    html.light .modal-panel .border-slate-800\/90,
-    html.light .modal-panel .border-slate-700 {
-      border-color: rgba(15, 23, 42, 0.14) !important;
-    }
-
-    html.light .modal-panel .bg-violet-600\/25 {
-      background-color: rgba(124, 58, 237, 0.14) !important;
-    }
-
-    html.light .modal-panel .bg-violet-950\/25 {
-      background-color: rgba(124, 58, 237, 0.08) !important;
-    }
-
-    html.light .modal-panel .bg-indigo-950\/25 {
-      background-color: rgba(79, 70, 229, 0.08) !important;
-    }
-
-    html.light .modal-panel .bg-emerald-950\/30,
-    html.light .modal-panel .bg-emerald-950\/25 {
-      background-color: rgba(22, 163, 74, 0.1) !important;
-    }
-
-    html.light .modal-panel .bg-amber-950\/20 {
-      background-color: rgba(217, 119, 6, 0.1) !important;
-    }
-
-    html.light .modal-panel .text-amber-100,
-    html.light .modal-panel .text-amber-300 {
-      color: #92400e !important;
-    }
-
-    html.light .modal-panel .text-emerald-50 {
-      color: #14532d !important;
-    }
-
-    html.light .modal-panel .text-slate-100 {
-      color: #1e293b !important;
-    }
-
-    html.light #modelsSection .bg-slate-950\/75 {
-      background-color: #f8fafc !important;
-    }
-
-    html.light #modelsSection .border-slate-800 {
-      border-color: rgba(15, 23, 42, 0.14) !important;
-    }
-
-    html.light #modelsSection .text-white {
-      color: #0f172a !important;
-    }
-
-    html.light #modelsSection .text-slate-300 {
-      color: #334155 !important;
-    }
-
-    html.light #modelsSection .text-slate-400 {
-      color: #64748b !important;
-    }
-
-    html.light #modelsSection .text-violet-300 {
-      color: #5b21b6 !important;
-    }
-
-    html.light .news-strip-card .text-white,
-    html.light .cal-trade-chip .text-white,
-    html.light .term-table .text-white {
-      color: #0f172a !important;
-    }
-
-    html.light .news-strip-card .text-slate-300,
-    html.light .news-strip-card .text-slate-400,
-    html.light .term-table .text-slate-300,
-    html.light .term-table .text-slate-400 {
-      color: #475569 !important;
-    }
-
-    html.light .news-strip-card .text-violet-300,
-    html.light .term-table .text-violet-300 {
-      color: #5b21b6 !important;
-    }
-
-    html.light .news-strip-card .bg-slate-950\/75 {
-      background-color: #f1f5f9 !important;
-      border-color: rgba(15, 23, 42, 0.12) !important;
-    }
-
-    html.light .news-strip-card .bg-slate-800 {
-      background-color: #cbd5e1 !important;
-    }
-
-    .studio-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 6, 11, 0.96);
-      z-index: 120;
-      flex-direction: column;
-      color: #fff;
-    }
-
-    html.light .studio-backdrop {
-      background: rgba(241, 245, 249, 0.97);
-      color: #0f172a;
-    }
-
-    .studio-backdrop.open {
-      display: flex;
-    }
-
-    .studio-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      background: #0f121e;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    html.light .studio-toolbar {
-      background: #ffffff;
-    }
-
-    html.light .studio-toolbar button:not(.btn-primary) {
-      background: #f1f5f9;
-      color: #0f172a;
-      border-color: rgba(15, 23, 42, 0.16);
-    }
-
-    html.light .studio-toolbar button:not(.btn-primary):hover {
-      background: #e2e8f0;
-    }
-
-    html.light .studio-toolbar select {
-      background: #f8fafc;
-      color: #0f172a;
-      border-color: rgba(15, 23, 42, 0.16);
-    }
-
-    html.light .studio-toolbar .text-violet-300 {
-      color: #5b21b6 !important;
-    }
-
-    .studio-stage {
-      flex: 1;
-      overflow: hidden;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      touch-action: none;
-    }
+    html.light .modal-panel .border-slate-700 { border-color: rgba(15, 23, 42, 0.14) !important; }
 
     .toast-msg {
       position: fixed;
@@ -840,7 +1018,7 @@
       right: 20px;
       z-index: 200;
       background: #1e1b4b;
-      border: 1px solid rgba(167, 139, 250, 0.5);
+      border: 1px solid rgba(129, 140, 248, 0.6);
       color: #fff;
       padding: 12px 16px;
       border-radius: 10px;
@@ -851,77 +1029,123 @@
       max-width: 380px;
     }
 
-    .toast-msg.show {
-      display: block;
-    }
+    .toast-msg.show { display: block; }
+    .toast-msg.error { background: #450a0a; border-color: #f87171; }
 
-    .toast-msg.error {
-      background: #450a0a;
-      border-color: #f87171;
-    }
+    .mobile-sidebar-toggle { display: none !important; }
 
-    /* Mobile Drawer */
-    .mobile-sidebar-toggle {
-      display: none;
+    @media (max-width: 960px) {
+      .book-spread {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .book-center-spine { display: none; }
     }
 
     @media (max-width: 900px) {
-      .mobile-sidebar-toggle {
-        display: inline-flex;
-      }
+      .terminal-app { display: flex; flex-direction: column; }
       .sidebar {
-        position: fixed;
-        left: 0;
-        top: 0;
-        transform: translateX(-100%);
+        position: sticky; top: 0; left: auto; transform: none !important;
+        width: 100%; height: auto; min-height: 0; overflow: visible;
+        padding: 9px 12px 8px; z-index: 60; gap: 8px;
+        border-right: 0; border-bottom: 1px solid var(--border-subtle);
+        box-shadow: 0 8px 22px rgba(0,0,0,.18);
       }
-      .sidebar.mobile-open {
-        transform: translateX(0);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-      }
-      .cal-cell {
-        min-height: 98px;
-        padding: 6px;
-      }
-      .workspace-container {
-        padding: 18px 14px 76px;
-      }
+      .sidebar > div:first-child { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .sidebar-brand { padding: 0 8px 0 0; margin: 0; border: 0; flex: 0 0 auto; gap: 8px; }
+      .sidebar-brand .brand-mark { width: 34px; height: 34px; border-radius: 9px; }
+      .brand-title { font-size: 15px; }
+      .brand-sub { display: none; }
+      .nav-item-btn { width: auto; white-space: nowrap; padding: 8px 10px; font-size: 12px; }
+      .sidebar > div:first-child > button { flex: 0 0 auto; }
+      .sidebar > div:last-child { display: none !important; }
+      .main-column { width: 100%; min-width: 0; }
+      .top-header { padding: 13px 14px; gap: 10px; align-items: flex-start; }
+      .top-header h1 { font-size: 17px; }
+      .top-header p { font-size: 11px; }
+      .top-header > div:last-child { display: none !important; }
+      .workspace-container { padding: 14px 10px 60px; }
+      .cal-cell { min-height: 78px; padding: 5px 4px; gap: 4px; }
+    }
+    @media (max-width: 600px) {
+      body { font-size: 13px; }
+      .sidebar > div:first-child { flex-wrap: wrap; gap: 6px; }
+      .sidebar-brand { margin-right: auto; }
+      .nav-item-btn { padding: 7px 9px; font-size: 11px; }
+      .top-header { padding: 10px 12px; }
+      .top-header h1 { font-size: 16px; line-height: 1.25; }
+      .top-header p { display: none; }
+      .workspace-container { padding: 10px 8px 48px; }
+      .term-card { border-radius: 12px; }
+      .kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+      .kpi-card { padding: 11px; min-width: 0; }
+      .kpi-value { font-size: 21px; }
+      .cal-weekdays { font-size: 10px; padding: 8px 0; }
+      .cal-cell { min-height: 68px; padding: 4px 3px; gap: 3px; overflow: hidden; }
+      .cal-day-top { font-size: 10px; }
+      .cal-cell .cal-trade-chip, .cal-cell .trade-chip, .cal-cell .cal-trade, .cal-cell .trade-pill { font-size: 9px; padding: 3px 4px; line-height: 1.2; }
+      .cal-limit-flag { font-size: 8px; padding: 1px 3px; }
+      .cal-trade-chip { padding: 4px 4px; border-radius: 5px; font-size: 9px; line-height: 1.2; overflow: hidden; }
+      .cal-trade-chip > div { gap: 2px; }
+      .cal-trade-chip span { font-size: 8px; }
+      .calendar-range { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+      .custom-dates-box { display: flex; align-items: center; gap: 7px; }
+      .custom-dates-box input { width: auto; max-width: 145px; padding: 7px 8px; font-size: 12px; }
+      .calendar-toolbar { padding: 11px !important; gap: 10px !important; }
+      .calendar-toolbar > div:first-child { width: 100%; justify-content: space-between; }
+      .calendar-actions { width: 100%; display: grid !important; grid-template-columns: auto 1fr; gap: 8px !important; }
+      .calendar-range { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      .custom-dates-box { display: flex; width: 100%; gap: 6px; align-items: center; }
+      .custom-dates-box input { min-width: 0; width: 0 !important; flex: 1; padding: 8px 6px !important; font-size: 11px !important; }
+      .calendar-daily-limit { font-size: 10px; }
+      .calendar-log-trade { justify-self: end; white-space: nowrap; }
+      .calendar-toolbar button { padding: 7px 9px; font-size: 11px; }
+      .term-table { min-width: 760px; }
+    }
+    @media (max-width: 380px) {
+      .cal-cell { min-height: 58px; }
+      .cal-weekdays { font-size: 9px; }
+      .nav-item-btn { padding: 6px 7px; }
     }
   </style>
-</head>
+<style>.kp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.kp-stack{display:grid;gap:12px}.kp-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:18px;min-width:0}.kp-card h2{font-size:19px;font-weight:800;margin-bottom:8px}.kp-card h3{font-size:15px;font-weight:700;margin-bottom:6px}.kp-muted{color:var(--text-muted)}.kp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.kp-card input,.kp-card textarea,.kp-card select{width:100%;margin:5px 0 10px}.kp-card button:disabled{opacity:.45;cursor:not-allowed}.kp-progress{height:7px;background:var(--bg-card-elevated);border-radius:8px;overflow:hidden;margin:10px 0}.kp-progress span{display:block;height:100%;background:var(--accent-indigo)}.kp-cert{background:#faf7ef;color:#172b45;border:7px double #a88b4a;padding:32px;text-align:center;font-family:Georgia,serif}.kp-cert h2{font-size:28px;letter-spacing:2px}.kp-cert p{margin:12px 0}.kp-cert .kp-row{justify-content:space-around}.kp-cert img{max-width:150px;max-height:65px;object-fit:contain}.kp-choice{display:block;padding:9px;border:1px solid var(--border-subtle);border-radius:8px;margin:7px 0}.kp-choice input{width:auto;margin:0 8px 0 0}.sidebar{overflow-y:auto}@media(max-width:900px){.sidebar{overflow-y:visible}.kp-card{padding:12px}.kp-cert{padding:15px}}@media print{body *{visibility:hidden} .kp-cert,.kp-cert *{visibility:visible}.kp-cert{position:absolute;left:0;top:0;width:100%;print-color-adjust:exact}}</style><style>
+.kp-nav-heading{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--text-muted);padding:9px 12px 5px;font-weight:700}.kp-nav-group .nav-item-btn{margin-bottom:3px}.kp-mobile-controls{display:none}.sidebar{overscroll-behavior:contain}.kp-card{margin-bottom:12px}.kp-card button{margin:3px 3px 3px 0}.kp-cert{border:8px double #a88b4a;outline:1px solid #172b45;outline-offset:-13px;padding:40px 25px}.kp-cert h2{color:#172b45}.kp-cert .kp-row{margin:25px 0}.kp-primary-nav{min-width:0}
+@media(min-width:901px){.terminal-app{flex-direction:row}.sidebar{width:248px;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}.main-column{min-width:0}}
+@media(max-width:900px){.sidebar{width:100%;height:auto;padding:8px 10px;overflow:visible}.sidebar>div:first-child{display:block;min-width:0}.sidebar-brand{margin:0;padding:2px 0 8px}.kp-primary-nav{display:flex;overflow-x:auto;gap:5px;white-space:nowrap;scrollbar-width:thin;overscroll-behavior-x:contain;padding-bottom:4px}.kp-nav-group{display:contents}.kp-nav-heading{display:none}.kp-primary-nav .nav-item-btn{flex:0 0 auto;min-height:40px;font-size:13px;margin:0;padding:8px 12px}.kp-mobile-controls{display:flex;gap:6px;position:absolute;right:10px;top:9px}.kp-mobile-controls button{font-size:11px;padding:6px 9px}.top-header>div:last-child{display:flex!important}.top-header{flex-wrap:wrap}.kp-cert{padding:24px 15px}.kp-cert h2{font-size:20px}}
+@media print{@page{size:A4 landscape;margin:12mm}.kp-cert{width:100%;min-height:170mm;box-sizing:border-box;outline-offset:-13px}.kp-cert h2{font-size:28px}}
+</style></head>
 <body>
   <div class="terminal-app">
-    <!-- Left Sidebar with Clean Menus: TRADES, ENTRY MODELS & LIBRARY -->
+    <!-- Left Sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="Primary Terminal Navigation">
       <div>
         <div class="sidebar-brand">
-          <div class="brand-mark" aria-hidden="true">TJ</div>
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M4 16L9.5 10.5L13 14L20 6.5" stroke="#a5b4fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M15.5 6.5H20V11" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="5" y="15" width="2.5" height="5" rx="1" fill="#818cf8"/>
+              <rect x="11" y="12" width="2.5" height="8" rx="1" fill="#6366f1"/>
+            </svg>
+          </div>
           <div>
-            <div class="brand-title">Trade<span>Journal</span></div>
-            <div class="brand-sub">Execution &amp; Playbook Terminal</div>
+            <div class="brand-title">KPJOURNAL</div>
+            <div class="brand-sub">Evidence Creates Edge. TRADE WITH EVIDENCE. NOT ASSUMPTIONS.</div>
           </div>
         </div>
 
-        <!-- 1. TRADES MENU -->
-        <button type="button" class="nav-item-btn active" id="navTradesDashboard" onclick="switchSection('trades')">Trades</button>
-
-        <!-- 2. ENTRY MODELS MENU -->
-        <button type="button" class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')">Entry Models</button>
-
-        <!-- 3. LIBRARY MENU -->
-        <button type="button" class="nav-item-btn" id="navLibraryDashboard" onclick="switchSection('library')">Library</button>
+<div class="kp-mobile-controls"><button class="btn-sm" onclick="toggleThemeMode()" aria-label="Toggle light or dark theme">Theme</button><button class="btn-sm" onclick="openCloudModal()">Account</button></div><nav class="kp-primary-nav" aria-label="App sections"><div class="kp-nav-group"><div class="kp-nav-heading">Workspace</div><button type="button" class="nav-item-btn kp-nav" data-kp="overview" onclick="switchSection('overview')">Overview</button><button type="button" class="nav-item-btn active" id="navTradesDashboard" onclick="switchSection('trades')">Journal</button><button type="button" class="nav-item-btn kp-nav" data-kp="performance" onclick="switchSection('performance')">Performance</button><button type="button" class="nav-item-btn kp-nav" data-kp="markets" onclick="switchSection('markets')">Markets</button></div><div class="kp-nav-group"><div class="kp-nav-heading">Development</div><button type="button" class="nav-item-btn" id="navModelsDashboard" onclick="switchSection('models')">Entry Models</button><button type="button" class="nav-item-btn kp-nav" data-kp="lab" onclick="switchSection('lab')">Model Lab</button><button type="button" class="nav-item-btn kp-nav" data-kp="simulator" onclick="switchSection('simulator')">Simulator</button><button type="button" class="nav-item-btn kp-nav" data-kp="mindset" onclick="switchSection('mindset')">Mindset</button></div><div class="kp-nav-group"><div class="kp-nav-heading">Education</div><button type="button" class="nav-item-btn kp-nav" data-kp="academy" onclick="switchSection('academy')">Academy</button><button type="button" class="nav-item-btn" id="navLibraryDashboard" onclick="switchSection('library')">Library</button><button type="button" class="nav-item-btn kp-nav" data-kp="community" onclick="switchSection('community')">Community</button></div><div class="kp-nav-group"><div class="kp-nav-heading">Utilities</div><button type="button" class="nav-item-btn kp-nav" data-kp="tools" onclick="switchSection('tools')">Tools</button></div></nav>
       </div>
 
-      <!-- Theme Toggle + Collapsible Backup & Export Controls -->
-      <div class="pt-4 border-t border-slate-800/40 flex flex-col gap-2">
+      <div class="pt-4 border-t border-indigo-500/20 flex flex-col gap-2">
         <button type="button" class="btn-sm w-full justify-between" id="themeToggleBtn" onclick="toggleThemeMode()">
           <span id="themeToggleText">☀️ Light Mode</span>
-          <span id="themeBadgeLabel" class="text-xs font-bold text-violet-400">DARK</span>
+          <span id="themeBadgeLabel" class="text-xs font-bold text-indigo-400">INDIGO DARK</span>
         </button>
 
-        <button type="button" class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-violet-400 bg-transparent border-0" onclick="toggleBackupDrawer()">
+        <button type="button" class="w-full flex items-center justify-between px-2 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-indigo-300 bg-transparent border-0" onclick="toggleBackupDrawer()">
           <span>Data &amp; Backup</span>
-          <span id="backupToggleLabel" class="text-xs font-semibold text-violet-400">Show ▼</span>
+          <span id="backupToggleLabel" class="text-xs font-semibold text-indigo-400">Show ▼</span>
         </button>
         <div id="backupDrawerBody" class="flex flex-col gap-2" style="display:none;">
           <button type="button" class="btn-primary btn-sm w-full justify-start" id="cloudSyncNavBtn" onclick="openCloudModal()">
@@ -940,51 +1164,35 @@
     <div class="main-column">
       <header class="top-header">
         <div class="flex items-center gap-3 flex-wrap">
-          <button type="button" class="mobile-sidebar-toggle btn-sm" onclick="toggleMobileSidebar()">☰ Menu</button>
           <div>
-            <h1 id="topPageTitle" class="text-xl font-extrabold tracking-tight text-[var(--text-main)]">Dashboard</h1>
-            <p id="topPageSubtitle" class="text-sm text-[var(--text-muted)]">Trades overview, performance stats, interactive equity curve &amp; multi-timeframe log</p>
+            <h1 id="topPageTitle" class="text-xl font-extrabold tracking-tight text-[var(--text-main)]">KPJOURNAL — Journal</h1>
+            <p id="topPageSubtitle" class="text-sm text-[var(--text-muted)]">Evidence Creates Edge. TRADE WITH EVIDENCE. NOT ASSUMPTIONS.</p>
           </div>
         </div>
 
-        <!-- Shared Date Range Selector + Section Action Button -->
         <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" class="btn-primary btn-sm" id="headerLogTradeBtn" onclick="openTradeModal()">+ Log New Trade</button>
           <button type="button" class="btn-primary btn-sm" id="headerNewModelBtn" style="display:none;" onclick="openModelEditor()">+ New Entry Model</button>
-          <button type="button" class="btn-primary btn-sm" id="headerNewArticleBtn" style="display:none;" onclick="openArticleEditor()">+ New Article</button>
-          <div class="flex items-center gap-1.5 flex-wrap" id="headerRangeBar">
-            <button type="button" class="btn-sm pill-btn active" id="presetCalendarMonth" onclick="setRangePreset('calendarMonth')">Month</button>
-            <button type="button" class="btn-sm pill-btn" id="presetLast3Months" onclick="setRangePreset('last3Months')">3M</button>
-            <button type="button" class="btn-sm pill-btn" id="presetLast6Months" onclick="setRangePreset('last6Months')">6M</button>
-            <button type="button" class="btn-sm pill-btn" id="presetAllTime" onclick="setRangePreset('allTime')">All Time</button>
-            <button type="button" class="btn-sm pill-btn" id="presetCustom" onclick="setRangePreset('custom')">Custom</button>
-            <div id="customDatesBox" style="display:none;" class="flex items-center gap-1.5">
-              <input type="date" id="filterStart" onchange="renderAll()" style="width:auto; padding:6px 10px; font-size:13px;" />
-              <input type="date" id="filterEnd" onchange="renderAll()" style="width:auto; padding:6px 10px; font-size:13px;" />
-            </div>
-          </div>
+          <button type="button" class="btn-primary btn-sm" id="headerNewBookBtn" style="display:none;" onclick="openNewBookModal()">+ New Book</button>
+
         </div>
       </header>
 
       <main class="workspace-container">
+<div class="news-strip-card" id="highImpactNewsStrip" aria-label="Upcoming High-Impact News"></div>
+<section id="kpExtra" style="display:none"></section>
         <!-- ==================== SECTION 1: TRADES DASHBOARD ==================== -->
         <section id="tradesSection" aria-label="Trades Dashboard">
-          <!-- High-Impact News Countdown Strip -->
-          <div class="news-strip-card" id="highImpactNewsStrip" aria-label="Upcoming High-Impact News"></div>
+          
 
-          <!-- Session Guardrail & Best vs. Worst Leak Strip -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
             <div class="term-card" id="sessionGuardrailCard" aria-label="Today's Session Status"></div>
             <div class="term-card" id="leakBreakdownCard" aria-label="Best vs Worst Leak Breakdown"></div>
           </div>
 
-          <!-- Session & Instrument Breakdown Strip -->
           <div class="term-card mb-5" id="sessionPairBreakdownCard" aria-label="Session and Instrument Breakdown"></div>
 
-          <!-- Primary & Risk KPI Stats -->
           <div class="kpi-grid" id="tradesKpiGrid"></div>
 
-          <!-- Equity Curve + Session & Mistake Tag Analytics -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
             <div class="term-card lg:col-span-2">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -1020,18 +1228,26 @@
             </div>
           </div>
 
-          <!-- Calendar & Month Navigation -->
           <div class="term-card mb-6" style="padding:0; overflow:hidden;">
-            <div class="p-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+            <div class="calendar-toolbar p-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2 flex-wrap">
                 <button type="button" class="btn-sm" onclick="changeMonth(-1)">◀ Prev</button>
                 <span id="calendarMonthTitle" class="text-base font-bold text-[var(--text-main)] px-2"></span>
                 <button type="button" class="btn-sm" onclick="changeMonth(1)">Next ▶</button>
                 <button type="button" class="btn-sm" onclick="goToday()">Today</button>
               </div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs text-[var(--text-muted)]">Daily Limit: <strong class="text-[var(--loss)]">Max 2 Losses / Day</strong></span>
-                <button type="button" class="btn-primary btn-sm" onclick="openTradeModal()">+ Add Trade</button>
+              <div class="calendar-actions flex items-center gap-2 flex-wrap">
+                <div class="calendar-range" id="headerRangeBar">
+                  <button type="button" class="btn-sm pill-btn active" id="presetCustom" onclick="setRangePreset('custom')">Custom</button>
+                  <button type="button" class="btn-sm pill-btn" id="presetAllTime" onclick="setRangePreset('allTime')">All</button>
+                  <div id="customDatesBox" class="custom-dates-box">
+                    <input type="date" id="filterStart" aria-label="Start date" onchange="renderAll()" />
+                    <span>to</span>
+                    <input type="date" id="filterEnd" aria-label="End date" onchange="renderAll()" />
+                  </div>
+                </div>
+                <span class="calendar-daily-limit text-xs text-[var(--text-muted)]">Daily Limit: <strong class="text-[var(--loss)]">Max 2 Losses / Day</strong></span>
+                <button type="button" class="btn-primary btn-sm calendar-log-trade" onclick="openTradeModal()">+ Log New Trade</button>
               </div>
             </div>
             <div class="cal-weekdays">
@@ -1040,7 +1256,6 @@
             <div class="cal-days" id="calendarDaysGrid"></div>
           </div>
 
-          <!-- Filtered Trade Log Table -->
           <div class="term-card" style="padding:0; overflow:hidden;">
             <div class="p-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1113,7 +1328,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <h2 class="text-base font-bold text-[var(--text-main)]">📖 Linked Library Playbook Notes</h2>
-                <p class="text-sm text-[var(--text-muted)]">Jump straight to pinned or model-linked Library articles before a session</p>
+                <p class="text-sm text-[var(--text-muted)]">Jump straight into a book from the Library before a session</p>
               </div>
               <button type="button" class="btn-sm" onclick="switchSection('library')">Open Full Library →</button>
             </div>
@@ -1158,28 +1373,94 @@
           </div>
         </section>
 
-        <!-- ==================== SECTION 3: LIBRARY BLOG & THEORY ==================== -->
-        <section id="librarySection" style="display:none;" aria-label="Library Knowledge Base">
-          <div class="term-card mb-5">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div>
-                <h2 class="text-base font-bold text-[var(--text-main)]">📚 Library &amp; Market Mechanics</h2>
-                <p class="text-sm text-[var(--text-muted)]">Write and study structured notes on market structure, liquidity, price delivery, and case studies</p>
+        <!-- ==================== SECTION 3: LIBRARY BOOKSHELF & PAGE-FOLDING READER ==================== -->
+        <section id="librarySection" style="display:none;" aria-label="Library Bookshelf & Page Reader">
+          <div id="bookshelfView">
+            <div class="term-card mb-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-[var(--text-main)]">📚 KPJOURNAL Bookshelf</h2>
+                  <p class="text-sm text-[var(--text-muted)]">Open any book to read page by page with folding page corners, or create your own books and chapters</p>
+                </div>
+                <button type="button" class="btn-primary btn-sm" onclick="openNewBookModal()">+ New Book</button>
               </div>
-              <button type="button" class="btn-primary btn-sm" onclick="openArticleEditor()">+ Write New Article</button>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                <div class="md:col-span-8 flex flex-wrap gap-2" id="articleCategoryChips"></div>
+                <div class="md:col-span-4">
+                  <input type="text" id="articleSearchInput" placeholder="Search books, chapters, ideas..." oninput="renderLibraryDashboard()" />
+                </div>
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-              <div class="md:col-span-8 flex flex-wrap gap-2" id="articleCategoryChips"></div>
-              <div class="md:col-span-4">
-                <input type="text" id="articleSearchInput" placeholder="Search library articles, concepts, tags..." oninput="renderLibraryDashboard()" />
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="articlesGrid"></div>
+          </div>
+
+          <div id="bookReaderView" style="display:none;">
+            <div class="reader-brandbar">
+              <div class="reader-brand-lockup"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 16L9.5 10.5L13 14L20 6.5" stroke="#a5b4fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 6.5H20V11" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>KPJOURNAL</span></div>
+              <div class="reader-book-label" id="readerBookTitleImmersive">Book Title</div>
+              <button type="button" class="reader-exit" onclick="closeBookReader()" aria-label="Close book and return to bookshelf">✕ <span>Close book</span></button>
+            </div>
+            <div class="reader-toolbar term-card mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 flex-wrap"><div><div class="text-xs font-bold uppercase tracking-wider text-indigo-400" id="readerBookCategory">Category</div><h2 class="text-lg font-extrabold text-[var(--text-main)] leading-tight" id="readerBookTitle">Book Title</h2></div></div>
+              <div class="flex items-center gap-2 flex-wrap"><button type="button" class="btn-sm" id="togglePageEditBtn" onclick="toggleBookEditMode()">✎ Edit Page</button><button type="button" class="btn-sm" onclick="addPageToCurrentBook()">+ Add Page</button><button type="button" class="btn-danger btn-sm" onclick="deleteCurrentBook()">Delete Book</button></div>
+            </div>
+            <div class="reader-pagination flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+              <div class="flex items-center gap-2 flex-wrap" id="bookChapterTabs"></div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="btn-sm" id="prevSpreadBtn" onclick="turnBookPage(-1)">◀ Prev Page</button>
+                <span class="text-xs font-bold text-[var(--text-muted)] px-2" id="spreadIndicator">Spread 1 / 1</span>
+                <button type="button" class="btn-sm" id="nextSpreadBtn" onclick="turnBookPage(1)">Next Page ▶</button>
+              </div>
+            </div>
+
+            <div class="book-reader-stage">
+              <div class="book-hardcover-frame">
+                <div class="book-spread" id="bookSpreadContainer">
+                  <div class="book-page book-page-left" id="bookLeftPage"></div>
+                  <div class="book-center-spine" aria-hidden="true"></div>
+                  <div class="book-page book-page-right" id="bookRightPage"></div>
+                </div>
               </div>
             </div>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="articlesGrid"></div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- ==================== NEW BOOK MODAL ==================== -->
+  <div class="modal-backdrop" id="newBookModalBackdrop" onclick="if(event.target===this) closeNewBookModal()">
+    <div class="modal-panel" style="max-width:560px;">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+        <h3 class="text-lg font-bold text-white">Create New Library Book</h3>
+        <button type="button" class="btn-sm" onclick="closeNewBookModal()">✕</button>
+      </div>
+      <div class="mb-3">
+        <label for="newBookTitleInput">Book Title</label>
+        <input type="text" id="newBookTitleInput" placeholder="e.g., Liquidity Sweeps & Session Delivery" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label for="newBookCategorySelect">Topic Category</label>
+          <select id="newBookCategorySelect"></select>
+        </div>
+        <div>
+          <label for="newBookLinkedModelSelect">Linked Entry Model (Optional)</label>
+          <select id="newBookLinkedModelSelect">
+            <option value="">— None —</option>
+          </select>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label for="newBookSummaryInput">Book Premise / Opening Note</label>
+        <textarea id="newBookSummaryInput" rows="3" placeholder="What does this book teach or document?"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn-sm" onclick="closeNewBookModal()">Cancel</button>
+        <button type="button" class="btn-primary btn-sm" onclick="createNewBook()">Create &amp; Open Book</button>
+      </div>
     </div>
   </div>
 
@@ -1243,7 +1524,7 @@
 
       <div id="modalChecklistBox" style="display:none;" class="mb-4 p-4 rounded-xl bg-slate-950/75 border border-slate-800">
         <div class="flex items-center justify-between gap-2 mb-2.5">
-          <span id="modalChecklistTitle" class="text-sm font-bold text-violet-300">Model Checklist</span>
+          <span id="modalChecklistTitle" class="text-sm font-bold text-indigo-300">Model Checklist</span>
           <span id="modalChecklistRatio" class="text-sm font-bold text-slate-300">0/0</span>
         </div>
         <div id="modalChecklistList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
@@ -1264,19 +1545,18 @@
       <div class="flex flex-col gap-4 mb-5">
         <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <span class="text-sm font-bold text-violet-300">HTF Chart &amp; Notes</span>
+            <span class="text-sm font-bold text-indigo-300">HTF Chart &amp; Notes</span>
             <input type="file" id="t_htfFile" accept="image/*" onchange="handleSlotFile(event, 'htf')" style="width:auto; padding:6px 10px; font-size:13px;" />
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <div class="lg:col-span-7">
-              <textarea id="tHtfNotes" rows="5" placeholder="Write higher timeframe bias, liquidity targets, and narrative clearly..."></textarea>
+              <textarea id="tHtfNotes" rows="4" placeholder="Write higher timeframe bias, liquidity targets, and narrative clearly..."></textarea>
             </div>
             <div class="lg:col-span-5">
               <div id="t_htfBox" style="display:none;" class="p-2 rounded-xl bg-slate-950/90 border border-slate-800">
-                <img id="t_htfPreview" alt="HTF preview" class="w-full max-h-56 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('htf')" />
+                <img id="t_htfPreview" alt="HTF preview" class="w-full max-h-52 object-contain rounded-lg bg-black" />
                 <div class="flex gap-2 mt-2">
-                  <button type="button" class="btn-sm flex-1" onclick="openStudio('htf')">✏️ Draw / Zoom</button>
-                  <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('htf')">Remove</button>
+                  <button type="button" class="btn-danger btn-sm flex-1" onclick="clearSlotFile('htf')">Remove Chart</button>
                 </div>
               </div>
             </div>
@@ -1285,19 +1565,18 @@
 
         <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <span class="text-sm font-bold text-indigo-300">MTF Chart &amp; Notes</span>
+            <span class="text-sm font-bold text-sky-300">MTF Chart &amp; Notes</span>
             <input type="file" id="t_mtfFile" accept="image/*" onchange="handleSlotFile(event, 'mtf')" style="width:auto; padding:6px 10px; font-size:13px;" />
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <div class="lg:col-span-7">
-              <textarea id="tMtfNotes" rows="5" placeholder="Write medium timeframe POI, structure shifts, and confirmations..."></textarea>
+              <textarea id="tMtfNotes" rows="4" placeholder="Write medium timeframe POI, structure shifts, and confirmations..."></textarea>
             </div>
             <div class="lg:col-span-5">
               <div id="t_mtfBox" style="display:none;" class="p-2 rounded-xl bg-slate-950/90 border border-slate-800">
-                <img id="t_mtfPreview" alt="MTF preview" class="w-full max-h-56 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('mtf')" />
+                <img id="t_mtfPreview" alt="MTF preview" class="w-full max-h-52 object-contain rounded-lg bg-black" />
                 <div class="flex gap-2 mt-2">
-                  <button type="button" class="btn-sm flex-1" onclick="openStudio('mtf')">✏️ Draw / Zoom</button>
-                  <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('mtf')">Remove</button>
+                  <button type="button" class="btn-danger btn-sm flex-1" onclick="clearSlotFile('mtf')">Remove Chart</button>
                 </div>
               </div>
             </div>
@@ -1311,14 +1590,13 @@
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <div class="lg:col-span-7">
-              <textarea id="tLtfNotes" rows="5" placeholder="Write lower timeframe entry trigger, stop placement, and management..."></textarea>
+              <textarea id="tLtfNotes" rows="4" placeholder="Write lower timeframe entry trigger, stop placement, and management..."></textarea>
             </div>
             <div class="lg:col-span-5">
               <div id="t_ltfBox" style="display:none;" class="p-2 rounded-xl bg-slate-950/90 border border-slate-800">
-                <img id="t_ltfPreview" alt="LTF preview" class="w-full max-h-56 object-contain rounded-lg bg-black cursor-zoom-in" onclick="openStudio('ltf')" />
+                <img id="t_ltfPreview" alt="LTF preview" class="w-full max-h-52 object-contain rounded-lg bg-black" />
                 <div class="flex gap-2 mt-2">
-                  <button type="button" class="btn-sm flex-1" onclick="openStudio('ltf')">✏️ Draw / Zoom</button>
-                  <button type="button" class="btn-danger btn-sm" onclick="clearSlotFile('ltf')">Remove</button>
+                  <button type="button" class="btn-danger btn-sm flex-1" onclick="clearSlotFile('ltf')">Remove Chart</button>
                 </div>
               </div>
             </div>
@@ -1383,121 +1661,7 @@
     </div>
   </div>
 
-  <!-- ==================== LIBRARY ARTICLE EDITOR MODAL ==================== -->
-  <div class="modal-backdrop" id="articleEditorBackdrop" onclick="if(event.target===this) closeArticleEditor()">
-    <div class="modal-panel" style="max-width:960px;">
-      <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--border-subtle)]">
-        <div>
-          <h2 id="articleEditorTitle" class="text-lg font-bold text-[var(--text-main)]">Write Library Article</h2>
-          <p class="text-xs text-[var(--text-muted)]">Build structured chapters with named sections, custom subsections, quotes, and optional charts</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="deleteArticleBtn" class="btn-danger btn-sm" style="display:none;" onclick="deleteArticle()">Delete Article</button>
-          <button type="button" class="btn-sm" onclick="closeArticleEditor()">✕</button>
-        </div>
-      </div>
-
-      <input type="hidden" id="artId" />
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-        <div class="sm:col-span-2">
-          <label for="artTitle">Article Title</label>
-          <input type="text" id="artTitle" placeholder="e.g., How to Develop an Edge in Trading: Focus, Observation & Pattern Recognition" />
-        </div>
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="artCategory" class="mb-0">Topic Category</label>
-            <button type="button" class="btn-sm" style="padding:2px 8px; font-size:11.5px;" onclick="toggleNewTopicCategoryBox()">+ Add Category</button>
-          </div>
-          <select id="artCategory"></select>
-          <div id="newTopicCategoryBox" style="display:none;" class="flex items-center gap-1.5 mt-2">
-            <input type="text" id="newTopicCategoryInput" placeholder="New category name..." style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTopicCategory();}" />
-            <button type="button" class="btn-primary btn-sm" style="padding:7px 10px; font-size:12px;" onclick="addCustomTopicCategory()">Add</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="mb-4">
-        <label for="artSummary">Core Thesis / Introduction</label>
-        <textarea id="artSummary" rows="2" style="min-height:66px;" placeholder="Opening thesis or big-picture overview of this article..."></textarea>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
-        <div>
-          <label for="artLinkedModel">Related Entry Model (Optional)</label>
-          <select id="artLinkedModel">
-            <option value="">— None —</option>
-          </select>
-        </div>
-        <div class="flex items-end">
-          <label class="flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer select-none mb-2">
-            <input type="checkbox" id="artPinned" style="width:auto;" />
-            <span>Pin Article to Top (Must-Review)</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Structured Sections & Custom Subsections Builder -->
-      <div class="mb-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <label class="mb-0 text-base text-white">Article Sections &amp; Subsections</label>
-            <p class="text-xs text-slate-400">Add sections, name your own subsections (Summary, Key Rules, Key Takeaway, Quote, or custom), and attach optional charts.</p>
-          </div>
-          <button type="button" class="btn-primary btn-sm" onclick="addArticleSection()">+ Add Section</button>
-        </div>
-        <div id="articleSectionsEditorList" class="flex flex-col gap-4"></div>
-      </div>
-
-      <!-- Optional General / Appendix Chart Diagrams -->
-      <div class="mb-5 p-4 rounded-xl bg-slate-950/60 border border-slate-800">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div>
-            <label class="mb-0">Additional Reference Charts (Optional)</label>
-            <p class="text-xs text-slate-400">Attach extra chart diagrams at the end of the article if needed</p>
-          </div>
-          <button type="button" class="btn-sm" onclick="addArticleDiagramSlot()">+ Add Chart Diagram</button>
-        </div>
-        <div id="articleDiagramsEditorList" class="flex flex-col gap-3 mt-3"></div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
-        <button type="button" class="btn-sm" onclick="closeArticleEditor()">Cancel</button>
-        <button type="button" class="btn-primary btn-sm" onclick="saveArticle()">Publish Article</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== LIBRARY ARTICLE READER MODAL ==================== -->
-  <div class="modal-backdrop" id="articleReaderBackdrop" onclick="if(event.target===this) closeArticleReader()">
-    <div class="modal-panel" style="max-width:920px; padding:28px;">
-      <div class="flex flex-wrap items-start justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
-        <div class="max-w-2xl">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="readerCategoryBadge" class="tag-pill active-session" style="cursor:default;">Market Structure</span>
-            <span id="readerReadTimeBadge" class="text-xs text-slate-400 font-semibold"></span>
-          </div>
-          <h2 id="readerTitle" class="text-2xl font-extrabold text-white mt-2.5 leading-snug tracking-tight">Article Title</h2>
-          <p id="readerMeta" class="text-xs text-slate-400 mt-1"></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" class="btn-sm" id="readerEditBtn">✎ Edit Article</button>
-          <button type="button" class="btn-sm" onclick="closeArticleReader()">✕</button>
-        </div>
-      </div>
-
-      <div id="readerSummaryBox" class="p-4 rounded-xl bg-violet-950/25 border border-violet-700/35 text-sm text-violet-100 leading-relaxed mb-5"></div>
-      <div id="readerTocBox" style="display:none;" class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 mb-6"></div>
-      <div id="readerSectionsContainer" class="flex flex-col gap-6 mb-6"></div>
-      <div id="readerBodyText" style="display:none;" class="text-sm text-slate-200 whitespace-pre-line leading-relaxed mb-5"></div>
-      <div id="readerTakeawaysBox" style="display:none;" class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 mb-5">
-        <div class="text-sm font-bold text-emerald-300 mb-2">Key Takeaways</div>
-        <div id="readerTakeawaysText" class="text-sm text-slate-200 whitespace-pre-line"></div>
-      </div>
-      <div id="readerChartsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </div>
-  </div>
-
-  <!-- ==================== QUICK TRADE REVIEW MODAL (READ-ONLY) ==================== -->
+  <!-- ==================== QUICK TRADE REVIEW MODAL ==================== -->
   <div class="modal-backdrop" id="tradeReviewBackdrop" onclick="if(event.target===this) closeTradeReviewModal()">
     <div class="modal-panel" style="max-width:980px;">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
@@ -1532,48 +1696,13 @@
     </div>
   </div>
 
-  <!-- ==================== CHART ZOOM & ANNOTATION STUDIO ==================== -->
-  <div class="studio-backdrop" id="studioBackdrop">
-    <div class="studio-toolbar">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <strong id="studioTitle" class="text-xs font-bold text-violet-300 mr-2">Chart Studio</strong>
-        <button type="button" id="toolPan" class="btn-sm active-tool" onclick="setTool('pan')">✋ Pan/Zoom</button>
-        <button type="button" id="toolLine" class="btn-sm" onclick="setTool('line')">📏 Line</button>
-        <button type="button" id="toolHline" class="btn-sm" onclick="setTool('hline')">➖ H-Level</button>
-        <button type="button" id="toolZone" class="btn-sm" onclick="setTool('zone')">▭ Zone</button>
-        <button type="button" id="toolFree" class="btn-sm" onclick="setTool('free')">✏️ Freehand</button>
-        <input type="color" id="drawColor" value="#a78bfa" style="width:32px; height:28px; padding:1px;" />
-        <select id="drawWidth" style="width:auto; padding:4px 8px; font-size:12px;">
-          <option value="2">Thin</option>
-          <option value="3.5" selected>Medium</option>
-          <option value="6">Thick</option>
-        </select>
-        <button type="button" class="btn-sm" onclick="undoShape()">↩ Undo</button>
-        <button type="button" class="btn-sm" onclick="clearShapes()">🗑 Clear</button>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button type="button" class="btn-sm" onclick="zoomBy(-0.25)">－</button>
-        <span id="zoomReadout" class="text-xs font-bold text-violet-300 px-1">100%</span>
-        <button type="button" class="btn-sm" onclick="zoomBy(0.25)">＋</button>
-        <button type="button" class="btn-sm" onclick="resetView()">Reset</button>
-        <button type="button" class="btn-primary btn-sm" onclick="applyAndCloseStudio()">✔ Done</button>
-      </div>
-    </div>
-
-    <div class="studio-stage" id="studioStage" onwheel="handleWheel(event)">
-      <div id="canvasWrap" style="position:relative; transform-origin:center center;">
-        <canvas id="chartCanvas"></canvas>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== SUPABASE CLOUD SYNC MODAL ==================== -->
   <div class="modal-backdrop" id="cloudModalBackdrop" onclick="if(event.target===this) closeCloudModal()">
     <div class="modal-panel" style="max-width:620px;">
       <div class="flex flex-wrap items-center justify-between pb-3 mb-4 border-b border-slate-800">
         <div>
-          <h3 class="text-lg font-bold text-white">☁️ Supabase Cloud Sync</h3>
-          <p class="text-xs text-slate-400">Sync trades, entry models &amp; library articles across desktop and phone</p>
+          <h3 class="text-lg font-bold text-white">☁️ KPJOURNAL Cloud Sync</h3>
+          <p class="text-xs text-slate-400">Sync trades, entry models &amp; books across desktop and phone</p>
         </div>
         <button type="button" class="btn-sm" onclick="closeCloudModal()">✕</button>
       </div>
@@ -1590,7 +1719,7 @@
       </div>
 
       <div class="mb-4">
-        <div class="text-xs font-bold uppercase tracking-wider text-violet-300 mb-2">1. Supabase Project Credentials</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2">1. Supabase Project Credentials</div>
         <div class="grid grid-cols-1 gap-3">
           <div>
             <label for="sbUrlInput">Project URL</label>
@@ -1607,7 +1736,7 @@
       </div>
 
       <div class="mb-4 pt-3 border-t border-slate-800">
-        <div class="text-xs font-bold uppercase tracking-wider text-violet-300 mb-2">2. Trader Account Sign-In</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2">2. Trader Account Sign-In</div>
         <div id="cloudAuthForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="sbEmailInput">Email</label>
@@ -1685,7 +1814,7 @@
           <div class="flex items-center justify-between gap-2">
             <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none mb-2">
               <input type="checkbox" id="newsEventInverse" style="width:auto;" />
-              <span>Inverse USD (e.g., Claims)</span>
+              <span>Inverse USD</span>
             </label>
             <button type="button" class="btn-primary btn-sm" onclick="addScheduledNewsEvent()">+ Add Event</button>
           </div>
@@ -1705,14 +1834,14 @@
   <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
 
   <script>
-    const TRADES_STORAGE_KEY = 'tj_dark_trades_v1';
-    const MODELS_STORAGE_KEY = 'tj_dark_models_v1';
-    const ARTICLES_STORAGE_KEY = 'tj_dark_articles_v1';
-    const NEWS_STORAGE_KEY = 'tj_high_impact_news_v1';
-    const NEWS_INSTRUMENT_KEY = 'tj_news_instrument_v1';
-    const CUSTOM_CATEGORIES_KEY = 'tj_custom_article_categories_v1';
-    const THEME_STORAGE_KEY = 'tj_theme_mode_v1';
-    const SB_CONFIG_KEY = 'tj_supabase_cfg_v1';
+    const TRADES_STORAGE_KEY = 'te_dark_trades_v1';
+    const MODELS_STORAGE_KEY = 'te_dark_models_v1';
+    const ARTICLES_STORAGE_KEY = 'te_dark_books_v1';
+    const NEWS_STORAGE_KEY = 'te_high_impact_news_v1';
+    const NEWS_INSTRUMENT_KEY = 'te_news_instrument_v1';
+    const CUSTOM_CATEGORIES_KEY = 'te_custom_book_categories_v1';
+    const THEME_STORAGE_KEY = 'te_theme_mode_v1';
+    const SB_CONFIG_KEY = 'te_supabase_cfg_v1';
     const CHART_BUCKET_NAME = 'trade-charts';
 
     const SESSION_OPTIONS = ['London Open', 'NY Open', 'Session Overlap', 'Asian Session'];
@@ -1728,11 +1857,15 @@
 
     let activeSection = 'trades';
     let currentCalDate = new Date();
-    let activeRangePreset = 'calendarMonth';
+    let activeRangePreset = 'custom';
     let selectedSessionFilter = '';
     let selectedMistakeFilter = '';
     let selectedArticleCategory = 'All';
     let selectedNewsInstrument = localStorage.getItem(NEWS_INSTRUMENT_KEY) || 'GOLD';
+
+    let activeBookId = null;
+    let activeSpreadIndex = 0;
+    let bookEditMode = false;
 
     let toastTimer = null;
     let newsCountdownInterval = null;
@@ -1748,10 +1881,6 @@
     let modalChecklistState = [];
     let modalTradeTagsState = [];
     let slotImages = { htf: '', mtf: '', ltf: '' };
-    let slotAnnotations = { htf: [], mtf: [], ltf: [] };
-    let reviewingTradeId = null;
-    let editorSectionsState = [];
-    let editorDiagramsState = [];
     let pendingJsonData = null;
 
     function uid(prefix = 'id') {
@@ -1759,22 +1888,13 @@
     }
 
     function setRangePreset(preset) {
-      activeRangePreset = preset || 'calendarMonth';
-      ['calendarMonth', 'last3Months', 'last6Months', 'allTime', 'custom'].forEach(p => {
-        const idMap = {
-          calendarMonth: 'presetCalendarMonth',
-          last3Months: 'presetLast3Months',
-          last6Months: 'presetLast6Months',
-          allTime: 'presetAllTime',
-          custom: 'presetCustom'
-        };
-        const btn = document.getElementById(idMap[p]);
+      activeRangePreset = preset === 'allTime' ? 'allTime' : 'custom';
+      ['custom', 'allTime'].forEach(p => {
+        const btn = document.getElementById(p === 'allTime' ? 'presetAllTime' : 'presetCustom');
         if (btn) btn.classList.toggle('active', p === activeRangePreset);
       });
       const customBox = document.getElementById('customDatesBox');
-      if (customBox) {
-        customBox.style.display = activeRangePreset === 'custom' ? 'flex' : 'none';
-      }
+      if (customBox) customBox.style.display = activeRangePreset === 'custom' ? 'flex' : 'none';
       renderAll();
     }
 
@@ -1789,7 +1909,7 @@
       const textEl = document.getElementById('themeToggleText');
       const badgeEl = document.getElementById('themeBadgeLabel');
       if (textEl) textEl.textContent = isLight ? '🌙 Dark Mode' : '☀️ Light Mode';
-      if (badgeEl) badgeEl.textContent = isLight ? 'LIGHT' : 'DARK';
+      if (badgeEl) badgeEl.textContent = isLight ? 'LIGHT' : 'INDIGO DARK';
     }
 
     function toggleThemeMode() {
@@ -1852,8 +1972,106 @@
     function dateToIso(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
+      const day = String(d.getDate()).getStart ? String(d.getDate()).padStart(2, '0') : String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function buildDefaultBookPages(title, summary, body, takeaways) {
+      const pages = [];
+      pages.push({
+        id: uid('pg'),
+        chapter: 'Chapter 1',
+        kicker: 'Opening & Premise',
+        title: title,
+        body: summary || 'Evidence creates edge. Trade with evidence, not assumptions.',
+        callout: takeaways ? takeaways.split('\n')[0] : 'Observe context first, verify structure second, and let data govern confidence.',
+        image: '',
+        imageCaption: ''
+      });
+
+      const chunks = String(body || '')
+        .split(/\n\s*\n/)
+        .map(p => p.trim())
+        .filter(Boolean);
+
+      if (chunks.length === 0) {
+        chunks.push('Write your detailed market observations, rules, and examples on this page.');
+      }
+
+      chunks.forEach((chunk, idx) => {
+        pages.push({
+          id: uid('pg'),
+          chapter: `Chapter ${Math.floor(idx / 2) + 1}`,
+          kicker: `Page ${pages.length + 1}`,
+          title: idx === 0 ? 'Core Principles' : `Execution & Evidence ${idx + 1}`,
+          body: chunk,
+          callout: idx === chunks.length - 1 && takeaways ? takeaways : '',
+          image: '',
+          imageCaption: ''
+        });
+      });
+
+      if (pages.length % 2 === 1) {
+        pages.push({
+          id: uid('pg'),
+          chapter: 'Field Notes',
+          kicker: 'Key Takeaways',
+          title: 'Summary & Checklist',
+          body: takeaways || '• Wait for clear context before executing\n• Log every trade objectively\n• Review evidence weekly',
+          callout: 'Evidence creates edge. Trade with evidence, not assumptions.',
+          image: '',
+          imageCaption: ''
+        });
+      }
+
+      return pages;
+    }
+
+    function normalizeBookPages(book) {
+      if (Array.isArray(book.pages) && book.pages.length > 0) {
+        return book.pages;
+      }
+      if (Array.isArray(book.sections) && book.sections.length > 0) {
+        const converted = [];
+        book.sections.forEach((sec, idx) => {
+          converted.push({
+            id: sec.id || uid('pg'),
+            chapter: `Section ${idx + 1}`,
+            kicker: book.category || 'Book Chapter',
+            title: sec.title || `Section ${idx + 1}`,
+            body: sec.body || '',
+            callout: '',
+            image: '',
+            imageCaption: ''
+          });
+          (sec.subsections || []).forEach(sub => {
+            converted.push({
+              id: sub.id || uid('pg'),
+              chapter: `Section ${idx + 1}`,
+              kicker: sub.title || 'Subsection',
+              title: sub.title || 'Notes',
+              body: sub.content || '',
+              callout: '',
+              image: sub.image || '',
+              imageCaption: sub.title || ''
+            });
+          });
+        });
+        if (converted.length % 2 === 1) {
+          converted.push({
+            id: uid('pg'),
+            chapter: 'Notes',
+            kicker: 'Reflection',
+            title: 'Key Takeaways',
+            body: book.keyTakeaways || 'Review your notes and apply them to your next session.',
+            callout: '',
+            image: '',
+            imageCaption: ''
+          });
+        }
+        return converted;
+      }
+      return buildDefaultBookPages(book.title, book.summary, book.body, book.keyTakeaways);
     }
 
     function seedDefaultData() {
@@ -1897,8 +2115,7 @@
           htfNotes: '4H bullish orderflow targeting equal highs above London range.',
           mtfNotes: '1H demand zone respected cleanly with strong rejection wicks.',
           ltfNotes: '5m CISD pullback filled smoothly; partial taken at +2R and runner held to +3.2R.',
-          charts: { htf: '', mtf: '', ltf: '' },
-          annotations: { htf: [], mtf: [], ltf: [] }
+          charts: { htf: '', mtf: '', ltf: '' }
         },
         {
           id: 'tr_seed_2',
@@ -1915,8 +2132,7 @@
           htfNotes: 'Bearish daily bias toward sell-side liquidity.',
           mtfNotes: '1H supply area marked.',
           ltfNotes: 'Entered before 5m shift completed; price spiked through stop before rolling over.',
-          charts: { htf: '', mtf: '', ltf: '' },
-          annotations: { htf: [], mtf: [], ltf: [] }
+          charts: { htf: '', mtf: '', ltf: '' }
         },
         {
           id: 'tr_seed_3',
@@ -1933,24 +2149,61 @@
           htfNotes: 'Bullish intraday draw.',
           mtfNotes: '15m imbalance aligned with session overlap.',
           ltfNotes: 'Executed per plan with disciplined stop placement.',
-          charts: { htf: '', mtf: '', ltf: '' },
-          annotations: { htf: [], mtf: [], ltf: [] }
+          charts: { htf: '', mtf: '', ltf: '' }
         }
       ];
 
       articles = [
         {
-          id: 'art_seed_1',
-          title: 'Internal vs. Swing Structure & Liquidity Draws',
-          category: 'Market Structure',
-          summary: 'Swing highs/lows govern major bias while internal structure creates execution legs toward liquidity pools.',
-          body: 'Always separate major swing structure from internal pullbacks. Internal structure often retraces into discount or premium arrays before price delivers into external liquidity.\n\nWait for candle body closes to confirm structural shifts rather than reacting to wicks alone.',
-          keyTakeaways: '• Identify the external liquidity draw before looking for LTF entries\n• Treat wick sweeps as liquidity grabs unless closed beyond\n• Align execution timeframe shifts with the higher-timeframe narrative',
+          id: 'book_evidence_edge',
+          title: 'Evidence Creates Edge',
+          category: 'Trading Psychology',
+          summary: 'Belief without sample data is an illusion. Real confidence comes from documented rules, context, and measured execution.',
           linkedModelId: 'model_sweep_cisd',
           pinned: true,
           updatedAt: dateToIso(today),
-          sections: [],
-          diagrams: []
+          pages: [
+            {
+              id: 'pg_1',
+              chapter: 'Chapter 1',
+              kicker: 'Opening Thesis',
+              title: 'Evidence Creates Edge',
+              body: 'A few winning trades or a sharp entry model do not prove a trading system.\n\nTrade with evidence, not assumptions—track market condition, liquidity context, and rule adherence across a real sample.',
+              callout: 'Evidence creates edge. Trade with evidence, not assumptions.',
+              image: '',
+              imageCaption: ''
+            },
+            {
+              id: 'pg_2',
+              chapter: 'Chapter 1',
+              kicker: 'Context vs. Signal',
+              title: 'Why Context Comes First',
+              body: 'An entry model tells you how to execute once conditions align, but market structure and liquidity pools tell you whether risk is justified in the first place.',
+              callout: 'Never confuse a single entry trigger with a complete trading edge.',
+              image: '',
+              imageCaption: ''
+            },
+            {
+              id: 'pg_3',
+              chapter: 'Chapter 2',
+              kicker: 'Process Discipline',
+              title: 'Separating Process From Outcome',
+              body: 'A disciplined loss following your checklist is better than an impulsive win outside your rules.\n\nJudge every trade by execution fidelity first, and let statistics judge the model over time.',
+              callout: '',
+              image: '',
+              imageCaption: ''
+            },
+            {
+              id: 'pg_4',
+              chapter: 'Chapter 2',
+              kicker: 'Weekly Audit',
+              title: 'Turning Logs Into Action',
+              body: '• Filter out setups taken outside your active session\n• Isolate mistakes like FOMO or early stop moves\n• Scale only models with proven expectancy',
+              callout: 'Small, consistent refinements compound faster than constant strategy hopping.',
+              image: '',
+              imageCaption: ''
+            }
+          ]
         }
       ];
 
@@ -1992,6 +2245,11 @@
         try { articles = JSON.parse(rawArticles || '[]') || []; } catch (_e) { articles = []; }
       }
 
+      articles = articles.map(b => ({
+        ...b,
+        pages: normalizeBookPages(b)
+      }));
+
       if (rawNews === null) {
         const sampleDate = new Date(Date.now() + 36 * 3600 * 1000);
         scheduledNews = [
@@ -2020,8 +2278,8 @@
     }
 
     function getAllTopicCategories() {
-      const fromArticles = articles.map(a => (a && a.category ? String(a.category).trim() : '')).filter(Boolean);
-      return Array.from(new Set([...DEFAULT_TOPIC_CATEGORIES, ...customTopicCategories, ...fromArticles]));
+      const fromBooks = articles.map(a => (a && a.category ? String(a.category).trim() : '')).filter(Boolean);
+      return Array.from(new Set([...DEFAULT_TOPIC_CATEGORIES, ...customTopicCategories, ...fromBooks]));
     }
 
     function saveStorage() {
@@ -2034,30 +2292,19 @@
         }
       }));
 
-      const compactArticles = articles.map(a => ({
-        ...a,
-        sections: Array.isArray(a.sections)
-          ? a.sections.map(sec => ({
-              ...sec,
-              subsections: Array.isArray(sec.subsections)
-                ? sec.subsections.map(sub => ({
-                    ...sub,
-                    image: (sub.image && sub.image.startsWith('data:')) ? '' : (sub.image || '')
-                  }))
-                : []
-            }))
-          : [],
-        diagrams: Array.isArray(a.diagrams)
-          ? a.diagrams.map(d => ({
-              ...d,
-              image: (d.image && d.image.startsWith('data:')) ? '' : (d.image || '')
+      const compactBooks = articles.map(b => ({
+        ...b,
+        pages: Array.isArray(b.pages)
+          ? b.pages.map(p => ({
+              ...p,
+              image: (p.image && p.image.startsWith('data:')) ? '' : (p.image || '')
             }))
           : []
       }));
 
       try { localStorage.setItem(TRADES_STORAGE_KEY, JSON.stringify(compactTrades)); } catch (_e) {}
       try { localStorage.setItem(MODELS_STORAGE_KEY, JSON.stringify(entryModels)); } catch (_e) {}
-      try { localStorage.setItem(ARTICLES_STORAGE_KEY, JSON.stringify(compactArticles)); } catch (_e) {}
+      try { localStorage.setItem(ARTICLES_STORAGE_KEY, JSON.stringify(compactBooks)); } catch (_e) {}
       try { localStorage.setItem(NEWS_STORAGE_KEY, JSON.stringify(scheduledNews)); } catch (_e) {}
     }
 
@@ -2086,21 +2333,20 @@
       document.getElementById('navModelsDashboard').classList.toggle('active', normalizedSection === 'models');
       document.getElementById('navLibraryDashboard').classList.toggle('active', normalizedSection === 'library');
 
-      document.getElementById('headerLogTradeBtn').style.display = normalizedSection === 'trades' ? 'inline-flex' : 'none';
       document.getElementById('headerNewModelBtn').style.display = normalizedSection === 'models' ? 'inline-flex' : 'none';
-      document.getElementById('headerNewArticleBtn').style.display = normalizedSection === 'library' ? 'inline-flex' : 'none';
+      document.getElementById('headerNewBookBtn').style.display = normalizedSection === 'library' ? 'inline-flex' : 'none';
 
       const titleEl = document.getElementById('topPageTitle');
       const subEl = document.getElementById('topPageSubtitle');
       if (normalizedSection === 'trades') {
-        titleEl.textContent = 'Dashboard';
-        subEl.textContent = 'Trades overview, performance stats, interactive equity curve & multi-timeframe log';
+        titleEl.textContent = 'KPJOURNAL — Journal';
+        subEl.textContent = 'Evidence Creates Edge. TRADE WITH EVIDENCE. NOT ASSUMPTIONS.';
       } else if (normalizedSection === 'models') {
-        titleEl.textContent = 'Entry Models';
+        titleEl.textContent = 'KPJOURNAL — Entry Models';
         subEl.textContent = 'Playbook execution models, checklist adherence & linked LTF trade examples';
       } else {
-        titleEl.textContent = 'Library';
-        subEl.textContent = 'Structured articles, market mechanics, liquidity notes & annotated chart walkthroughs';
+        titleEl.textContent = 'KPJOURNAL — Library';
+        subEl.textContent = 'Bookshelf & page-folding reader for market mechanics, liquidity & edge notes';
       }
 
       const sb = document.getElementById('sidebar');
@@ -2109,24 +2355,43 @@
       renderAll();
     }
 
-    /* ==================== LIBRARY KNOWLEDGE BASE ==================== */
+    /* ==================== LIBRARY BOOKSHELF & PAGE-FOLDING READER ==================== */
     function renderLibraryDashboard() {
       const chipsEl = document.getElementById('articleCategoryChips');
       const filterCategories = ['All', 'Pinned', ...getAllTopicCategories()];
-      chipsEl.innerHTML = filterCategories.map(cat => `
-        <button type="button" class="tag-pill ${selectedArticleCategory === cat ? 'active-session' : ''}" onclick="selectArticleCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
-      `).join('');
+      if (chipsEl) {
+        chipsEl.innerHTML = filterCategories.map(cat => `
+          <button type="button" class="tag-pill ${selectedArticleCategory === cat ? 'active-session' : ''}" onclick="selectArticleCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
+        `).join('');
+      }
+
+      const bookshelfView = document.getElementById('bookshelfView');
+      const readerView = document.getElementById('bookReaderView');
+
+      if (activeBookId) {
+        const book = articles.find(b => b.id === activeBookId);
+        if (book) {
+          document.body.classList.add('reader-focus');
+          if (bookshelfView) bookshelfView.style.display = 'none';
+          if (readerView) readerView.style.display = 'block';
+          renderBookReader(book);
+          return;
+        }
+        activeBookId = null;
+      }
+
+      document.body.classList.remove('reader-focus');
+      if (bookshelfView) bookshelfView.style.display = 'block';
+      if (readerView) readerView.style.display = 'none';
 
       const query = ((document.getElementById('articleSearchInput') || {}).value || '').trim().toLowerCase();
       const filtered = articles
-        .filter(a => {
-          if (selectedArticleCategory === 'Pinned' && !a.pinned) return false;
-          if (selectedArticleCategory !== 'All' && selectedArticleCategory !== 'Pinned' && a.category !== selectedArticleCategory) return false;
+        .filter(b => {
+          if (selectedArticleCategory === 'Pinned' && !b.pinned) return false;
+          if (selectedArticleCategory !== 'All' && selectedArticleCategory !== 'Pinned' && b.category !== selectedArticleCategory) return false;
           if (query) {
-            const secText = Array.isArray(a.sections)
-              ? a.sections.map(s => `${s.title} ${s.body} ${(s.subsections || []).map(sub => `${sub.title} ${sub.content}`).join(' ')}`).join(' ')
-              : '';
-            const hay = `${a.title} ${a.summary} ${a.body} ${a.keyTakeaways} ${secText}`.toLowerCase();
+            const pagesText = (b.pages || []).map(p => `${p.title} ${p.body} ${p.callout}`).join(' ');
+            const hay = `${b.title} ${b.summary} ${pagesText}`.toLowerCase();
             if (!hay.includes(query)) return false;
           }
           return true;
@@ -2134,32 +2399,32 @@
         .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 
       const grid = document.getElementById('articlesGrid');
+      if (!grid) return;
+
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full term-card text-center text-[var(--text-muted)] py-10">No library articles match your filter. Click <strong>+ Write New Article</strong> to create one.</div>`;
+        grid.innerHTML = `<div class="col-span-full term-card text-center text-[var(--text-muted)] py-10">No books match your filter. Click <strong>+ New Book</strong> to start a new book.</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(a => {
-        const linkedModel = entryModels.find(m => m.id === a.linkedModelId);
-        const secCount = Array.isArray(a.sections) ? a.sections.length : 0;
+      grid.innerHTML = filtered.map(b => {
+        const pageCount = Array.isArray(b.pages) ? b.pages.length : 0;
+        const linkedModel = entryModels.find(m => m.id === b.linkedModelId);
         return `
-          <div class="term-card flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="tag-pill active-session" style="padding:3px 10px; font-size:12px; cursor:default;">${escapeHtml(a.category || 'Market Structure')}</span>
-                <div class="flex items-center gap-1.5">
-                  ${secCount > 0 ? `<span class="text-xs text-[var(--text-muted)] font-semibold">${secCount} section${secCount === 1 ? '' : 's'}</span>` : ''}
-                  ${a.pinned ? `<span class="tag-pill active-aplus" style="padding:2px 9px; font-size:11.5px; cursor:default;">📌 Pinned</span>` : ''}
+          <div class="book-shelf-card" role="button" tabindex="0" aria-label="Open book: ${escapeHtml(b.title)}" onclick="openBookReader('${escapeHtml(b.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBookReader('${escapeHtml(b.id)}')}">
+            <div class="book-cover-spine" aria-hidden="true"></div>
+            <div class="book-cover-pages-edge" aria-hidden="true"></div>
+            <div class="book-cover-inner">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/25 border border-indigo-300/35 text-indigo-100">${escapeHtml(b.category || 'Trading Psychology')}</span>
+                  <span class="text-[11px] font-bold text-slate-300">${pageCount} pg${pageCount === 1 ? '' : 's'}</span>
                 </div>
+                <h3 class="book-cover-title mb-2">${escapeHtml(b.title)}</h3>
+                <p class="text-xs text-slate-200/85 line-clamp-3 leading-relaxed">${escapeHtml(b.summary || '')}</p>
               </div>
-              <h3 class="text-lg font-bold text-[var(--text-main)] mb-1.5">${escapeHtml(a.title)}</h3>
-              <p class="text-sm text-[var(--text-muted)] line-clamp-3">${escapeHtml(a.summary || a.body || '')}</p>
-            </div>
-            <div class="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
-              <span class="text-xs text-[var(--text-muted)]">${linkedModel ? `Model: ${escapeHtml(linkedModel.name)}` : `Updated ${escapeHtml(a.updatedAt || '')}`}</span>
-              <div class="flex items-center gap-2">
-                <button type="button" class="btn-sm" onclick="openArticleReader('${escapeHtml(a.id)}')">Read</button>
-                <button type="button" class="btn-sm" onclick="openArticleEditor('${escapeHtml(a.id)}')">Edit</button>
+              <div class="pt-3 border-t border-white/15 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-300/80 truncate">${linkedModel ? `Model: ${escapeHtml(linkedModel.name)}` : 'KPJOURNAL Edition'}</span>
+                <button type="button" class="btn-primary btn-sm" onclick="event.stopPropagation();openBookReader('${escapeHtml(b.id)}')">Open Book →</button>
               </div>
             </div>
           </div>
@@ -2172,458 +2437,288 @@
       renderLibraryDashboard();
     }
 
-    function toggleNewTopicCategoryBox() {
-      const box = document.getElementById('newTopicCategoryBox');
-      if (!box) return;
-      const hidden = box.style.display === 'none';
-      box.style.display = hidden ? 'flex' : 'none';
-      if (hidden) {
-        const inp = document.getElementById('newTopicCategoryInput');
-        if (inp) inp.focus();
-      }
-    }
-
-    function addCustomTopicCategory() {
-      const inp = document.getElementById('newTopicCategoryInput');
-      if (!inp) return;
-      const name = (inp.value || '').trim();
-      if (!name) return;
-      if (!customTopicCategories.includes(name) && !DEFAULT_TOPIC_CATEGORIES.includes(name)) {
-        customTopicCategories.push(name);
-        try {
-          localStorage.setItem(CUSTOM_CATEGORIES_KEY, JSON.stringify(customTopicCategories));
-        } catch (_e) {}
-      }
-      inp.value = '';
-      document.getElementById('newTopicCategoryBox').style.display = 'none';
-      populateArticleCategorySelect(name);
-      renderLibraryDashboard();
-      showToast(`Category "${name}" added.`);
-    }
-
-    function populateArticleCategorySelect(selectedValue = '') {
-      const sel = document.getElementById('artCategory');
-      if (!sel) return;
+    function openNewBookModal() {
+      const catSel = document.getElementById('newBookCategorySelect');
+      const modelSel = document.getElementById('newBookLinkedModelSelect');
       const cats = getAllTopicCategories();
-      sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (selectedValue && cats.includes(selectedValue)) {
-        sel.value = selectedValue;
+      if (catSel) {
+        catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       }
-    }
-
-    function openArticleEditor(articleId = '') {
-      const art = articles.find(a => a.id === articleId) || null;
-      document.getElementById('artId').value = art ? art.id : '';
-      document.getElementById('articleEditorTitle').textContent = art ? 'Edit Library Article' : 'Write Library Article';
-      document.getElementById('deleteArticleBtn').style.display = art ? 'inline-flex' : 'none';
-
-      populateArticleCategorySelect(art ? art.category : 'Market Structure');
-      document.getElementById('artTitle').value = art ? (art.title || '') : '';
-      document.getElementById('artSummary').value = art ? (art.summary || '') : '';
-      document.getElementById('artPinned').checked = Boolean(art && art.pinned);
-
-      const modelSel = document.getElementById('artLinkedModel');
-      modelSel.innerHTML = `<option value="">— None —</option>` + entryModels.map(m =>
-        `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`
-      ).join('');
-      modelSel.value = art ? (art.linkedModelId || '') : '';
-
-      if (art && Array.isArray(art.sections) && art.sections.length > 0) {
-        editorSectionsState = JSON.parse(JSON.stringify(art.sections));
-      } else if (art && (art.body || art.keyTakeaways)) {
-        editorSectionsState = [{
-          id: uid('sec'),
-          title: 'Core Notes',
-          body: art.body || '',
-          subsections: art.keyTakeaways
-            ? [{ id: uid('sub'), title: 'Key Takeaway', content: art.keyTakeaways, image: '' }]
-            : []
-        }];
-      } else {
-        editorSectionsState = [{
-          id: uid('sec'),
-          title: '',
-          body: '',
-          subsections: []
-        }];
+      if (modelSel) {
+        modelSel.innerHTML = `<option value="">— None —</option>` + entryModels.map(m =>
+          `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`
+        ).join('');
       }
-
-      editorDiagramsState = (art && Array.isArray(art.diagrams))
-        ? JSON.parse(JSON.stringify(art.diagrams))
-        : [];
-
-      renderArticleSectionsEditor();
-      renderArticleDiagramsEditor();
-      document.getElementById('articleEditorBackdrop').classList.add('open');
+      document.getElementById('newBookTitleInput').value = '';
+      document.getElementById('newBookSummaryInput').value = '';
+      document.getElementById('newBookModalBackdrop').classList.add('open');
     }
 
-    function closeArticleEditor() {
-      document.getElementById('articleEditorBackdrop').classList.remove('open');
+    function closeNewBookModal() {
+      document.getElementById('newBookModalBackdrop').classList.remove('open');
     }
 
-    function addArticleSection() {
-      editorSectionsState.push({
-        id: uid('sec'),
-        title: '',
-        body: '',
-        subsections: []
-      });
-      renderArticleSectionsEditor();
-    }
-
-    function removeArticleSection(secIdx) {
-      editorSectionsState.splice(secIdx, 1);
-      renderArticleSectionsEditor();
-    }
-
-    function addArticleSubsection(secIdx, presetTitle = '') {
-      if (!editorSectionsState[secIdx]) return;
-      if (!Array.isArray(editorSectionsState[secIdx].subsections)) {
-        editorSectionsState[secIdx].subsections = [];
-      }
-      editorSectionsState[secIdx].subsections.push({
-        id: uid('sub'),
-        title: presetTitle,
-        content: '',
-        image: ''
-      });
-      renderArticleSectionsEditor();
-    }
-
-    function removeArticleSubsection(secIdx, subIdx) {
-      if (!editorSectionsState[secIdx] || !Array.isArray(editorSectionsState[secIdx].subsections)) return;
-      editorSectionsState[secIdx].subsections.splice(subIdx, 1);
-      renderArticleSectionsEditor();
-    }
-
-    function handleSubsectionImageUpload(event, secIdx, subIdx) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (editorSectionsState[secIdx] && editorSectionsState[secIdx].subsections[subIdx]) {
-          editorSectionsState[secIdx].subsections[subIdx].image = String(reader.result || '');
-          renderArticleSectionsEditor();
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function renderArticleSectionsEditor() {
-      const list = document.getElementById('articleSectionsEditorList');
-      if (!list) return;
-
-      if (editorSectionsState.length === 0) {
-        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-400 text-center">No sections yet. Click <strong>+ Add Section</strong> to begin.</div>`;
-        return;
-      }
-
-      list.innerHTML = editorSectionsState.map((sec, sIdx) => `
-        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-violet-300">Section ${sIdx + 1}</span>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button type="button" class="btn-sm" style="padding:4px 9px; font-size:12px;" onclick="addArticleSubsection(${sIdx}, 'Key Takeaway')">+ Key Takeaway</button>
-              <button type="button" class="btn-sm" style="padding:4px 9px; font-size:12px;" onclick="addArticleSubsection(${sIdx}, 'Key Rules')">+ Key Rules</button>
-              <button type="button" class="btn-sm" style="padding:4px 9px; font-size:12px;" onclick="addArticleSubsection(${sIdx}, 'Quote')">+ Quote</button>
-              <button type="button" class="btn-sm" style="padding:4px 9px; font-size:12px;" onclick="addArticleSubsection(${sIdx}, '')">+ Custom Subsection</button>
-              <button type="button" class="btn-danger btn-sm" style="padding:4px 9px; font-size:12px;" onclick="removeArticleSection(${sIdx})">Delete</button>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <input type="text" value="${escapeHtml(sec.title || '')}" placeholder="Section Heading (e.g., Focus Is the Foundation of Market Understanding)" oninput="editorSectionsState[${sIdx}].title = this.value" />
-          </div>
-
-          <div class="mb-3">
-            <textarea rows="4" style="min-height:95px;" placeholder="Write section explanation, examples, and bullet points..." oninput="editorSectionsState[${sIdx}].body = this.value">${escapeHtml(sec.body || '')}</textarea>
-          </div>
-
-          ${Array.isArray(sec.subsections) && sec.subsections.length > 0 ? `
-            <div class="flex flex-col gap-3 pl-3 border-l-2 border-violet-500/40 mt-3">
-              ${sec.subsections.map((sub, subIdx) => `
-                <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800">
-                  <div class="flex items-center justify-between gap-2 mb-2">
-                    <input type="text" value="${escapeHtml(sub.title || '')}" placeholder="Subsection Title (e.g., Summary, Key Takeaway, Quote)" style="padding:6px 10px; font-size:13px;" oninput="editorSectionsState[${sIdx}].subsections[${subIdx}].title = this.value" />
-                    <button type="button" class="btn-danger btn-sm" style="padding:5px 9px; font-size:12px;" onclick="removeArticleSubsection(${sIdx}, ${subIdx})">✕</button>
-                  </div>
-                  <textarea rows="3" style="min-height:74px;" placeholder="Subsection content..." oninput="editorSectionsState[${sIdx}].subsections[${subIdx}].content = this.value">${escapeHtml(sub.content || '')}</textarea>
-                  <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
-                    <input type="file" accept="image/*" onchange="handleSubsectionImageUpload(event, ${sIdx}, ${subIdx})" style="width:auto; padding:4px 8px; font-size:12px;" />
-                    ${sub.image ? `<button type="button" class="btn-danger btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="editorSectionsState[${sIdx}].subsections[${subIdx}].image=''; renderArticleSectionsEditor();">Remove Chart</button>` : ''}
-                  </div>
-                  ${sub.image ? `<img src="${escapeHtml(sub.image)}" alt="Subsection chart" class="mt-2 max-h-40 rounded-lg object-contain bg-black" />` : ''}
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-        </div>
-      `).join('');
-    }
-
-    function addArticleDiagramSlot() {
-      editorDiagramsState.push({
-        id: uid('diag'),
-        caption: '',
-        image: ''
-      });
-      renderArticleDiagramsEditor();
-    }
-
-    function handleDiagramImageUpload(event, idx) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (editorDiagramsState[idx]) {
-          editorDiagramsState[idx].image = String(reader.result || '');
-          renderArticleDiagramsEditor();
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function renderArticleDiagramsEditor() {
-      const list = document.getElementById('articleDiagramsEditorList');
-      if (!list) return;
-      if (editorDiagramsState.length === 0) {
-        list.innerHTML = '';
-        return;
-      }
-      list.innerHTML = editorDiagramsState.map((d, idx) => `
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col gap-2">
-          <div class="flex items-center gap-2">
-            <input type="text" value="${escapeHtml(d.caption || '')}" placeholder="Diagram caption..." style="padding:6px 10px; font-size:13px;" oninput="editorDiagramsState[${idx}].caption = this.value" />
-            <button type="button" class="btn-danger btn-sm" onclick="editorDiagramsState.splice(${idx}, 1); renderArticleDiagramsEditor();">Remove</button>
-          </div>
-          <input type="file" accept="image/*" onchange="handleDiagramImageUpload(event, ${idx})" style="width:auto; padding:4px 8px; font-size:12px;" />
-          ${d.image ? `<img src="${escapeHtml(d.image)}" alt="Diagram preview" class="max-h-44 rounded-lg object-contain bg-black" />` : ''}
-        </div>
-      `).join('');
-    }
-
-    async function saveArticle() {
-      const id = (document.getElementById('artId').value || '').trim() || uid('art');
-      const title = (document.getElementById('artTitle').value || '').trim();
-      const category = (document.getElementById('artCategory').value || 'Market Structure').trim();
-      const summary = (document.getElementById('artSummary').value || '').trim();
-      const linkedModelId = (document.getElementById('artLinkedModel').value || '').trim();
-      const pinned = Boolean(document.getElementById('artPinned').checked);
+    async function createNewBook() {
+      const title = (document.getElementById('newBookTitleInput').value || '').trim();
+      const category = (document.getElementById('newBookCategorySelect').value || 'Trading Psychology').trim();
+      const linkedModelId = (document.getElementById('newBookLinkedModelSelect').value || '').trim();
+      const summary = (document.getElementById('newBookSummaryInput').value || '').trim();
 
       if (!title) {
-        showToast('Please enter an article title.', true);
+        showToast('Please enter a book title.', true);
         return;
       }
 
-      const processedSections = [];
-      for (const sec of editorSectionsState) {
-        const cleanSubs = [];
-        for (const sub of (sec.subsections || [])) {
-          let imgUrl = sub.image || '';
-          if (imgUrl && imgUrl.startsWith('data:')) {
-            imgUrl = await uploadChartIfNeeded(id, sub.id || uid('sub'), imgUrl);
-          }
-          cleanSubs.push({
-            id: sub.id || uid('sub'),
-            title: (sub.title || '').trim(),
-            content: (sub.content || '').trim(),
-            image: imgUrl
-          });
-        }
-        processedSections.push({
-          id: sec.id || uid('sec'),
-          title: (sec.title || '').trim(),
-          body: (sec.body || '').trim(),
-          subsections: cleanSubs
-        });
-      }
-
-      const processedDiagrams = [];
-      for (const d of editorDiagramsState) {
-        let imgUrl = d.image || '';
-        if (imgUrl && imgUrl.startsWith('data:')) {
-          imgUrl = await uploadChartIfNeeded(id, d.id || uid('diag'), imgUrl);
-        }
-        if (imgUrl || (d.caption && d.caption.trim())) {
-          processedDiagrams.push({
-            id: d.id || uid('diag'),
-            caption: (d.caption || '').trim(),
-            image: imgUrl
-          });
-        }
-      }
-
-      const record = {
-        id,
+      const book = {
+        id: uid('book'),
         title,
         category,
         summary,
-        body: '',
-        keyTakeaways: '',
         linkedModelId,
-        pinned,
+        pinned: false,
         updatedAt: dateToIso(new Date()),
-        sections: processedSections,
-        diagrams: processedDiagrams
+        pages: buildDefaultBookPages(title, summary, '', '')
       };
 
-      const idx = articles.findIndex(a => a.id === id);
-      if (idx >= 0) {
-        articles[idx] = record;
-      } else {
-        articles.unshift(record);
-      }
-
+      articles.unshift(book);
       saveStorage();
-      await upsertSingleRecordToCloud('chart_articles', record);
-      closeArticleEditor();
-      renderAll();
-      showToast('Library article saved.');
+      await upsertSingleRecordToCloud('chart_articles', book);
+      closeNewBookModal();
+      openBookReader(book.id);
+      showToast('New book created.');
     }
 
-    async function deleteArticle() {
-      const id = (document.getElementById('artId').value || '').trim();
-      if (!id) return;
-      articles = articles.filter(a => a.id !== id);
+    function openBookReader(bookId) {
+      activeBookId = bookId;
+      activeSpreadIndex = 0;
+      bookEditMode = false;
+      document.body.classList.add('reader-focus');
+      renderLibraryDashboard();
+    }
+
+    function closeBookReader() {
+      activeBookId = null;
+      bookEditMode = false;
+      document.body.classList.remove('reader-focus');
+      renderLibraryDashboard();
+    }
+
+    function toggleBookEditMode() {
+      bookEditMode = !bookEditMode;
+      const btn = document.getElementById('togglePageEditBtn');
+      if (btn) btn.textContent = bookEditMode ? '✓ Done Editing' : '✎ Edit Page';
+      const book = articles.find(b => b.id === activeBookId);
+      if (book) renderBookReader(book);
+    }
+
+    function turnBookPage(delta, directionClass = '') {
+      const book = articles.find(b => b.id === activeBookId);
+      if (!book) return;
+      const pages = normalizeBookPages(book);
+      const mobileReader = window.matchMedia('(max-width: 760px)').matches;
+      const totalSpreads = mobileReader ? Math.max(1, pages.length) : Math.max(1, Math.ceil(pages.length / 2));
+      const nextSpread = activeSpreadIndex + delta;
+      if (nextSpread < 0 || nextSpread >= totalSpreads) return;
+
+      const spreadEl = document.getElementById('bookSpreadContainer');
+      const sourcePage = mobileReader
+        ? document.getElementById('bookRightPage')
+        : document.getElementById(delta > 0 ? 'bookRightPage' : 'bookLeftPage');
+      const oldPageHtml = sourcePage ? sourcePage.innerHTML : '';
+      activeSpreadIndex = nextSpread;
+      renderBookReader(book);
+
+      if (spreadEl) {
+        const sheet = document.createElement('div');
+        const anim = directionClass || (delta > 0 ? 'flip-next' : 'flip-prev');
+        sheet.className = `page-turn-sheet ${delta > 0 ? 'forward' : 'backward'}`;
+        sheet.innerHTML = `<div class="turn-front">${oldPageHtml}</div><div class="turn-back" aria-hidden="true"></div>`;
+        spreadEl.appendChild(sheet);
+        sheet.addEventListener('animationend', () => sheet.remove(), { once: true });
+        // Keep the old direction classes compatible with any existing styling.
+        spreadEl.classList.remove('flip-next', 'flip-prev');
+        spreadEl.classList.add(anim);
+        window.setTimeout(() => spreadEl.classList.remove('flip-next', 'flip-prev'), 1350);
+      }
+    }
+
+    function jumpToBookChapter(pageIndex) {
+      const mobileReader = window.matchMedia('(max-width: 760px)').matches;
+      activeSpreadIndex = mobileReader ? Math.max(0, pageIndex) : Math.max(0, Math.floor(pageIndex / 2));
+      const book = articles.find(b => b.id === activeBookId);
+      if (book) renderBookReader(book);
+    }
+
+    async function addPageToCurrentBook() {
+      const book = articles.find(b => b.id === activeBookId);
+      if (!book) return;
+      book.pages = normalizeBookPages(book);
+      const nextNum = book.pages.length + 1;
+      book.pages.push({
+        id: uid('pg'),
+        chapter: `Chapter ${Math.ceil(nextNum / 2)}`,
+        kicker: `Page ${nextNum}`,
+        title: `New Page ${nextNum}`,
+        body: '',
+        callout: '',
+        image: '',
+        imageCaption: ''
+      });
+      book.updatedAt = dateToIso(new Date());
+      activeSpreadIndex = Math.floor((book.pages.length - 1) / 2);
+      bookEditMode = true;
+      const editBtn = document.getElementById('togglePageEditBtn');
+      if (editBtn) editBtn.textContent = '✓ Done Editing';
+      saveStorage();
+      await upsertSingleRecordToCloud('chart_articles', book);
+      renderBookReader(book);
+      showToast('Added a new page.');
+    }
+
+    async function deleteCurrentBook() {
+      if (!activeBookId) return;
+      const id = activeBookId;
+      articles = articles.filter(b => b.id !== id);
+      activeBookId = null;
+      bookEditMode = false;
       saveStorage();
       await deleteSingleRecordFromCloud('chart_articles', id);
-      closeArticleEditor();
-      renderAll();
-      showToast('Article deleted.');
+      renderLibraryDashboard();
+      showToast('Book deleted.');
     }
 
-    function renderReaderSubsectionCard(sub, sIdx, subIdx) {
-      const title = (sub.title || '').trim();
-      const lower = title.toLowerCase();
-      let toneClass = 'bg-slate-900/85 border-slate-800';
-      let titleClass = 'text-violet-300';
+    function updateBookPageField(pageIdx, field, value) {
+      const book = articles.find(b => b.id === activeBookId);
+      if (!book || !Array.isArray(book.pages) || !book.pages[pageIdx]) return;
+      book.pages[pageIdx][field] = value;
+      book.updatedAt = dateToIso(new Date());
+      saveStorage();
+    }
 
-      if (lower.includes('takeaway') || lower.includes('summary')) {
-        toneClass = 'bg-emerald-950/25 border-emerald-700/40';
-        titleClass = 'text-emerald-300';
-      } else if (lower.includes('rule')) {
-        toneClass = 'bg-indigo-950/25 border-indigo-700/40';
-        titleClass = 'text-indigo-300';
-      } else if (lower.includes('quote')) {
-        toneClass = 'bg-amber-950/20 border-amber-700/40';
-        titleClass = 'text-amber-300';
+    function handleBookPageImage(event, pageIdx) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const book = articles.find(b => b.id === activeBookId);
+        if (!book || !book.pages[pageIdx]) return;
+        let imgStr = String(reader.result || '');
+        imgStr = await uploadChartIfNeeded(book.id, `pg_${pageIdx}`, imgStr);
+        book.pages[pageIdx].image = imgStr;
+        saveStorage();
+        renderBookReader(book);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderSingleBookPageHtml(page, pageIdx, side, canGoPrev, canGoNext) {
+      const pageNumLabel = `Page ${pageIdx + 1}`;
+      const foldCorner = side === 'left'
+        ? (canGoPrev ? `<div class="page-fold-corner-left" title="Previous Page" onclick="turnBookPage(-1, 'flip-prev')"></div>` : '')
+        : (canGoNext ? `<div class="page-fold-corner-right" title="Next Page" onclick="turnBookPage(1, 'flip-next')"></div>` : '');
+
+      if (!page) {
+        return `
+          <div>
+            <div class="text-xs font-semibold italic text-slate-400">End of Book</div>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-300/60 text-xs text-slate-500">
+            <span>KPJOURNAL Library</span>
+            <span>${pageNumLabel}</span>
+          </div>
+          ${foldCorner}
+        `;
+      }
+
+      if (bookEditMode) {
+        return `
+          <div class="flex flex-col gap-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" class="book-edit-input" value="${escapeHtml(page.chapter || '')}" placeholder="Chapter" oninput="updateBookPageField(${pageIdx}, 'chapter', this.value)" />
+              <input type="text" class="book-edit-input" value="${escapeHtml(page.kicker || '')}" placeholder="Kicker / Tag" oninput="updateBookPageField(${pageIdx}, 'kicker', this.value)" />
+            </div>
+            <input type="text" class="book-edit-input font-bold" value="${escapeHtml(page.title || '')}" placeholder="Page Heading" oninput="updateBookPageField(${pageIdx}, 'title', this.value)" />
+            <textarea rows="8" class="book-edit-textarea" placeholder="Write page content..." oninput="updateBookPageField(${pageIdx}, 'body', this.value)">${escapeHtml(page.body || '')}</textarea>
+            <input type="text" class="book-edit-input" value="${escapeHtml(page.callout || '')}" placeholder="Callout / Key Takeaway (optional)" oninput="updateBookPageField(${pageIdx}, 'callout', this.value)" />
+            <div class="flex items-center justify-between gap-2">
+              <input type="file" accept="image/*" class="book-edit-input" style="padding:5px; font-size:12px;" onchange="handleBookPageImage(event, ${pageIdx})" />
+              ${page.image ? `<button type="button" class="btn-danger btn-sm" onclick="updateBookPageField(${pageIdx}, 'image', ''); renderBookReader(articles.find(x=>x.id===activeBookId));">Remove Img</button>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-300/60 text-xs text-slate-500">
+            <span>Editing ${pageNumLabel}</span>
+            <button type="button" class="btn-primary btn-sm" style="padding:4px 10px; font-size:11.5px;" onclick="toggleBookEditMode()">Save &amp; View</button>
+          </div>
+        `;
       }
 
       return `
-        <div class="p-4 rounded-xl border ${toneClass}">
-          ${title ? `<div class="text-xs font-extrabold uppercase tracking-wider ${titleClass} mb-1.5">${escapeHtml(title)}</div>` : ''}
-          ${sub.content && sub.content.trim() ? `<div class="text-sm text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(sub.content)}</div>` : ''}
-          ${sub.image ? `<img src="${escapeHtml(sub.image)}" alt="${escapeHtml(title || `Chart ${sIdx + 1}.${subIdx + 1}`)}" class="mt-3 w-full max-h-96 object-contain rounded-xl bg-black border border-slate-800" />` : ''}
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="book-page-kicker">${escapeHtml(page.chapter || '')}${page.kicker ? ` • ${escapeHtml(page.kicker)}` : ''}</span>
+            <span class="text-[11px] font-semibold text-slate-400">${pageNumLabel}</span>
+          </div>
+          <h3 class="book-page-heading">${escapeHtml(page.title || '')}</h3>
+          ${page.image ? `
+            <div class="book-visual-box">
+              <img src="${escapeHtml(page.image)}" alt="${escapeHtml(page.imageCaption || page.title || 'Chart')}" class="w-full max-h-56 object-contain rounded bg-slate-950" />
+              ${page.imageCaption ? `<div class="book-visual-caption">${escapeHtml(page.imageCaption)}</div>` : ''}
+            </div>
+          ` : ''}
+          <div class="book-prose">${escapeHtml(page.body || '')}</div>
+          ${page.callout && page.callout.trim() ? `<div class="book-callout">${escapeHtml(page.callout)}</div>` : ''}
         </div>
+        <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-300/60 text-xs text-slate-500">
+          <span>KPJOURNAL</span>
+          <span>${pageNumLabel}</span>
+        </div>
+        ${foldCorner}
       `;
     }
 
-    function openArticleReader(articleId) {
-      const a = articles.find(item => item.id === articleId);
-      if (!a) return;
+    function renderBookReader(book) {
+      const pages = normalizeBookPages(book);
+      book.pages = pages;
+      const mobileReader = window.matchMedia('(max-width: 760px)').matches;
+      const totalSpreads = mobileReader ? Math.max(1, pages.length) : Math.max(1, Math.ceil(pages.length / 2));
+      activeSpreadIndex = Math.max(0, Math.min(activeSpreadIndex, totalSpreads - 1));
 
-      document.getElementById('readerCategoryBadge').textContent = a.category || 'Market Structure';
-      document.getElementById('readerTitle').textContent = a.title || 'Untitled Article';
+      document.getElementById('readerBookCategory').textContent = book.category || 'Trading Psychology';
+      document.getElementById('readerBookTitle').textContent = book.title || 'Untitled Book';
+      const immersiveTitle = document.getElementById('readerBookTitleImmersive');
+      if (immersiveTitle) immersiveTitle.textContent = book.title || 'Untitled Book';
+      document.getElementById('spreadIndicator').textContent = mobileReader
+        ? `Page ${activeSpreadIndex + 1} / ${pages.length}`
+        : `Spread ${activeSpreadIndex + 1} / ${totalSpreads}`;
+      document.getElementById('prevSpreadBtn').disabled = activeSpreadIndex <= 0;
+      document.getElementById('nextSpreadBtn').disabled = activeSpreadIndex >= totalSpreads - 1;
 
-      const allWords = [
-        a.summary || '',
-        a.body || '',
-        a.keyTakeaways || '',
-        ...(Array.isArray(a.sections) ? a.sections.map(s => `${s.title} ${s.body} ${(s.subsections || []).map(sub => `${sub.title} ${sub.content}`).join(' ')}`) : [])
-      ].join(' ').trim().split(/\s+/).filter(Boolean).length;
-      const mins = Math.max(1, Math.round(allWords / 200));
-      document.getElementById('readerReadTimeBadge').textContent = `• ${mins} min read`;
-
-      const linkedModel = entryModels.find(m => m.id === a.linkedModelId);
-      document.getElementById('readerMeta').textContent =
-        `Updated ${a.updatedAt || 'Today'}${linkedModel ? ` • Linked Model: ${linkedModel.name}` : ''}`;
-
-      const sumBox = document.getElementById('readerSummaryBox');
-      if (a.summary && a.summary.trim()) {
-        sumBox.style.display = 'block';
-        sumBox.textContent = a.summary;
-      } else {
-        sumBox.style.display = 'none';
-      }
-
-      const sectionsContainer = document.getElementById('readerSectionsContainer');
-      const tocBox = document.getElementById('readerTocBox');
-      const legacyBodyEl = document.getElementById('readerBodyText');
-      const takeBox = document.getElementById('readerTakeawaysBox');
-
-      if (Array.isArray(a.sections) && a.sections.length > 0) {
-        legacyBodyEl.style.display = 'none';
-        takeBox.style.display = 'none';
-        sectionsContainer.style.display = 'flex';
-
-        if (a.sections.length > 1) {
-          tocBox.style.display = 'block';
-          tocBox.innerHTML = `
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">In This Article</div>
-            <div class="flex flex-wrap gap-2">
-              ${a.sections.map((sec, idx) => `
-                <button type="button" class="btn-sm" style="padding:4px 10px; font-size:12px;" onclick="document.getElementById('readerSec_${idx}').scrollIntoView({behavior:'smooth', block:'start'})">
-                  ${idx + 1}. ${escapeHtml(sec.title || `Section ${idx + 1}`)}
-                </button>
-              `).join('')}
-            </div>
-          `;
-        } else {
-          tocBox.style.display = 'none';
-        }
-
-        sectionsContainer.innerHTML = a.sections.map((sec, sIdx) => {
-          const validSubs = Array.isArray(sec.subsections)
-            ? sec.subsections.filter(sub => (sub.content && sub.content.trim()) || sub.image)
-            : [];
-
-          return `
-            <article id="readerSec_${sIdx}" class="p-5 rounded-2xl bg-slate-950/75 border border-slate-800/90">
-              <div class="flex items-center gap-2.5 mb-3">
-                <span class="px-2.5 py-0.5 rounded-md bg-violet-600/25 border border-violet-500/40 text-xs font-extrabold text-violet-300">0${sIdx + 1}</span>
-                <h3 class="text-lg font-extrabold text-white tracking-tight">${escapeHtml(sec.title || `Section ${sIdx + 1}`)}</h3>
-              </div>
-              ${sec.body && sec.body.trim() ? `<div class="text-[14.5px] text-slate-200 leading-relaxed whitespace-pre-line mb-4">${escapeHtml(sec.body)}</div>` : ''}
-              ${validSubs.length > 0 ? `
-                <div class="flex flex-col gap-3 mt-2">
-                  ${validSubs.map((sub, subIdx) => renderReaderSubsectionCard(sub, sIdx, subIdx)).join('')}
-                </div>
-              ` : ''}
-            </article>
-          `;
+      const tabsEl = document.getElementById('bookChapterTabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = pages.map((p, idx) => {
+          const isActive = mobileReader ? idx === activeSpreadIndex : Math.floor(idx / 2) === activeSpreadIndex;
+          return `<button type="button" class="btn-sm ${isActive ? 'pill-btn active' : ''}" style="padding:4px 9px; font-size:12px;" onclick="jumpToBookChapter(${idx})">P.${idx + 1}</button>`;
         }).join('');
-      } else {
-        tocBox.style.display = 'none';
-        sectionsContainer.style.display = 'none';
-        legacyBodyEl.style.display = 'block';
-        legacyBodyEl.textContent = a.body || '';
-        if (a.keyTakeaways && a.keyTakeaways.trim()) {
-          takeBox.style.display = 'block';
-          document.getElementById('readerTakeawaysText').textContent = a.keyTakeaways;
-        } else {
-          takeBox.style.display = 'none';
-        }
       }
 
-      const chartsGrid = document.getElementById('readerChartsGrid');
-      const diags = Array.isArray(a.diagrams) ? a.diagrams.filter(d => d && d.image) : [];
-      chartsGrid.innerHTML = diags.map(d => `
-        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
-          <img src="${escapeHtml(d.image)}" alt="${escapeHtml(d.caption || 'Diagram')}" class="w-full max-h-80 object-contain rounded-lg bg-black mb-2" onerror="this.style.display='none'" />
-          <div class="text-xs text-slate-300 font-semibold">${escapeHtml(d.caption || '')}</div>
-        </div>
-      `).join('');
-
-      document.getElementById('readerEditBtn').onclick = () => {
-        closeArticleReader();
-        openArticleEditor(a.id);
-      };
-
-      document.getElementById('articleReaderBackdrop').classList.add('open');
-    }
-
-    function closeArticleReader() {
-      document.getElementById('articleReaderBackdrop').classList.remove('open');
+      const leftPageEl = document.getElementById('bookLeftPage');
+      const rightPageEl = document.getElementById('bookRightPage');
+      if (mobileReader) {
+        if (leftPageEl) leftPageEl.innerHTML = '';
+        if (rightPageEl) rightPageEl.innerHTML = renderSingleBookPageHtml(
+          pages[activeSpreadIndex] || null, activeSpreadIndex, 'right',
+          activeSpreadIndex > 0, activeSpreadIndex < totalSpreads - 1
+        );
+      } else {
+        const leftIdx = activeSpreadIndex * 2;
+        const rightIdx = leftIdx + 1;
+        if (leftPageEl) leftPageEl.innerHTML = renderSingleBookPageHtml(
+          pages[leftIdx] || null, leftIdx, 'left', activeSpreadIndex > 0, activeSpreadIndex < totalSpreads - 1
+        );
+        if (rightPageEl) rightPageEl.innerHTML = renderSingleBookPageHtml(
+          pages[rightIdx] || null, rightIdx, 'right', activeSpreadIndex > 0, activeSpreadIndex < totalSpreads - 1
+        );
+      }
     }
 
     /* ==================== ENTRY MODELS DASHBOARD & EDITOR ==================== */
@@ -2676,7 +2771,7 @@
                     <h3 class="text-base font-bold text-white">${escapeHtml(m.name)}</h3>
                     <span class="font-bold text-sm ${mPnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(mPnl)}</span>
                   </div>
-                  <div class="text-xs text-violet-300 font-semibold mb-2">${escapeHtml(m.conditions || 'All market conditions')}</div>
+                  <div class="text-xs text-indigo-300 font-semibold mb-2">${escapeHtml(m.conditions || 'All market conditions')}</div>
                   <p class="text-xs text-slate-300 mb-3">${escapeHtml(m.rules || '')}</p>
                   ${checks.length > 0 ? `
                     <div class="flex flex-wrap gap-1.5">
@@ -2734,19 +2829,19 @@
       }
 
       if (libLinksGrid) {
-        const relevantArticles = articles.filter(a => a.pinned || a.linkedModelId).slice(0, 6);
-        if (relevantArticles.length === 0) {
-          libLinksGrid.innerHTML = `<div class="col-span-full text-xs text-[var(--text-muted)]">Pin an article or link it to an Entry Model in the Library to surface it here.</div>`;
+        const relevantBooks = articles.slice(0, 6);
+        if (relevantBooks.length === 0) {
+          libLinksGrid.innerHTML = `<div class="col-span-full text-xs text-[var(--text-muted)]">Create a book in the Library to link your study notes here.</div>`;
         } else {
-          libLinksGrid.innerHTML = relevantArticles.map(a => {
-            const lm = entryModels.find(m => m.id === a.linkedModelId);
+          libLinksGrid.innerHTML = relevantBooks.map(b => {
+            const lm = entryModels.find(m => m.id === b.linkedModelId);
             return `
               <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-sm font-bold text-white truncate">${escapeHtml(a.title)}</div>
-                  <div class="text-xs text-slate-400 truncate">${lm ? `Model: ${escapeHtml(lm.name)}` : escapeHtml(a.category || '')}</div>
+                  <div class="text-sm font-bold text-white truncate">${escapeHtml(b.title)}</div>
+                  <div class="text-xs text-slate-400 truncate">${lm ? `Model: ${escapeHtml(lm.name)}` : escapeHtml(b.category || '')}</div>
                 </div>
-                <button type="button" class="btn-sm" onclick="openArticleReader('${escapeHtml(a.id)}')">Read</button>
+                <button type="button" class="btn-sm" onclick="switchSection('library'); openBookReader('${escapeHtml(b.id)}');">Open</button>
               </div>
             `;
           }).join('');
@@ -2815,7 +2910,7 @@
                 <span class="font-bold text-white">${escapeHtml(t.pair || 'PAIR')} <span class="text-xs ${t.direction === 'LONG' ? 'pos-text' : 'neg-text'}">${escapeHtml(t.direction || '')}</span></span>
                 <span class="font-bold text-sm ${pnl > 0 ? 'pos-text' : pnl < 0 ? 'neg-text' : 'be-text'}">${formatCurrency(pnl)}</span>
               </div>
-              <div class="text-xs text-violet-300 font-semibold mb-2">${escapeHtml(model ? model.name : 'Entry Model')} • ${escapeHtml(t.date || '')}</div>
+              <div class="text-xs text-indigo-300 font-semibold mb-2">${escapeHtml(model ? model.name : 'Entry Model')} • ${escapeHtml(t.date || '')}</div>
               ${thumb ? `<img src="${escapeHtml(thumb)}" alt="Setup chart" class="w-full h-36 object-cover rounded-lg bg-black mb-2" />` : ''}
               <p class="text-xs text-slate-300 line-clamp-3">${escapeHtml(t.situation || t.ltfNotes || '')}</p>
             </div>
@@ -2903,32 +2998,10 @@
 
     /* ==================== TRADES DASHBOARD, CALENDAR & MODALS ==================== */
     function getDateWindow() {
-      const now = new Date();
-      if (activeRangePreset === 'allTime') {
-        return { start: null, end: null, label: 'All Time' };
-      }
-      if (activeRangePreset === 'last3Months') {
-        const s = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
-        return { start: dateToIso(s), end: dateToIso(now), label: 'Last 3 Months' };
-      }
-      if (activeRangePreset === 'last6Months') {
-        const s = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
-        return { start: dateToIso(s), end: dateToIso(now), label: 'Last 6 Months' };
-      }
-      if (activeRangePreset === 'custom') {
-        const s = document.getElementById('filterStart').value || null;
-        const e = document.getElementById('filterEnd').value || null;
-        return { start: s, end: e, label: (s || e) ? `${s || 'Start'} → ${e || 'Now'}` : 'Custom Range' };
-      }
-      const year = currentCalDate.getFullYear();
-      const month = currentCalDate.getMonth();
-      const first = new Date(year, month, 1);
-      const last = new Date(year, month + 1, 0);
-      return {
-        start: dateToIso(first),
-        end: dateToIso(last),
-        label: first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-      };
+      if (activeRangePreset === 'allTime') return { start: null, end: null, label: 'All Time' };
+      const s = document.getElementById('filterStart')?.value || null;
+      const e = document.getElementById('filterEnd')?.value || null;
+      return { start: s, end: e, label: (s || e) ? `${s || 'Beginning'} → ${e || 'Now'}` : 'Custom Range' };
     }
 
     function getFilteredTrades() {
@@ -2953,7 +3026,6 @@
       const rangeTrades = getFilteredTrades();
       renderSessionAndLeakCards(rangeTrades);
 
-      // KPIs
       const kpiEl = document.getElementById('tradesKpiGrid');
       const netPnl = rangeTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
       const wins = rangeTrades.filter(t => (Number(t.pnl) || 0) > 0);
@@ -3059,7 +3131,7 @@
           <polygon points="${areaPoints}" fill="url(#eqFillGrad)" />
           <polyline fill="none" stroke="${lineStroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />
           ${coords.map(c => `
-            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="${c.val >= 0 ? '#22c55e' : '#ef4444'}" stroke="#0c0e17" stroke-width="1.5">
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="${c.val >= 0 ? '#22c55e' : '#ef4444'}" stroke="#0a0d1c" stroke-width="1.5">
               <title>${escapeHtml(c.label)}: ${formatCurrency(c.val)}</title>
             </circle>
           `).join('')}
@@ -3177,9 +3249,9 @@
         const isToday = iso === todayIso;
 
         return `
-          <div class="cal-cell ${c.otherMonth ? 'other-month' : ''}" style="${isToday ? 'box-shadow: inset 0 0 0 1.5px rgba(139,92,246,0.65);' : ''}">
+          <div class="cal-cell ${c.otherMonth ? 'other-month' : ''}" style="${isToday ? 'box-shadow: inset 0 0 0 1.5px rgba(99,102,241,0.7);' : ''}">
             <div class="cal-day-top">
-              <span class="font-bold ${isToday ? 'text-violet-400' : ''}">${c.date.getDate()}</span>
+              <span class="font-bold ${isToday ? 'text-indigo-400' : ''}">${c.date.getDate()}</span>
               <div class="flex items-center gap-1">
                 ${dayLosses >= 2 ? `<span class="cal-limit-flag" title="Daily loss limit reached">2L</span>` : ''}
                 ${dayTrades.length > 0 ? `<span class="font-bold ${dayPnl >= 0 ? 'pos-text' : 'neg-text'}">${formatCurrency(dayPnl)}</span>` : ''}
@@ -3262,8 +3334,7 @@
         id: uid('tr'),
         date: dateToIso(new Date()),
         pnl: 0,
-        charts: { htf: '', mtf: '', ltf: '' },
-        annotations: { htf: [], mtf: [], ltf: [] }
+        charts: { htf: '', mtf: '', ltf: '' }
       };
       trades.push(cloned);
       saveStorage();
@@ -3304,12 +3375,6 @@
         htf: charts.htf || '',
         mtf: charts.mtf || '',
         ltf: charts.ltf || ''
-      };
-      const anns = (tr && tr.annotations) || {};
-      slotAnnotations = {
-        htf: Array.isArray(anns.htf) ? JSON.parse(JSON.stringify(anns.htf)) : [],
-        mtf: Array.isArray(anns.mtf) ? JSON.parse(JSON.stringify(anns.mtf)) : [],
-        ltf: Array.isArray(anns.ltf) ? JSON.parse(JSON.stringify(anns.ltf)) : []
       };
 
       ['htf', 'mtf', 'ltf'].forEach(refreshSlotPreview);
@@ -3416,7 +3481,6 @@
       const reader = new FileReader();
       reader.onload = () => {
         slotImages[slot] = String(reader.result || '');
-        slotAnnotations[slot] = [];
         refreshSlotPreview(slot);
       };
       reader.readAsDataURL(file);
@@ -3424,7 +3488,6 @@
 
     function clearSlotFile(slot) {
       slotImages[slot] = '';
-      slotAnnotations[slot] = [];
       const inp = document.getElementById(`t_${slot}File`);
       if (inp) inp.value = '';
       refreshSlotPreview(slot);
@@ -3479,8 +3542,7 @@
         htfNotes: (document.getElementById('tHtfNotes').value || '').trim(),
         mtfNotes: (document.getElementById('tMtfNotes').value || '').trim(),
         ltfNotes: (document.getElementById('tLtfNotes').value || '').trim(),
-        charts: uploadedCharts,
-        annotations: slotAnnotations
+        charts: uploadedCharts
       };
 
       const idx = trades.findIndex(t => t.id === id);
@@ -3511,7 +3573,6 @@
     function openTradeReviewModal(tradeId) {
       const t = trades.find(item => item.id === tradeId);
       if (!t) return;
-      reviewingTradeId = t.id;
 
       const pnl = Number(t.pnl) || 0;
       const model = entryModels.find(m => m.id === t.modelId);
@@ -3528,8 +3589,8 @@
 
       const charts = t.charts || {};
       const blocks = [
-        { label: 'HTF Bias & Narrative', notes: t.htfNotes, img: charts.htf, color: 'text-violet-300' },
-        { label: 'MTF POI & Structure', notes: t.mtfNotes, img: charts.mtf, color: 'text-indigo-300' },
+        { label: 'HTF Bias & Narrative', notes: t.htfNotes, img: charts.htf, color: 'text-indigo-300' },
+        { label: 'MTF POI & Structure', notes: t.mtfNotes, img: charts.mtf, color: 'text-sky-300' },
         { label: 'LTF Entry & Execution', notes: t.ltfNotes, img: charts.ltf, color: 'text-emerald-300' }
       ];
 
@@ -3674,7 +3735,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Next News • USD</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Next News • USD</span>
                 <span class="tag-pill active-mistake" style="padding:2px 9px; font-size:11px; cursor:default;">HIGH IMPACT</span>
               </div>
               <div class="text-lg font-extrabold text-white">No Upcoming High-Impact Events Queued</div>
@@ -3715,7 +3776,7 @@
         <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div class="min-w-[190px]">
             <div class="flex items-center gap-2 flex-wrap mb-1">
-              <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Next News • ${escapeHtml(ev.currency || 'USD')}</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Next News • ${escapeHtml(ev.currency || 'USD')}</span>
               <span class="tag-pill active-mistake" style="padding:2px 9px; font-size:11px; cursor:default;">HIGH IMPACT</span>
               ${isImminent ? `<span class="tag-pill active-mistake" style="padding:2px 9px; font-size:11px; cursor:default;">⚠ &lt;15M VOLATILITY</span>` : ''}
             </div>
@@ -3889,7 +3950,7 @@
       listEl.innerHTML = sorted.map(ev => `
         <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3">
           <div>
-            <div class="text-sm font-bold text-white">${escapeHtml(ev.title)} <span class="text-xs font-normal text-violet-300">(${escapeHtml(ev.currency || 'USD')} • ${escapeHtml(ev.source || 'manual')})</span></div>
+            <div class="text-sm font-bold text-white">${escapeHtml(ev.title)} <span class="text-xs font-normal text-indigo-300">(${escapeHtml(ev.currency || 'USD')} • ${escapeHtml(ev.source || 'manual')})</span></div>
             <div class="text-xs text-slate-400">${escapeHtml(formatIstDisplay(ev))} • Forecast: <strong class="text-slate-200">${escapeHtml(ev.forecast || '—')}</strong> • Prev: <strong class="text-slate-300">${escapeHtml(ev.previous || '—')}</strong></div>
           </div>
           <button type="button" class="btn-danger btn-sm" onclick="removeScheduledNewsEvent('${escapeHtml(ev.id)}')">Remove</button>
@@ -3973,9 +4034,7 @@
               importedCount++;
             }
           }
-        } catch (_err) {
-          // CORS or network restrictions in browser are handled gracefully
-        }
+        } catch (_err) {}
       }
 
       if (importedCount > 0) {
@@ -4108,236 +4167,20 @@
       `;
     }
 
-    /* ==================== CHART ZOOM & ANNOTATION STUDIO ==================== */
-    let studioSlot = 'htf';
-    let studioImg = new Image();
-    let studioScale = 1;
-    let studioOffsetX = 0;
-    let studioOffsetY = 0;
-    let studioTool = 'pan';
-    let isPointerDown = false;
-    let pointerStart = { x: 0, y: 0 };
-    let activeShape = null;
-
-    function openStudio(slot) {
-      const src = slotImages[slot];
-      if (!src) return;
-      studioSlot = slot;
-      studioTool = 'pan';
-      studioScale = 1;
-      studioOffsetX = 0;
-      studioOffsetY = 0;
-      document.getElementById('studioTitle').textContent = `Chart Studio — ${slot.toUpperCase()}`;
-
-      studioImg = new Image();
-      studioImg.onload = () => {
-        const canvas = document.getElementById('chartCanvas');
-        const maxW = Math.min(1100, studioImg.naturalWidth || 900);
-        const ratio = (studioImg.naturalHeight || 600) / (studioImg.naturalWidth || 900);
-        canvas.width = maxW;
-        canvas.height = Math.round(maxW * ratio);
-        redrawStudioCanvas();
-        document.getElementById('studioBackdrop').classList.add('open');
-      };
-      studioImg.src = src;
-    }
-
-    function setTool(tool) {
-      studioTool = tool;
-      ['pan', 'line', 'hline', 'zone', 'free'].forEach(t => {
-        const btn = document.getElementById('tool' + t.charAt(0).toUpperCase() + t.slice(1));
-        if (btn) btn.classList.toggle('active-tool', t === tool);
-      });
-    }
-
-    function zoomBy(delta) {
-      studioScale = Math.max(0.5, Math.min(4, Number((studioScale + delta).toFixed(2))));
-      document.getElementById('zoomReadout').textContent = `${Math.round(studioScale * 100)}%`;
-      applyCanvasTransform();
-    }
-
-    function resetView() {
-      studioScale = 1;
-      studioOffsetX = 0;
-      studioOffsetY = 0;
-      document.getElementById('zoomReadout').textContent = '100%';
-      applyCanvasTransform();
-    }
-
-    function applyCanvasTransform() {
-      const wrap = document.getElementById('canvasWrap');
-      if (wrap) {
-        wrap.style.transform = `translate(${studioOffsetX}px, ${studioOffsetY}px) scale(${studioScale})`;
-      }
-    }
-
-    function handleWheel(e) {
-      e.preventDefault();
-      zoomBy(e.deltaY < 0 ? 0.15 : -0.15);
-    }
-
-    function getCanvasPoint(clientX, clientY) {
-      const canvas = document.getElementById('chartCanvas');
-      const rect = canvas.getBoundingClientRect();
-      const x = ((clientX - rect.left) / rect.width) * canvas.width;
-      const y = ((clientY - rect.top) / rect.height) * canvas.height;
-      return { x, y };
-    }
-
-    function redrawStudioCanvas() {
-      const canvas = document.getElementById('chartCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (studioImg.complete && studioImg.naturalWidth > 0) {
-        ctx.drawImage(studioImg, 0, 0, canvas.width, canvas.height);
-      }
-      const shapes = [...(slotAnnotations[studioSlot] || [])];
-      if (activeShape) shapes.push(activeShape);
-
-      shapes.forEach(sh => {
-        ctx.save();
-        ctx.strokeStyle = sh.color || '#a78bfa';
-        ctx.lineWidth = Number(sh.width) || 3;
-        ctx.fillStyle = `${sh.color || '#a78bfa'}26`;
-
-        if (sh.type === 'line') {
-          ctx.beginPath();
-          ctx.moveTo(sh.x1, sh.y1);
-          ctx.lineTo(sh.x2, sh.y2);
-          ctx.stroke();
-        } else if (sh.type === 'hline') {
-          ctx.beginPath();
-          ctx.moveTo(0, sh.y1);
-          ctx.lineTo(canvas.width, sh.y1);
-          ctx.stroke();
-        } else if (sh.type === 'zone') {
-          const rx = Math.min(sh.x1, sh.x2);
-          const ry = Math.min(sh.y1, sh.y2);
-          const rw = Math.abs(sh.x2 - sh.x1);
-          const rh = Math.abs(sh.y2 - sh.y1);
-          ctx.fillRect(rx, ry, rw, rh);
-          ctx.strokeRect(rx, ry, rw, rh);
-        } else if (sh.type === 'free' && Array.isArray(sh.pts) && sh.pts.length > 1) {
-          ctx.beginPath();
-          ctx.moveTo(sh.pts[0].x, sh.pts[0].y);
-          for (let i = 1; i < sh.pts.length; i++) ctx.lineTo(sh.pts[i].x, sh.pts[i].y);
-          ctx.stroke();
-        }
-        ctx.restore();
-      });
-    }
-
-    function onStudioPointerDown(clientX, clientY) {
-      isPointerDown = true;
-      pointerStart = { x: clientX, y: clientY };
-      const pt = getCanvasPoint(clientX, clientY);
-      const color = document.getElementById('drawColor').value || '#a78bfa';
-      const width = Number(document.getElementById('drawWidth').value) || 3.5;
-
-      if (studioTool === 'pan') {
-        activeShape = null;
-        return;
-      }
-      if (studioTool === 'free') {
-        activeShape = { type: 'free', color, width, pts: [pt] };
-      } else {
-        activeShape = { type: studioTool, color, width, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
-      }
-      redrawStudioCanvas();
-    }
-
-    function onStudioPointerMove(clientX, clientY) {
-      if (!isPointerDown) return;
-      if (studioTool === 'pan') {
-        studioOffsetX += clientX - pointerStart.x;
-        studioOffsetY += clientY - pointerStart.y;
-        pointerStart = { x: clientX, y: clientY };
-        applyCanvasTransform();
-        return;
-      }
-      if (!activeShape) return;
-      const pt = getCanvasPoint(clientX, clientY);
-      if (activeShape.type === 'free') {
-        activeShape.pts.push(pt);
-      } else {
-        activeShape.x2 = pt.x;
-        activeShape.y2 = pt.y;
-      }
-      redrawStudioCanvas();
-    }
-
-    function onStudioPointerUp() {
-      if (!isPointerDown) return;
-      isPointerDown = false;
-      if (activeShape) {
-        slotAnnotations[studioSlot].push(activeShape);
-        activeShape = null;
-        redrawStudioCanvas();
-      }
-    }
-
-    function undoShape() {
-      if (Array.isArray(slotAnnotations[studioSlot]) && slotAnnotations[studioSlot].length > 0) {
-        slotAnnotations[studioSlot].pop();
-        redrawStudioCanvas();
-      }
-    }
-
-    function clearShapes() {
-      slotAnnotations[studioSlot] = [];
-      redrawStudioCanvas();
-    }
-
-    function applyAndCloseStudio() {
-      const canvas = document.getElementById('chartCanvas');
-      if (canvas) {
-        try {
-          slotImages[studioSlot] = canvas.toDataURL('image/png');
-          refreshSlotPreview(studioSlot);
-        } catch (_err) {}
-      }
-      document.getElementById('studioBackdrop').classList.remove('open');
-    }
-
-    function bindStudioInputEvents() {
-      const stage = document.getElementById('studioStage');
-      if (!stage) return;
-
-      stage.addEventListener('mousedown', e => onStudioPointerDown(e.clientX, e.clientY));
-      window.addEventListener('mousemove', e => onStudioPointerMove(e.clientX, e.clientY));
-      window.addEventListener('mouseup', () => onStudioPointerUp());
-
-      stage.addEventListener('touchstart', e => {
-        if (e.touches && e.touches.length === 1) {
-          onStudioPointerDown(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: true });
-
-      stage.addEventListener('touchmove', e => {
-        if (e.touches && e.touches.length === 1) {
-          e.preventDefault();
-          onStudioPointerMove(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: false });
-
-      stage.addEventListener('touchend', () => onStudioPointerUp());
-    }
-
     /* ==================== BACKUP & JSON / CSV ==================== */
     function exportJSON() {
       const payload = {
         exportedAt: new Date().toISOString(),
         trades,
         entryModels,
-        articles,
+        books: articles,
         scheduledNews
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tradejournal-backup-${dateToIso(new Date())}.json`;
+      a.download = `KPJOURNAL-backup-${dateToIso(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('JSON backup exported.');
@@ -4359,9 +4202,9 @@
           pendingJsonData = parsed;
           const tCount = Array.isArray(parsed.trades) ? parsed.trades.length : 0;
           const mCount = Array.isArray(parsed.entryModels) ? parsed.entryModels.length : 0;
-          const aCount = Array.isArray(parsed.articles) ? parsed.articles.length : 0;
+          const bList = Array.isArray(parsed.books) ? parsed.books : (Array.isArray(parsed.articles) ? parsed.articles : []);
           document.getElementById('jsonImportSummary').textContent =
-            `Found ${tCount} trades, ${mCount} entry models, and ${aCount} library articles.`;
+            `Found ${tCount} trades, ${mCount} entry models, and ${bList.length} library books.`;
           document.getElementById('jsonImportBackdrop').classList.add('open');
         } catch (_err) {
           showToast('Could not parse JSON backup file.', true);
@@ -4380,13 +4223,17 @@
       if (!pendingJsonData) return;
       const incTrades = Array.isArray(pendingJsonData.trades) ? pendingJsonData.trades : [];
       const incModels = Array.isArray(pendingJsonData.entryModels) ? pendingJsonData.entryModels : [];
-      const incArticles = Array.isArray(pendingJsonData.articles) ? pendingJsonData.articles : [];
+      const incBooks = Array.isArray(pendingJsonData.books)
+        ? pendingJsonData.books
+        : (Array.isArray(pendingJsonData.articles) ? pendingJsonData.articles : []);
       const incNews = Array.isArray(pendingJsonData.scheduledNews) ? pendingJsonData.scheduledNews : [];
+
+      const normBooks = incBooks.map(b => ({ ...b, pages: normalizeBookPages(b) }));
 
       if (mode === 'replace') {
         trades = incTrades;
         entryModels = incModels;
-        articles = incArticles;
+        articles = normBooks;
         if (incNews.length > 0) scheduledNews = incNews;
       } else {
         const tMap = new Map(trades.map(x => [x.id, x]));
@@ -4397,9 +4244,9 @@
         incModels.forEach(x => x && x.id && mMap.set(x.id, x));
         entryModels = Array.from(mMap.values());
 
-        const aMap = new Map(articles.map(x => [x.id, x]));
-        incArticles.forEach(x => x && x.id && aMap.set(x.id, x));
-        articles = Array.from(aMap.values());
+        const bMap = new Map(articles.map(x => [x.id, x]));
+        normBooks.forEach(x => x && x.id && bMap.set(x.id, x));
+        articles = Array.from(bMap.values());
       }
 
       saveStorage();
@@ -4427,7 +4274,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tradejournal-trades-${dateToIso(new Date())}.csv`;
+      a.download = `KPJOURNAL-trades-${dateToIso(new Date())}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('CSV exported.');
@@ -4685,12 +4532,12 @@
           }
         }
 
-        for (const a of articles) {
-          if (a && a.id) {
+        for (const b of articles) {
+          if (b && b.id) {
             await sbClient.from('chart_articles').upsert({
-              id: a.id,
+              id: b.id,
               user_id: sbUser.id,
-              data: a,
+              data: b,
               updated_at: new Date().toISOString()
             });
           }
@@ -4710,11 +4557,15 @@
           trades = Array.from(tMap.values());
         }
 
-        const { data: cloudArticles } = await sbClient.from('chart_articles').select('id, data').eq('user_id', sbUser.id);
-        if (Array.isArray(cloudArticles) && cloudArticles.length > 0) {
-          const aMap = new Map(articles.map(a => [a.id, a]));
-          cloudArticles.forEach(row => { if (row && row.data && row.data.id) aMap.set(row.data.id, row.data); });
-          articles = Array.from(aMap.values());
+        const { data: cloudBooks } = await sbClient.from('chart_articles').select('id, data').eq('user_id', sbUser.id);
+        if (Array.isArray(cloudBooks) && cloudBooks.length > 0) {
+          const bMap = new Map(articles.map(b => [b.id, b]));
+          cloudBooks.forEach(row => {
+            if (row && row.data && row.data.id) {
+              bMap.set(row.data.id, { ...row.data, pages: normalizeBookPages(row.data) });
+            }
+          });
+          articles = Array.from(bMap.values());
         }
 
         try {
@@ -4747,19 +4598,18 @@
       }
     }
 
-    /* ==================== STANDALONE PWA SUPPORT ==================== */
     function registerStandalonePwa() {
       try {
         const manifest = {
-          name: 'TradeJournal — Execution & Playbook Terminal',
-          short_name: 'TradeJournal',
+          name: 'KPJOURNAL — Evidence Creates Edge',
+          short_name: 'KPJOURNAL',
           start_url: window.location.href,
           display: 'standalone',
-          background_color: '#07080d',
-          theme_color: '#0c0e17',
+          background_color: '#060711',
+          theme_color: '#0a0d1c',
           icons: [
             {
-              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%237c3aed'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='52' font-weight='800' fill='%23ffffff'%3ETJ%3C/text%3E%3C/svg%3E",
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%234f46e5'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='44' font-weight='800' fill='%23ffffff'%3Ete%3C/text%3E%3C/svg%3E",
               sizes: '128x128',
               type: 'image/svg+xml'
             }
@@ -4777,7 +4627,7 @@
 
         const themeMeta = document.querySelector('meta[name="theme-color"]') || document.createElement('meta');
         themeMeta.name = 'theme-color';
-        themeMeta.content = '#0c0e17';
+        themeMeta.content = '#0a0d1c';
         if (!themeMeta.parentNode) document.head.appendChild(themeMeta);
 
         if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
@@ -4808,12 +4658,36 @@
 
     initThemeMode();
     loadStorage();
-    bindStudioInputEvents();
     registerStandalonePwa();
     initSupabaseClient();
     startNewsCountdownTicker();
     fetchLiveEconomicNews(false);
     renderAll();
   </script>
+<script>
+(()=>{
+const names={overview:'Overview',performance:'Performance',lab:'Model Lab',academy:'Academy',simulator:'Simulator',mindset:'Mindset',markets:'Markets',tools:'Tools',community:'Community'};
+const el=document.getElementById('kpExtra'), esc=escapeHtml;
+const key=()=> 'kp_extension_v1_'+(sbUser?.id||'local');
+let state={},loaded='',view='path',ci=0,li=0,exam=false;
+function load(){if(loaded!==key()){loaded=key();try{state=JSON.parse(localStorage.getItem(loaded)||'{}')}catch{state={}}}state.progress??={};state.notes??={};state.records??={};state.courses??=seed();}
+function save(){try{localStorage.setItem(key(),JSON.stringify(state))}catch{showToast('Local storage is full.',true)}}
+const topics=[['Trading Fundamentals','Market orders execute at available prices; limit orders specify a price boundary.','Which order specifies a price boundary?','Limit order','Market order','Both always','Neither'],['Price Action','A candle records open, high, low and close for a period.','Which data belongs to a candle?','Open, high, low, close','Only volume','Only spread','Account balance'],['Market Structure','Swing highs and lows describe structure; a break alone does not guarantee continuation.','Does a structure break guarantee continuation?','No','Yes','Only on gold','Only on daily charts'],['Liquidity','A sweep of a prior high or low is not sufficient evidence of reversal.','Does a sweep alone confirm reversal?','No','Yes','Always at London open','Always with a wick'],['Market Behaviour','Consolidation describes a bounded price range; expansion describes movement away from a range.','What describes a bounded range?','Consolidation','Expansion','Commission','Leverage'],['Points of Interest','A zone is a hypothesis for price reaction, not a guarantee.','What is a zone?','A potential reaction area','Guaranteed reversal','Guaranteed profit','A broker fee'],['Market Context and Price Objectives','Evaluate direction, conditions and plausible objectives before selecting a setup.','What comes before setup selection?','Market context','Profit withdrawal','Random entry','Increasing risk'],['Multi-Timeframe Analysis','Higher timeframes provide context while lower timeframes can refine execution.','What can lower timeframes refine?','Execution','Broker licensing','Account currency','Economic releases'],['Entry Models','A model defines repeatable entry, invalidation and exit conditions.','What makes a model testable?','Defined rules','Guaranteed wins','Changing rules each trade','Ignoring losses'],['Risk Management','Position risk depends on size, stop distance and contract value.','Which affects position risk?','Position size','Chart colour','Username','Screen size'],['Trading Psychology','A losing trade can follow a valid process.','Can a rule-following trade lose?','Yes','No','Only in demo','Only without leverage'],['Backtesting and Research','Out-of-sample data is separate from the data used to develop rules.','What is out-of-sample testing?','Testing on separate data','Deleting losses','Increasing leverage','Reusing only winners'],['Trading Execution','A planned exit defines an intended risk boundary, not a guaranteed fill.','Is a stop price always guaranteed?','No','Yes','Only on forex','Only at night'],['Performance Analysis','Expectancy is the average outcome per trade over a sample.','What does expectancy describe?','Average outcome per trade','Largest winner only','Account password','Next guaranteed result'],['Trading System Development','Document rules and test changes separately to evaluate their effects.','How should rule changes be evaluated?','Separate documented tests','Randomly','Only on winners','Without records'],['Funded Trading','Prop firm restrictions vary; consult the applicable account rules.','Are all drawdown rules identical?','No','Yes','Only on demo','Only on gold'],['Fundamental Analysis','Economic releases can increase volatility; reactions depend on context and expectations.','Are news reactions guaranteed?','No','Yes','Only for CPI','Only for NFP'],['Professional Trading Routine','Preparation, execution and review form a repeatable process.','What follows execution in a routine?','Review','Guaranteed payout','Deleting records','Ignoring risk']];
+function seed(){return topics.map((t,i)=>({title:t[0],lessons:[{title:'Core concept',text:t[1],video:'',chart:'',question:t[2],options:t.slice(3),correct:0}],draft:true}));}
+const card=(title,body)=>`<div class="kp-card"><h2>${esc(title)}</h2>${body}</div>`;
+const btn=(text,action,disabled=false)=>`<button class="btn-primary btn-sm" onclick="${action}" ${disabled?'disabled':''}>${text}</button>`;
+function progress(i){return state.progress[i]??={done:[],passed:false};}
+function unlocked(i){return i===0||progress(i-1).passed;}
+function academy(){let c=state.courses[ci],p=progress(ci);if(view==='editor'){el.innerHTML=card('Local course builder',`<p class="kp-muted">Starter content is draft. Edit JSON to add full lessons, video URLs, chart URLs and question banks. Publishing here is local only.</p><textarea id="kpCourseJson" rows="20">${esc(JSON.stringify(state.courses,null,2))}</textarea>${btn('Save curriculum','kp.saveCourses()')} ${btn('Back','kp.path()')}`);return}if(view==='certificate'&&p.passed){el.innerHTML=card('Certificate',`<div class="kp-cert"><h2>KPJOURNAL ACADEMY</h2><p style="letter-spacing:3px;color:#94783d">CERTIFICATE OF ACHIEVEMENT</p><p>This certifies that</p><h2>${esc(p.name)}</h2><p>has successfully completed the prescribed curriculum and passed the required assessments in</p><h2>${esc(c.title)}</h2><p>Final assessment: ${p.score}% · ${p.score>=95?"High Distinction":p.score>=90?"Distinction":"Pass"}</p><div class="kp-row"><div>${state.signature?`<img src="${esc(state.signature)}" alt="Uploaded signature">`:'________________'}<p>Authorised instructor</p><small>KPJOURNAL Academy</small></div><div style="border:5px double #94783d;border-radius:50%;background:#e5d4a5;color:#172b45;width:95px;height:95px;display:grid;place-content:center;font-size:12px;font-weight:bold">✦<br>ACADEMY<br>SEAL</div><div><strong>${esc(p.date)}</strong><hr><p>Date of issuance</p></div></div><p>Record ID: ${esc(p.id)}</p><small>Local educational completion record · Not independently verified or accredited</small></div><div class="kp-row">${btn('Print / Save PDF','window.print()')} ${btn('Back','kp.path()')}</div>`);return}if(view==='lesson'&&unlocked(ci)&&!c.draft){let l=c.lessons[li];if(!l||li>p.done.length){view='path';return academy()}el.innerHTML=card(c.title,`<p class="kp-muted">Lesson ${li+1} of ${c.lessons.length}</p><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p>${l.video&&/^https?:\/\//i.test(l.video)?`<video id="kpVideo" controls playsinline style="width:100%;max-height:450px" src="${esc(l.video)}"></video>`:''}${l.chart&&/^https?:\/\//i.test(l.chart)?`<img style="max-width:100%" src="${esc(l.chart)}" alt="Lesson chart">`:''}<label>Personal notes<textarea id="kpNote" onchange="kp.note(this.value)">${esc(state.notes[ci+'-'+li]||'')}</textarea></label><label class="kp-choice"><input id="kpRead" type="checkbox">I completed the lesson and reviewed its examples.</label><h3>${esc(l.question)}</h3>${choices(l,'lesson')}${btn('Submit lesson quiz','kp.finishLesson()')} ${btn('Back','kp.path()')}`);let v=document.getElementById('kpVideo');if(v){let furthest=0;v.addEventListener('timeupdate',()=>{if(!v.seeking)furthest=Math.max(furthest,v.currentTime)});v.addEventListener('seeking',()=>{if(v.currentTime>furthest+1)v.currentTime=furthest});}return}if(view==='exam'&&p.done.length===c.lessons.length&&!c.draft){let bank=c.exam?.length?c.exam:c.lessons;el.innerHTML=card('Final examination — '+c.title,`<p>Passing score: 85%. ${bank.length} questions.</p><label>Certificate name<input id="kpName" required></label>${bank.map((q,i)=>`<h3>${i+1}. ${esc(q.question)}</h3>${choices(q,'exam'+i)}`).join('')}${btn('Submit final examination','kp.finishExam()')} ${btn('Back','kp.path()')}`);return}view='path';el.innerHTML=card('Academy',`<p class="kp-muted">Sequential learning · quizzes · final assessments · certificates</p><div class="kp-row">${btn('Local course builder','kp.editor()')}<label>Instructor signature <input type="file" accept="image/png,image/jpeg" onchange="kp.signature(this)"></label></div>`)+`<div class="kp-grid">${state.courses.map((c,i)=>{let p=progress(i),u=unlocked(i);return card((i+1)+'. '+c.title,`<p class="kp-muted">${c.draft?'Draft — author content before publishing':p.passed?'Completed':u?'Available':'Locked'}</p><div class="kp-progress"><span style="width:${100*p.done.length/Math.max(1,c.lessons.length)}%"></span></div><p>${p.done.length}/${c.lessons.length} lessons</p>${c.lessons.map((l,j)=>btn(esc(l.title),'kp.lesson('+i+','+j+')',c.draft||!u||j>p.done.length)).join(' ')}<div class="kp-row">${btn('Final exam','kp.exam('+i+')',c.draft||!u||p.done.length!==c.lessons.length)}${btn('Certificate','kp.cert('+i+')',!p.passed)}</div>`) }).join('')}</div>`;}
+function choices(q,n){return q.options.map((o,i)=>`<label class="kp-choice"><input type="radio" name="${n}" value="${i}">${esc(o)}</label>`).join('')}
+function recordPage(k,title,fields){let rows=state.records[k]||[];el.innerHTML=card(title,fields.map(f=>`<label>${esc(f)}<textarea data-kp-field="${esc(f)}" rows="2"></textarea></label>`).join('')+btn('Save record',`kp.record('${k}')`))+rows.map((r,i)=>card(r.date,Object.entries(r.values).map(([a,b])=>`<h3>${esc(a)}</h3><p style="white-space:pre-wrap">${esc(b)}</p>`).join('')+btn('Delete',`kp.remove('${k}',${i})`))).join('')}
+function render(k){load();if(k==='academy')return academy();if(k==='overview'||k==='performance'){let n=trades.length,w=trades.filter(t=>Number(t.pnl)>0),loss=trades.filter(t=>Number(t.pnl)<0),sum=trades.reduce((a,t)=>a+Number(t.pnl||0),0);el.innerHTML=`<div class="kp-grid">${[['Trades',n],['Net P&L','$'+sum.toFixed(2)],['Win rate',n?(100*w.length/n).toFixed(1)+'%':'—'],['Profit factor',loss.length?(w.reduce((a,t)=>a+Number(t.pnl),0)/-loss.reduce((a,t)=>a+Number(t.pnl),0)).toFixed(2):'—']].map(([a,b])=>card(a,`<h2>${b}</h2>`)).join('')}</div>`+card('Trading workspace',btn('Open journal',"switchSection('trades')")+' '+btn('Continue learning',"switchSection('academy')"));return}if(k==='markets'){el.innerHTML=card('Economic calendar',btn('Refresh feed','fetchLiveEconomicNews(true)')+' '+btn('Manage events','openNewsModal()')+`<p class="kp-muted">Existing USD high-impact feed · times in IST · actual releases not supplied.</p>${scheduledNews.slice().sort((a,b)=>(a.date+a.timeIst).localeCompare(b.date+b.timeIst)).map(e=>`<p>${esc(e.date)} ${esc(e.timeIst)} · ${esc(e.currency)} · ${esc(e.title)} · Forecast ${esc(e.forecast||'—')} · Previous ${esc(e.previous||'—')}</p>`).join('')}`);return}if(k==='tools'){el.innerHTML=card('Position size calculator','<p class="kp-muted">Use broker-specific contract value per unit of price movement per lot, expressed in account currency.</p>'+['Account balance','Risk %','Stop distance','Value per price unit per lot'].map((x,i)=>`<label>${x}<input id="kpCalc${i}" type="number" min="0" step="any"></label>`).join('')+btn('Calculate','kp.calc()')+'<h3 id="kpResult"></h3>');return}if(k==='lab')return recordPage(k,'Strategy research',['Model name','Hypothesis','Rules and invalidation','Backtest sample and results','Forward test and conclusions']);if(k==='mindset')return recordPage(k,'Discipline journal',['Mental readiness','Rule adherence','Mistakes and triggers','Improvement action']);if(k==='simulator')return recordPage(k,'Manual practice journal — no live replay',['Instrument and historical date','Market context','Simulated entry / stop / target','Outcome and review']);if(k==='community')return recordPage(k,'Private mentorship notes — local only',['Question for instructor','Chart context','Feedback notes']);}
+window.kp={path(){view='path';academy()},editor(){view='editor';academy()},saveCourses(){try{let a=JSON.parse(document.getElementById('kpCourseJson').value);if(!Array.isArray(a)||!a.length||a.some(c=>!c.title||!Array.isArray(c.lessons)||!c.lessons.length||[...c.lessons,...(c.exam||[])].some(q=>!q.question||!Array.isArray(q.options)||q.options.length<2||!Number.isInteger(q.correct)||q.correct<0||q.correct>=q.options.length)))throw Error();if(!confirm('Save curriculum? Existing course progress will reset.'))return;state.courses=a;state.progress={};save();this.path()}catch{showToast('Invalid course JSON or question configuration.',true)}},lesson(i,j){ci=i;li=j;view='lesson';academy()},exam(i){ci=i;view='exam';academy()},cert(i){ci=i;view='certificate';academy()},note(v){state.notes[ci+'-'+li]=v;save()},signature(input){let f=input.files[0];if(!f||f.size>500000)return showToast('Use a PNG/JPEG under 500 KB.',true);let r=new FileReader();r.onload=()=>{state.signature=r.result;save()};r.readAsDataURL(f)},finishLesson(){let c=state.courses[ci],p=progress(ci),l=c.lessons[li],v=document.getElementById('kpVideo');if(!unlocked(ci)||c.draft||li>p.done.length||!document.getElementById('kpRead').checked||(v&&!v.ended))return showToast('Complete the required lesson first.',true);if(Number(document.querySelector('input[name=lesson]:checked')?.value)!==l.correct)return showToast('Review the lesson and retry.',true);if(!p.done.includes(li))p.done.push(li);save();this.path()},finishExam(){let c=state.courses[ci],p=progress(ci),bank=c.exam?.length?c.exam:c.lessons,name=document.getElementById('kpName').value.trim();if(!name||c.draft||!unlocked(ci)||p.done.length!==c.lessons.length||bank.some((q,i)=>!document.querySelector(`input[name=exam${i}]:checked`)))return showToast('Complete all fields and requirements.',true);let score=100*bank.filter((q,i)=>Number(document.querySelector(`input[name=exam${i}]:checked`).value)===q.correct).length/bank.length;if(score<85)return showToast('Score '+score.toFixed(0)+'%. Revise and retry.',true);Object.assign(p,{passed:true,name,score:Math.round(score),date:new Date().toLocaleDateString(),id:uid('KPJ')});save();this.cert(ci)},record(k){let values={};document.querySelectorAll('[data-kp-field]').forEach(e=>values[e.dataset.kpField]=e.value);(state.records[k]??=[]).unshift({date:new Date().toLocaleString(),values});save();render(k)},remove(k,i){if(confirm('Delete record?')){state.records[k].splice(i,1);save();render(k)}},calc(){let [b,r,d,v]=[0,1,2,3].map(i=>Number(document.getElementById('kpCalc'+i).value));document.getElementById('kpResult').textContent=b>0&&r>0&&r<=100&&d>0&&v>0?'Raw lots: '+(b*r/100/d/v).toFixed(6)+' · round down to broker lot step':'Enter valid positive values.'}};
+const oldSwitch=switchSection;switchSection=function(k){if(!names[k]){el.style.display='none';document.querySelectorAll('.kp-nav').forEach(b=>b.classList.remove('active'));oldSwitch(k);return}oldSwitch(k);el.style.display='block';document.querySelectorAll('.kp-nav').forEach(b=>b.classList.toggle('active',b.dataset.kp===k));document.getElementById('topPageTitle').textContent='KPJOURNAL — '+names[k];document.getElementById('topPageSubtitle').textContent='Evidence Creates Edge.';render(k)};
+const oldRender=renderAll;renderAll=function(){oldRender();if(names[activeSection])render(activeSection)};
+const oldNews=renderHighImpactNewsStrip;renderHighImpactNewsStrip=function(){oldNews();let strip=document.getElementById('highImpactNewsStrip');if(strip){strip.querySelectorAll('.grid.grid-cols-1.sm\\:grid-cols-2').forEach(e=>e.remove());}};renderHighImpactNewsStrip();
+})();
+
+</script>
 </body>
 </html>
