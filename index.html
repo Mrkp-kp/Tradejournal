@@ -5,7 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>KPJOURNAL — Evidence Creates Edge. TRADE WITH EVIDENCE. NOT ASSUMPTIONS.</title>
-<script src="https://cdn.tailwindcss.com">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
     document.addEventListener('keydown', function(event) {
       if (!document.body.classList.contains('reader-focus')) return;
       if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
@@ -2317,11 +2318,12 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
     async function deleteCurrentBook() {
       if (!activeBookId) return;
       const id = activeBookId;
+      if (!confirm('Permanently delete this record?')) return;
+      try { await deleteSingleRecordFromCloud('chart_articles', id); } catch(e) { showToast('Delete failed: '+e.message,true); return; }
       articles = articles.filter(b => b.id !== id);
       activeBookId = null;
       bookEditMode = false;
       saveStorage();
-      await deleteSingleRecordFromCloud('chart_articles', id);
       renderLibraryDashboard();
       showToast('Book deleted.');
     }
@@ -2664,9 +2666,10 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
     async function deleteModel() {
       const id = (document.getElementById('mId').value || '').trim();
       if (!id) return;
+      if (!confirm('Permanently delete this record?')) return;
+      try { await deleteSingleRecordFromCloud('entry_models', id); } catch(e) { showToast('Delete failed: '+e.message,true); return; }
       entryModels = entryModels.filter(m => m.id !== id);
       saveStorage();
-      await deleteSingleRecordFromCloud('entry_models', id);
       closeModelEditor();
       renderAll();
       showToast('Entry Model deleted.');
@@ -3238,9 +3241,10 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
     async function deleteTrade() {
       const id = (document.getElementById('tradeId').value || '').trim();
       if (!id) return;
+      if (!confirm('Permanently delete this record?')) return;
+      try { await deleteSingleRecordFromCloud('trades', id); } catch(e) { showToast('Delete failed: '+e.message,true); return; }
       trades = trades.filter(t => t.id !== id);
       saveStorage();
-      await deleteSingleRecordFromCloud('trades', id);
       closeTradeModal();
       renderAll();
       showToast('Trade deleted.');
@@ -3958,18 +3962,18 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
     }
 
     /* ==================== SUPABASE CLOUD SYNC ==================== */
-    let kpMode="signin"; let cloudReady=false, cloudBusy=false, cloudError='', pending=Promise.resolve(), baseline={}, extras={}, saveTimer;
+    let recoveringPassword=false; let kpMode="signin"; let cloudReady=false, cloudBusy=false, cloudError='', pending=Promise.resolve(), baseline={}, extras={}, saveTimer;
     const tables=()=>({trades,entry_models:entryModels,chart_articles:articles});
     const status=(msg)=>{cloudError=msg; document.getElementById('cloudLastSyncText').textContent=msg; updateCloudBadge();};
     function updateCloudBadge(){document.getElementById("kpAccountClose").hidden=!cloudReady;document.getElementById("kpAuthTitle").textContent=sbUser?"Your account":({signin:"Sign in",signup:"Create your account",forgot:"Recover your password"}[kpMode]||"Sign in");document.getElementById('cloudStatusDot').textContent=sbUser?(cloudReady?'Account':'Loading'):'Sign in';document.getElementById('cloudAuthForm').style.display=sbUser?'none':'grid';document.getElementById('cloudSignedInBox').style.display=sbUser?'flex':'none';document.getElementById('cloudUserEmail').textContent=sbUser?.email||'';document.getElementById('signOutBtn').style.display=sbUser?'inline-flex':'none';document.getElementById('cloudSessionStateText').textContent=cloudReady?'Cloud workspace': 'Sign in to access your workspace';document.querySelector('.main-column').inert=!cloudReady;}
     function openCloudModal(){updateCloudBadge();document.getElementById("kpProfileName").value=sbUser?.user_metadata?.full_name||"";document.getElementById('cloudModalBackdrop').classList.add('open');}
     function closeCloudModal(){if(cloudReady)document.getElementById('cloudModalBackdrop').classList.remove('open');}
-    async function initSupabaseClient(){openCloudModal();try{sbClient=window.supabase.createClient(sbConfig.url,sbConfig.anonKey);sbClient.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){sbUser=session?.user;cloudReady=false;document.getElementById('kpReset').hidden=false;openCloudModal();return;}if(event==='SIGNED_OUT'){cloudReady=false;sbUser=null;trades=[];entryModels=[];articles=[];extras={};baseline={};openCloudModal();return;}if(session?.user && (!cloudReady||sbUser?.id!==session.user.id)){setTimeout(()=>activate(session.user),0);}});const {data,error}=await sbClient.auth.getSession();if(error)throw error;if(data.session&&!location.hash.includes('type=recovery'))await activate(data.session.user);}catch(e){status(e.message);}}
-    async function activate(user){if(cloudBusy)return;cloudBusy=true;cloudReady=false;sbUser=user;try{await syncNowFromCloud(false);cloudReady=true;updateCloudBadge();renderAll();closeCloudModal();}catch(e){status('Load failed: '+e.message);openCloudModal();}finally{cloudBusy=false;}}
+    async function initSupabaseClient(){openCloudModal();try{sbClient=window.supabase.createClient(sbConfig.url,sbConfig.anonKey);sbClient.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recoveringPassword=true;sbUser=session?.user;cloudReady=false;document.getElementById('kpReset').hidden=false;openCloudModal();return;}if(event==='SIGNED_OUT'){recoveringPassword=false;clearTimeout(saveTimer);cloudReady=false;sbUser=null;trades=[];entryModels=[];articles=[];extras={};baseline={};openCloudModal();return;}if(!recoveringPassword && session?.user && (!cloudReady||sbUser?.id!==session.user.id)){setTimeout(()=>activate(session.user),0);}});const {data,error}=await sbClient.auth.getSession();if(error)throw error;if(data.session&&!recoveringPassword&&!location.hash.includes('type=recovery'))await activate(data.session.user);}catch(e){status(e.message);}}
+    async function activate(user){if(cloudBusy||recoveringPassword||(cloudReady&&sbUser?.id===user.id))return;cloudBusy=true;cloudReady=false;sbUser=user;try{await syncNowFromCloud(false);if(sbUser?.id!==user.id)return;cloudReady=true;updateCloudBadge();renderAll();closeCloudModal();}catch(e){status('Load failed: '+e.message);openCloudModal();}finally{cloudBusy=false;}}
     async function signInCloud(){try{const {data,error}=await sbClient.auth.signInWithPassword({email:document.getElementById('sbEmailInput').value.trim(),password:document.getElementById('sbPasswordInput').value});if(error)throw error;await activate(data.user);}catch(e){status(e.message);}}
     async function signUpCloud(){try{const password=document.getElementById('sbPasswordInput').value;if(password.length<8)throw Error('Use at least 8 characters');if(password!==document.getElementById("kpConfirmPassword").value)throw Error("Passwords do not match");const {error}=await sbClient.auth.signUp({email:document.getElementById('sbEmailInput').value.trim(),password,options:{data:{full_name:document.getElementById("kpFullName").value.trim()},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;status('Check your email to verify your account.');}catch(e){status(e.message);}}
     async function resetCloud(){try{const {error}=await sbClient.auth.resetPasswordForEmail(document.getElementById('sbEmailInput').value.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;status('Check your email for the reset link.');}catch(e){status(e.message);}}
-    async function finishReset(){try{const password=document.getElementById('kpNewPassword').value;if(password.length<8)throw Error('Use at least 8 characters');if(password!==document.getElementById("kpResetConfirm").value)throw Error("Passwords do not match");const {data,error}=await sbClient.auth.updateUser({password});if(error)throw error;document.getElementById('kpReset').hidden=true;await activate(data.user);}catch(e){status(e.message);}}
+    async function finishReset(){try{const password=document.getElementById('kpNewPassword').value;if(password.length<8)throw Error('Use at least 8 characters');if(password!==document.getElementById("kpResetConfirm").value)throw Error("Passwords do not match");const {data,error}=await sbClient.auth.updateUser({password});if(error)throw error;document.getElementById('kpReset').hidden=true;recoveringPassword=false;await activate(data.user);}catch(e){status(e.message);}}
     async function signOutCloud(){try{await flushSave();const {error}=await sbClient.auth.signOut();if(error)throw error;openCloudModal();}catch(e){status('Sign out blocked: '+e.message);}}
     async function uploadChartIfNeeded(recordId,slotName,dataOrUrl){return dataOrUrl||'';}
     
@@ -4009,8 +4013,9 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
     }
 
     async function checked(q){const {data,error}=await q;if(error)throw Error(error.message);return data;}
-    async function readAll(table){let out=[];for(let i=0;;i+=500){let rows=await checked(sbClient.from(table).select('*').eq('user_id',sbUser.id).order(table==='kp_user_state'?'key':'id').range(i,i+499));out.push(...rows);if(rows.length<500)return out;}}
-    async function syncNowFromCloud(notifyUser=true){if(!sbUser)throw Error('Sign in first');if(cloudReady)await flushSave();const [t,m,b,x]=await Promise.all(['trades','entry_models','chart_articles','kp_user_state'].map(readAll));trades=t.map(r=>r.data);entryModels=m.map(r=>r.data);articles=b.map(r=>({...r.data,pages:normalizeBookPages(r.data)}));extras=Object.fromEntries(x.map(r=>[r.key,r.value]));baseline={};for(const [table,items] of Object.entries(tables()))for(const item of items)baseline[table+':'+item.id]=JSON.stringify(item);status('Cloud data loaded');if(notifyUser)renderAll();}
+    async function readAll(table,user=sbUser.id){let out=[];for(let i=0;;i+=500){let rows=await checked(sbClient.from(table).select('*').eq('user_id',user).order(table==='kp_user_state'?'key':'id').range(i,i+499));out.push(...rows);if(rows.length<500)return out;}}
+    async function syncNowFromCloud(notifyUser=true){if(!sbUser)throw Error('Sign in first');const user=sbUser.id;if(cloudReady)await flushSave();const [t,m,b,x]=await Promise.all(['trades','entry_models','chart_articles','kp_user_state'].map(table=>readAll(table,user)));if(sbUser?.id!==user)throw Error('Account changed during load');trades=t.map(r=>r.data);entryModels=m.map(r=>r.data);articles=b.map(r=>({...r.data,pages:normalizeBookPages(r.data)}));extras=Object.fromEntries(x.map(r=>[r.key,r.value]));baseline=Object.fromEntries(Object.entries(extras).map(([k,v])=>['extra:'+k,v]));for(const [table,items] of Object.entries(tables()))for(const item of items)baseline[table+':'+item.id]=JSON.stringify(item);status('Cloud data loaded');if(notifyUser)renderAll();}
+    window.addEventListener('beforeunload',e=>{if(cloudReady&&(Object.entries(tables()).some(([table,items])=>items.some(item=>baseline[table+':'+item.id]!==JSON.stringify(item)))||Object.entries(extras).some(([key,value])=>baseline['extra:'+key]!==value))){e.preventDefault();e.returnValue='';}});
     function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>flushSave().catch(()=>{}),250);}
     async function flushSave(){clearTimeout(saveTimer);if(!cloudReady)return;const user=sbUser.id;const snapshot=JSON.parse(JSON.stringify(tables()));const extraSnapshot={...extras};const work=async()=>{if(sbUser?.id!==user)throw Error('Account changed');for(const [table,items] of Object.entries(snapshot))for(const item of items){const k=table+':'+item.id,v=JSON.stringify(item);if(baseline[k]===v)continue;await checked(sbClient.from(table).upsert({id:item.id,user_id:user,data:item,updated_at:new Date().toISOString(),...(table==='trades'?{trade_date:item.date||''}:{})}));baseline[k]=v;}for(const [key,value] of Object.entries(extraSnapshot)){if(baseline['extra:'+key]===value)continue;await checked(sbClient.from('kp_user_state').upsert({user_id:user,key,value,updated_at:new Date().toISOString()}));baseline['extra:'+key]=value;}status('Saved to cloud · '+new Date().toLocaleTimeString());};pending=pending.catch(()=>{}).then(work);try{await pending;}catch(e){status('UNSAVED: '+e.message);showToast('Cloud save failed. Open Account and retry.',true);throw e;}}
     async function upsertSingleRecordToCloud(){if(!cloudReady)throw Error('Sign in first');await flushSave();}
