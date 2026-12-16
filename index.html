@@ -4684,13 +4684,13 @@ body.tj-models-active .workspace-container:has(#modelsSection .tj-overgrid){
 #modelsSection .tj-ex-detail .td-panel{padding:9px;min-width:0}
 #modelsSection .tj-ex-detail .td-panel h3{font-size:14px;padding-bottom:6px;margin-bottom:7px;color:var(--tj-ink)}
 #modelsSection .tj-ex-detail .td-panel h4{font-size:12px;font-weight:650;margin-bottom:4px}
-#modelsSection .tj-ex-detail .td-frames{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:7px;align-items:start}
+#modelsSection .tj-ex-detail .td-frames{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:7px;align-items:start}
 #modelsSection .tj-ex-detail .td-frames article{padding:6px}
 #modelsSection .tj-ex-detail .td-note{font-size:13px;line-height:1.46;margin:5px 0 0;overflow-wrap:anywhere}
-#modelsSection .tj-ex-detail .td-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:4px;border-radius:5px;align-items:start}
-#modelsSection .tj-ex-detail .td-chart img{width:100%!important;height:clamp(90px,14vh,158px)!important;max-height:none!important;max-width:100%!important;object-fit:contain!important;background:#090e14!important;margin:0!important;cursor:zoom-in}
+#modelsSection .tj-ex-detail .td-chart{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border-radius:5px;align-items:start;min-width:0}
+#modelsSection .tj-ex-detail .td-chart img{display:block;width:100%!important;height:auto!important;max-height:none!important;max-width:100%!important;object-fit:contain!important;background:transparent!important;margin:0!important;cursor:zoom-in}
 #modelsSection .tj-ex-detail .td-execution{display:grid;grid-template-columns:1fr;gap:5px}
-#modelsSection .tj-ex-detail .td-trade-layout,#modelsSection .tj-ex-detail .td-review-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:9px;align-items:start}
+#modelsSection .tj-ex-detail .td-trade-layout,#modelsSection .tj-ex-detail .td-review-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:9px;align-items:start}
 #modelsSection .tj-ex-detail .td-no-image,#modelsSection .tj-ex-detail .td-review-row:not(:has(.td-chart)){grid-template-columns:minmax(0,1fr)}
 #modelsSection .tj-ex-detail .td-reason-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:0;align-items:start}
 #modelsSection .tj-ex-detail .td-reason-grid article{padding:7px}
