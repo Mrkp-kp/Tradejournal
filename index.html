@@ -4188,7 +4188,7 @@ function renderExampleGallery(){
 }
 window.tjGalleryFilter=f=>{galleryFilter=f;renderExampleGallery()};
 
-function renderOverview(){const stage=modelStage(draft),a=stage==='Backtesting'?rows():linkedJournalTrades(),v=draft.visualPlan||{},root=document.getElementById('playbookBody');const values=a.map(x=>{const r=x.r??x.realizedR??(Number(x.riskAmount)>0?Number(x.pnl)/Number(x.riskAmount):null);return r==null||r===''?null:Number(r)}).filter(Number.isFinite),wins=a.filter(x=>Number(x.r??x.realizedR??x.pnl)>0).length,rr=a.map(x=>Number(x.rr??x.plannedRR)).filter(x=>Number.isFinite(x)&&x>0);const metrics=[['Win rate',a.length?(100*wins/a.length).toFixed(1)+'%':'—'],['Avg. R:R',rr.length?'1:'+(rr.reduce((a,b)=>a+b,0)/rr.length).toFixed(2):'—'],['Total trades',a.length],['Net R',values.length===a.length&&a.length?values.reduce((a,b)=>a+b,0).toFixed(2)+'R':'—']];const pointers=(x)=>String(x||'').split(/\n/).filter(Boolean).map(t=>`<li>${E(t)}</li>`).join('')||'<li class="tj-empty">Not defined yet</li>';const concept=draft.concept||draft.description||draft.researchRules||'';root.innerHTML=`<div class="tj-overview"><div class="tj-crumb"><button onclick="closeModelEditor()">← Entry Models</button><span> / ${E(draft.name)}</span><button class="btn-primary" onclick="researchOverviewEdit()">✎ Edit Model</button></div><div class="tj-overhead"><div><h1>${E(draft.name||'Untitled model')}</h1><p>${E(stage)}${draft.instrument?' · '+E(draft.instrument):''}${draft.timeframe?' · '+E(draft.timeframe):''}</p></div><div class="tj-overmetrics">${metrics.map(([k,val])=>`<div><small>${k}</small><strong>${val}</strong></div>`).join('')}</div></div><nav class="tj-overnav"><button class="btn-primary" onclick="researchTab('Model')">Model Overview</button><button onclick="researchTab('Examples')">Examples</button><button onclick="researchTab('Analysis')">${resultTitle(stage)}</button><button onclick="researchTab('History')">History</button></nav><div class="tj-overgrid"><aside><section><h3>Concept</h3><p>${E(concept||'Define the model concept in Edit Model.')}</p></section><section><h3>Ideal Conditions</h3><ul class="tj-good">${pointers(draft.conditions)}</ul></section><section><h3>Avoid When</h3><ul class="tj-bad">${pointers(draft.avoid)}</ul></section></aside><div class="tj-overrules">${[['Entry','entry'],['Stop-Loss','stop'],['Target','target']].map(([l,k])=>`<section><h3>${l}</h3><p>${E(draft[k]||'Not defined yet')}</p></section>`).join('')}</div><section class="tj-overchart"><h3>Model Illustration <button onclick="document.getElementById('tjOverviewChart').requestFullscreen?.()">Expand</button></h3><div id="tjOverviewChart">${v.image?playImage(v.image):'<div class="tj-chart-empty">Add a chart in Edit Model</div>'}</div></section></div>${stage==='Live Models'?'':`<button onclick="researchPromote()">${stage==='Backtesting'?'Approve for Forward Testing':'Approve for Live Trading'}</button>`}</div>`;}
+function renderOverview(){const stage=modelStage(draft),a=stage==='Backtesting'?rows():linkedJournalTrades(),v=draft.visualPlan||{},root=document.getElementById('playbookBody');const values=a.map(x=>{const r=x.r??x.realizedR??(Number(x.riskAmount)>0?Number(x.pnl)/Number(x.riskAmount):null);return r==null||r===''?null:Number(r)}).filter(Number.isFinite),wins=a.filter(x=>Number(x.r??x.realizedR??x.pnl)>0).length,rr=a.map(x=>Number(x.rr??x.plannedRR)).filter(x=>Number.isFinite(x)&&x>0);const metrics=[['Win rate',a.length?(100*wins/a.length).toFixed(1)+'%':'—'],['Avg. R:R',rr.length?'1:'+(rr.reduce((a,b)=>a+b,0)/rr.length).toFixed(2):'—'],['Total trades',a.length],['Net R',values.length===a.length&&a.length?values.reduce((a,b)=>a+b,0).toFixed(2)+'R':'—']];const pointers=(x)=>String(x||'').split(/\n/).filter(Boolean).map(t=>`<li>${E(t)}</li>`).join('')||'<li class="tj-empty">Not defined yet</li>';const concept=draft.concept||draft.description||draft.researchRules||'';const ruleWeight=x=>Math.max(.86,Math.min(1.85,Math.sqrt((String(x||'').trim().length+40)/108))).toFixed(3);root.innerHTML=`<div class="tj-overview"><div class="tj-crumb"><button onclick="closeModelEditor()">← Entry Models</button><span> / ${E(draft.name)}</span><button class="btn-primary" onclick="researchOverviewEdit()">✎ Edit Model</button></div><div class="tj-overhead"><div><h1>${E(draft.name||'Untitled model')}</h1><p>${E(stage)}${draft.instrument?' · '+E(draft.instrument):''}${draft.timeframe?' · '+E(draft.timeframe):''}</p></div><div class="tj-overmetrics">${metrics.map(([k,val])=>`<div><small>${k}</small><strong>${val}</strong></div>`).join('')}</div></div><nav class="tj-overnav"><button class="btn-primary" onclick="researchTab('Model')">Model Overview</button><button onclick="researchTab('Examples')">Examples</button><button onclick="researchTab('Analysis')">${resultTitle(stage)}</button><button onclick="researchTab('History')">History</button></nav><div class="tj-overgrid"><section class="tj-core-concept"><h3>Core Concept</h3><p>${E(concept||'Define the model concept in Edit Model.')}</p></section><section class="tj-overchart"><h3>Model Illustration <button onclick="document.getElementById('tjOverviewChart').requestFullscreen?.()">Expand</button></h3><div id="tjOverviewChart">${v.image?playImage(v.image):'<div class="tj-chart-empty">Add a chart in Edit Model</div>'}</div></section><div class="tj-overrules">${[['Entry','entry'],['Stop-Loss','stop'],['Avoid When','avoid','tj-bad'],['Ideal Conditions','conditions','tj-good'],['Target','target']].map(([l,k,cl])=>`<section style="--tj-rule-weight:${ruleWeight(draft[k])}"><h3>${l}</h3>${cl?`<ul class="${cl}">${pointers(draft[k])}</ul>`:`<p>${E(draft[k]||'Not defined yet')}</p>`}</section>`).join('')}</div></div>${stage==='Live Models'?'':`<button onclick="researchPromote()">${stage==='Backtesting'?'Approve for Forward Testing':'Approve for Live Trading'}</button>`}</div>`;}
 window.researchOverviewEdit=()=>{overviewEditing=true;render()};
 function modelVisual(){queueMicrotask(()=>{if(document.getElementById('tjSide'))tjVisualUpdate()});const v=draft.visualPlan||{};return `<section class="tj-visual"><header><small>MODEL PLAYBOOK</small><h2>Setup illustration</h2><p>Upload a representative chart and define the planned position.</p></header><div class="tj-visual-chart" id="tjVisualChart"></div><div class="tj-visual-controls"><label>Chart image<input type="file" accept="image/png,image/jpeg,image/webp" onchange="tjVisualUpload(this)"></label><label>Position<select id="tjSide" onchange="tjVisualUpdate()"><option value="long" ${v.side!=='short'?'selected':''}>Long</option><option value="short" ${v.side==='short'?'selected':''}>Short</option></select></label><label>Overlay horizontal position<input id="tjVX" type="range" min="0" max="70" value="${Number(v.x??45)}" oninput="tjVisualUpdate()"></label><label>Overlay vertical position<input id="tjVY" type="range" min="10" max="90" value="${Number(v.y??55)}" oninput="tjVisualUpdate()"></label><label>Overlay height<input id="tjVH" type="range" min="10" max="80" value="${Number(v.h??55)}" oninput="tjVisualUpdate()"></label></div><div id="tjVisualRR" aria-live="polite"></div><button type="button" onclick="tjVisualRemove()">Remove chart</button></section>`}
 function visualCapture(){if(!document.getElementById('tjSide'))return;const v=draft.visualPlan||={};v.side=document.getElementById('tjSide').value;for(const k of ['entry','stop','target']){const field=document.getElementById('tjV'+k);if(field)v[k]=field.value;}for(const k of ['X','Y','H'])v[k.toLowerCase()]=Number(document.getElementById('tjV'+k).value);}
@@ -4384,20 +4384,21 @@ body.tj-models-active .workspace-container:has(#modelsSection .tj-overgrid){
 #modelsSection .tj-overview:has(>.tj-overgrid) .tj-overnav{justify-content:flex-start}
 #modelsSection .tj-overview:has(>.tj-overgrid) button{min-height:28px;padding:4px 9px!important}
 #modelsSection .tj-overview>.tj-overgrid{
-  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,1.03fr);
-  grid-template-areas:"concept ideal avoid" "rules rules chart";
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:"concept chart" "rules rules";
   align-items:stretch!important;gap:8px;min-width:0;
 }
-#modelsSection .tj-overview>.tj-overgrid>aside{display:contents}
-#modelsSection .tj-overview>.tj-overgrid>aside>section:nth-child(1){grid-area:concept}
-#modelsSection .tj-overview>.tj-overgrid>aside>section:nth-child(2){grid-area:ideal}
-#modelsSection .tj-overview>.tj-overgrid>aside>section:nth-child(3){grid-area:avoid}
+#modelsSection .tj-overview>.tj-overgrid>.tj-core-concept{grid-area:concept;align-self:stretch}
 #modelsSection .tj-overview>.tj-overgrid>.tj-overrules{
-  grid-area:rules;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  align-items:stretch!important;gap:8px;min-width:0;
+  grid-area:rules;display:flex;flex-wrap:nowrap;
+  align-items:flex-start!important;gap:8px;min-width:0;
+}
+#modelsSection .tj-overview>.tj-overgrid>.tj-overrules>section{
+  flex:var(--tj-rule-weight,1) 1 0;min-width:0;
+  align-self:flex-start;height:auto;min-height:0;overflow-wrap:anywhere;
 }
 #modelsSection .tj-overview>.tj-overgrid>.tj-overchart{
-  grid-area:chart;min-width:0;align-self:stretch;
+  grid-area:chart;min-width:0;align-self:stretch;display:flex;flex-direction:column;
 }
 #modelsSection .tj-overview>.tj-overgrid section{
   min-width:0;margin:0;padding:10px;border-radius:9px;
@@ -4410,11 +4411,11 @@ body.tj-models-active .workspace-container:has(#modelsSection .tj-overgrid){
 #modelsSection .tj-overview>.tj-overgrid .tj-overchart h3{gap:5px}
 #modelsSection .tj-overview>.tj-overgrid .tj-overchart h3 button{font-size:11px!important;min-height:23px;padding:2px 7px!important}
 #modelsSection .tj-overview>.tj-overgrid #tjOverviewChart{
-  min-height:0;height:auto;background:transparent;
+  min-height:0;height:auto;background:transparent;display:flex;flex:1 1 auto;align-items:center;justify-content:center;
 }
 #modelsSection .tj-overview>.tj-overgrid #tjOverviewChart img{
   display:block;width:auto!important;height:auto!important;max-width:100%;
-  max-height:clamp(100px,23dvh,205px)!important;object-fit:contain;margin:0 auto;border-radius:5px;
+  max-height:clamp(110px,27dvh,230px)!important;object-fit:contain;margin:0 auto;border-radius:5px;
 }
 #modelsSection .tj-overview>.tj-overgrid #tjOverviewChart .tj-chart-empty{
   height:auto;min-height:68px;padding:10px;background:none;text-align:center;
@@ -4434,20 +4435,61 @@ body.tj-models-active .workspace-container:has(#modelsSection .tj-overgrid){
   #modelsSection .tj-overview>.tj-overgrid li{margin:2px 0}
 }
 @media(max-width:900px){
-  #modelsSection .tj-overview>.tj-overgrid{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:"concept concept" "ideal avoid" "rules chart";
+  #modelsSection .tj-overview>.tj-overgrid>.tj-overrules{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start!important;
   }
-  #modelsSection .tj-overview>.tj-overgrid>.tj-overrules{grid-template-columns:1fr}
   #modelsSection .tj-overview:has(>.tj-overgrid) .tj-overmetrics{flex:1 1 100%;max-width:none}
 }
 @media(max-width:650px){
   #modelsSection .tj-overview:has(>.tj-overgrid){font-size:13px}
   #modelsSection .tj-overview>.tj-overgrid{
     grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"concept" "ideal" "avoid" "rules" "chart";
+    grid-template-areas:"concept" "chart" "rules";
+  }
+  #modelsSection .tj-overview>.tj-overgrid>.tj-overrules{
+    grid-template-columns:repeat(2,minmax(0,1fr))
   }
   #modelsSection .tj-overview>.tj-overgrid #tjOverviewChart img{max-height:230px!important}
+}
+@media(max-width:380px){
+  #modelsSection .tj-overview>.tj-overgrid>.tj-overrules{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<style id="tj-equal-entry-model-cards">
+/* Entry Models list only: uniform card dimensions and aligned card contents. */
+#modelsSection #tjResearchList {
+  align-items:stretch!important;
+  grid-auto-rows:1fr;
+}
+/* Keep the New backtesting model button on its own natural-height row. */
+#modelsSection #tjResearchList:has(>button) {
+  grid-template-rows:auto;
+}
+#modelsSection #tjResearchList>button,
+#modelsSection #tjResearchList>p {
+  align-self:start;
+}
+#modelsSection #tjResearchList>.tj-model-card {
+  display:grid;
+  grid-template-rows:auto minmax(min-content,1fr) auto auto auto;
+  align-items:start;
+  align-self:stretch;
+  box-sizing:border-box;
+  min-width:0;
+}
+#modelsSection #tjResearchList>.tj-model-card>h3 {
+  min-height:2.7em;
+  margin:0;
+  overflow-wrap:anywhere;
+}
+#modelsSection #tjResearchList>.tj-model-card>.tj-card-metric {
+  min-width:0;
+  font-variant-numeric:tabular-nums;
+}
+#modelsSection #tjResearchList>.tj-model-card>button {
+  align-self:end;
+  margin-top:0;
+  width:100%;
 }
 </style>
 </body>
