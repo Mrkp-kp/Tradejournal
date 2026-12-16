@@ -4206,6 +4206,10 @@ function tjChecklistCapture(){
 }
 window.tjExampleChecklistChange=()=>{tjChecklistCapture();const out=document.getElementById('tjExampleChecklistCount');if(out)out.textContent=tjChecklistSummary(edit);};
 
+function tjPostReviewCharts(record){
+ const current=record?.postTradeChart?.charts;
+ return current!=null?current:(record?.charts?.[6]??[]);
+}
 let galleryFilter='All';
 function renderExampleGallery(){
  const stage=modelStage(draft),back=stage==='Backtesting',a=back?rows():linkedJournalTrades();
@@ -4216,9 +4220,9 @@ function renderExampleGallery(){
  const firstImage=(...v)=>v.flat(Infinity).find(z=>typeof z==='string'&&/^(https?:\/\/|data:image\/)/i.test(z));
  if(galleryFilter==='Unclassified'&&!a.some(x=>classify(x)==='Unclassified'))galleryFilter='All';
  const cards=a.map((x,i)=>({x,i,type:classify(x)})).filter(o=>galleryFilter==='All'||o.type===galleryFilter).map(({x,i,type})=>{
- const image=firstImage(x.sharedReasonChart?.charts,x.execution?.charts,x.charts?.ltf,x.charts?.mtf,x.charts?.htf,x.charts?.[1],x.charts?.[0],x.higherFrames?.flatMap(f=>f.charts||[]));
+ const image=firstImage(tjPostReviewCharts(x));
  const direction=String(x.direction||x.side||'');const short=/short|sell/i.test(direction),long=/long|buy/i.test(direction);const rr=String(x.rr??x.plannedRR??'');const ratio=rr?(rr.includes(':')?rr:'1:'+rr):'—';const index=back?draft.researchTrades.indexOf(x):i;
- return `<article class="tj-example-card"><header><strong><span class="${short?'tj-down':'tj-up'}">${short?'↘':long?'↗':''}</span> Example ${i+1}${direction?' · '+E(direction):''}${type==='Unclassified'?'':' · '+type}</strong><span class="tj-ratio">R:R ${E(ratio)}</span></header><div class="tj-example-image">${image?playImage(image):'<span>No chart uploaded</span>'}</div><div class="tj-check-gallery">Checklist: ${E(tjChecklistSummary(x))}</div><footer><small>${E(x.date||'')} ${E(x.instrument||x.pair||'')}</small><button onclick="${back?'researchView('+index+')':"researchJournalTrade("+index+",'"+stage+"')"}">◉ View</button>${back?`<button onclick="researchEdit(${index})">Edit</button>`:''}</footer></article>`}).join('');
+ return `<article class="tj-example-card"><header><strong><span class="${short?'tj-down':'tj-up'}">${short?'↘':long?'↗':''}</span> Example ${i+1}${direction?' · '+E(direction):''}${type==='Unclassified'?'':' · '+type}</strong><span class="tj-ratio">R:R ${E(ratio)}</span></header><div class="tj-example-image">${image?playImage(image):'<span>No post-trade chart uploaded</span>'}</div><div class="tj-check-gallery">Checklist: ${E(tjChecklistSummary(x))}</div><footer><small>${E(x.date||'')} ${E(x.instrument||x.pair||'')}</small><button onclick="${back?'researchView('+index+')':"researchJournalTrade("+index+",'"+stage+"')"}">◉ View</button>${back?`<button onclick="researchEdit(${index})">Edit</button>`:''}</footer></article>`}).join('');
  shell.insertAdjacentHTML('beforeend',`<section class="tj-gallery"><header><h3>Examples (${a.length})</h3><div class="tj-gallery-filters">${['All','Continuation','Reversal',...(a.some(x=>classify(x)==='Unclassified')?['Unclassified']:[])].map(f=>`<button class="${galleryFilter===f?'btn-primary':''}" onclick="tjGalleryFilter('${f}')">${f} (${f==='All'?a.length:a.filter(x=>classify(x)===f).length})</button>`).join('')}${back?'<button class="btn-primary" onclick="researchEdit(-1)">+ Add Example</button>':''}</div></header><div class="tj-gallery-grid">${cards||'<p class="tj-gallery-empty">No examples in this view yet.</p>'}</div></section><div id="researchContent"></div>`);
 }
 window.tjGalleryFilter=f=>{galleryFilter=f;renderExampleGallery()};
@@ -4239,13 +4243,33 @@ window.researchCommit=async i=>{tjChecklistCapture();edit.date=document.getEleme
 
 const bx=id=>document.getElementById(id);
 const btFields=[['entryReason','Entry'],['stopReason','SL'],['targetReason','Target'],['avoidReason','Not to Enter']];
-function btInit(){edit.executionSteps||=[];edit.notes||=[];edit.charts||={};edit.higherFrames??=[{timeframe:'',analysis:edit.notes[0]||'',charts:edit.charts[0]||[]}];edit.execution??={timeframe:'1m',analysis:'',charts:[]};edit.entryReason??=edit.notes[3]||'';edit.stopReason??=edit.notes[4]||'';edit.targetReason??=edit.notes[5]||'';edit.avoidReason??='';edit.reasonCharts??={};for(const [k] of btFields)edit.reasonCharts[k]??={charts:[]};edit.sharedReasonChart??={charts:[...new Set(['entryReason','stopReason','targetReason'].flatMap(k=>edit.reasonCharts[k].charts||[]))]};edit.postTrade??=edit.notes[6]||'';edit.postTradeChart??={charts:edit.charts[6]||[]};edit.outcome??=edit.r===''?'':+edit.r>0?'Win':+edit.r<0?'Loss':'Breakeven';}
+function btInit(){edit.executionSteps||=[];edit.notes||=[];edit.charts||={};edit.higherFrames??=[{timeframe:'',analysis:edit.notes[0]||'',charts:edit.charts[0]||[]}];edit.execution??={timeframe:'',analysis:'',charts:[]};edit.entryReason??=edit.notes[3]||'';edit.stopReason??=edit.notes[4]||'';edit.targetReason??=edit.notes[5]||'';edit.avoidReason??='';edit.reasonCharts??={};for(const [k] of btFields)edit.reasonCharts[k]??={charts:[]};edit.sharedReasonChart??={charts:[...new Set(['entryReason','stopReason','targetReason'].flatMap(k=>edit.reasonCharts[k].charts||[]))]};edit.postTrade??=edit.notes[6]||'';edit.postTradeChart??={charts:edit.charts[6]||[]};edit.outcome??=edit.r===''?'':+edit.r>0?'Win':+edit.r<0?'Loss':'Breakeven';}
 
+function tjFrameCharts(frame){return [frame?.charts].flat(Infinity).filter(x=>typeof x==='string'&&x.trim());}
+function tjFrameHasContent(frame){return Boolean(String(frame?.analysis??'').trim()||tjFrameCharts(frame).length);}
+function tjCombinedFrames(frames,legacy){
+ const list=Array.isArray(frames)?frames.slice():[];
+ if(tjFrameHasContent(legacy)){
+  const comparable=f=>JSON.stringify([String(f?.timeframe??'').trim(),String(f?.analysis??'').trim(),tjFrameCharts(f)]);
+  if(!list.some(f=>comparable(f)===comparable(legacy)))list.push({...legacy,charts:tjFrameCharts(legacy)});
+ }
+ return list;
+}
+function btConsolidateFrames(){
+ const old=edit.execution;
+ if(tjFrameHasContent(old)){
+  const existing=(edit.higherFrames||[]).filter(f=>String(f?.timeframe??'').trim()||tjFrameHasContent(f));
+  edit.higherFrames=tjCombinedFrames(existing,old);
+ }
+ // The old entry-timeframe field is no longer part of the form. Existing useful
+ // content lives in an ordinary timeframe frame when the example is saved.
+ edit.execution={...old,timeframe:'',analysis:'',charts:[]};
+}
 function btField(label,control){return `<div class="tj-ex-field"><label>${label}</label>${control}</div>`;}
 function btUploadControl(f,j,multiple=false){
  return `<div class="tj-ex-upload"><div id="btCharts${j}" class="tj-ex-thumbs">${btCharts(f,j)}</div><label class="tj-ex-upload-button"><span>＋ ${(f.charts||[]).length?'Add / replace chart':'Upload chart'}</span><input type="file" ${multiple?'multiple':''} accept="image/png,image/jpeg,image/webp" onchange="btUpload('${j}',this)"></label></div>`;
 }
-function btFrame(f,j){return `<article class="tj-ex-frame"><div class="tj-ex-frame-head"><h4>${j==='entry'?'Entry timeframe':'Higher timeframe '+(j+1)}</h4>${j!=='entry'?`<button type="button" onclick="btRemoveFrame(${j})" aria-label="Remove higher timeframe ${j+1}">Remove</button>`:''}</div><div class="tj-ex-frame-body"><div>${btField('Timeframe',`<input data-btf="${j}" data-key="timeframe" value="${E(f.timeframe||'')}" placeholder="${j==='entry'?'1m or 5m':'Daily, H4, H1, 15m'}">`)}${btField('Analysis',`<textarea data-btf="${j}" data-key="analysis">${E(f.analysis||'')}</textarea>`)}</div>${btUploadControl(f,j,true)}</div></article>`;}
+function btFrame(f,j){return `<article class="tj-ex-frame"><div class="tj-ex-frame-head"><h4>Timeframe ${j+1}</h4><button type="button" onclick="btRemoveFrame(${j})" aria-label="Remove timeframe ${j+1}">Remove</button></div><div class="tj-ex-frame-body"><div>${btField('Timeframe',`<input data-btf="${j}" data-key="timeframe" value="${E(f.timeframe||'')}" placeholder="Daily, H4, H1, 15m, 1m">`)}${btField('Analysis',`<textarea data-btf="${j}" data-key="analysis">${E(f.analysis||'')}</textarea>`)}</div>${btUploadControl(f,j,true)}</div></article>`;}
 function btCharts(f,j){return (f.charts||[]).map((v,k)=>`<div class="tj-ex-thumb"><button type="button" class="tj-ex-preview" onclick="tjExampleExpand(this.querySelector('img'))" aria-label="Expand chart">${playImage(v)}</button><button type="button" class="tj-ex-remove" onclick="btRemoveChart('${j}',${k})" aria-label="Remove chart">×</button></div>`).join('');}
 window.tjExampleExpand=img=>{if(!img)return;const d=document.createElement('dialog');d.className='td-lightbox';const b=document.createElement('button');b.textContent='Close ×';b.onclick=()=>d.close();const im=img.cloneNode();im.removeAttribute('tabindex');im.removeAttribute('loading');d.append(b,im);document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();};
 function btFrameAt(j){if(String(j).startsWith('step'))return edit.executionSteps[Number(String(j).slice(4))];return j==='entry'?edit.execution:j==='shared'?edit.sharedReasonChart:j==='postTrade'?edit.postTradeChart:btFields.some(([k])=>k===j)?edit.reasonCharts[j]:edit.higherFrames[Number(j)];}
@@ -4253,7 +4277,7 @@ function btCapture(){tjChecklistCapture();document.querySelectorAll('[data-btf]'
 let btIndex=-1,btPending=0;
 
 function backtestForm(i){
- document.querySelector('.tj-gallery')?.remove();btIndex=i;btInit();
+ document.querySelector('.tj-gallery')?.remove();btIndex=i;btInit();btConsolidateFrames();
  const field=btField;
  const select=(label,id,key,options)=>field(label,`<select id="${id}" ${key==='setupType'?'required':''}><option value="">Select ${label.toLowerCase()}</option>${[...new Set([...options,...(edit[key]?[edit[key]]:[])])].map(v=>`<option value="${E(v)}" ${edit[key]===v?'selected':''}>${E(v)}</option>`).join('')}</select>`);
  const input=(label,id,key,type='text',attrs='')=>field(label,`<input id="${id}" type="${type}" ${attrs} value="${E(String(edit[key]??''))}">`);
@@ -4264,8 +4288,7 @@ function backtestForm(i){
  <header class="tj-ex-editor-head"><h2>${i<0?'Add example':'Edit example'}</h2><div><button type="button" onclick="researchTab('Examples')">Cancel</button> <button type="button" class="btn-primary" onclick="btCommit()">Save example</button></div></header>
  ${section('Trade details',`<div class="tj-ex-meta">${input('Date','rxDate','date','date')}${input('Instrument','rxInstrument','instrument')}${select('Setup Type','btSetupType','setupType',['Continuation','Reversal'])}${select('Session','btSession','session',['Asian','London','New York','London–New York Overlap'])}${select('Direction','btDirection','direction',['Long','Short'])}</div><div class="tj-ex-result">${input('Risk-to-reward (1 : reward)','rxRR','rr','number','min="0.01" step="any"')}${field('Outcome',`<select id="btOutcome" onchange="btOutcomeChange()"><option value="">Select outcome</option>${['Win','Loss','Breakeven'].map(x=>`<option ${edit.outcome===x?'selected':''}>${x}</option>`).join('')}</select>`)}${input('Realised R','rxR','r','number','step="any"')}</div>`)}
  ${tjChecklistEditor()}
- ${section('Higher timeframe analysis',`<div class="tj-ex-frame-grid">${edit.higherFrames.map(btFrame).join('')}</div>`, '<button type="button" onclick="btAddFrame()">+ Add timeframe</button>')}
- ${section('Entry timeframe analysis',btFrame(edit.execution,'entry'))}
+ ${section('Timeframe analysis',`<div class="tj-ex-frame-grid">${edit.higherFrames.map(btFrame).join('')}</div>`, '<button type="button" onclick="btAddFrame()">+ Add timeframe</button>')}
  ${optional('Execution breakdown',`<div class="tj-ex-frame-grid">${edit.executionSteps.map((f,j)=>`<article class="tj-ex-frame"><div class="tj-ex-frame-head"><h4>Step ${j+1}</h4><button type="button" onclick="tdRemoveStep(${j})">Remove</button></div><div class="tj-ex-frame-body"><div>${field('Step title',`<input data-btf="step${j}" data-key="title" value="${E(f.title||'')}">`)}${field('Analysis',`<textarea data-btf="step${j}" data-key="analysis">${E(f.analysis||'')}</textarea>`)}</div>${btUploadControl(f,'step'+j,true)}</div></article>`).join('')}</div><button type="button" onclick="tdAddStep()">+ Add execution step</button>`,edit.executionSteps.length>0)}
  ${section('Trade reasoning',`<div class="tj-ex-reason-layout"><div class="tj-ex-reason-fields">${btFields.slice(0,3).map(([k,l])=>area(l==='SL'?'Stop-loss':l,'bt_'+k,k)).join('')}</div><div class="tj-ex-shared"><h4>Shared entry, stop-loss &amp; target chart</h4>${btUploadControl(edit.sharedReasonChart,'shared')}</div></div>`)}
  ${optional('Reason not to enter',`<div class="tj-ex-review-layout">${area('Reason','bt_avoidReason','avoidReason')}${btUploadControl(edit.reasonCharts.avoidReason,'avoidReason')}</div>`,Boolean(edit.avoidReason||edit.reasonCharts.avoidReason.charts.length))}
@@ -4282,17 +4305,17 @@ window.btAddFrame=()=>{if(btPending)return;btCapture();edit.higherFrames.push({t
 window.btRemoveFrame=j=>{if(btPending)return;btCapture();edit.higherFrames.splice(j,1);backtestForm(btIndex)};
 window.btRemoveChart=(j,k)=>{if(btPending)return;btCapture();btFrameAt(j).charts.splice(k,1);backtestForm(btIndex)};
 window.btUpload=async(j,input)=>{const target=edit,f=btFrameAt(j);btPending++;try{for(const file of input.files){if(file.size>8*1024*1024){showToast('Image exceeds 8 MB',true);continue}const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});const im=await new Promise((res,rej)=>{const a=new Image();a.onload=()=>res(a);a.onerror=rej;a.src=data});const c=document.createElement('canvas'),scale=Math.min(1,1400/im.width);c.width=Math.max(1,im.width*scale);c.height=Math.max(1,im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.78);if(j==='shared'||j==='avoidReason'||j==='postTrade')f.charts=[url];else (f.charts||=[]).push(url);}if(edit===target&&bx('btCharts'+j))bx('btCharts'+j).innerHTML=btCharts(f,j);}catch(e){showToast('Chart upload failed',true)}finally{btPending--;input.value=''}};
-window.btCommit=async()=>{if(btPending)return showToast('Wait for chart uploads to finish',true);btCapture();if(!['Continuation','Reversal'].includes(edit.setupType))return showToast('Select Continuation or Reversal.',true);if(!edit.postTrade.trim())return showToast('Enter your post-trade review.',true);const r=Number(edit.r),rr=Number(edit.rr);if(!edit.date||!edit.instrument.trim()||!edit.execution.timeframe.trim()||!edit.outcome||edit.r===''||!Number.isFinite(r)||!Number.isFinite(rr)||rr<=0||(edit.outcome==='Win'?r<=0:edit.outcome==='Loss'?r>=0:r!==0))return showToast('Enter date, instrument, entry timeframe, valid R:R and matching outcome / realised R.',true);edit.r=r;edit.rr=rr;edit.notes[3]=edit.entryReason;edit.notes[4]=edit.stopReason;edit.notes[5]=edit.targetReason;edit.notes[6]=edit.postTrade;const i=draft.researchTrades.findIndex(x=>x.id===edit.id);if(i<0)draft.researchTrades.push(edit);else draft.researchTrades[i]=edit;await researchSave();};
+window.btCommit=async()=>{if(btPending)return showToast('Wait for chart uploads to finish',true);btCapture();if(!['Continuation','Reversal'].includes(edit.setupType))return showToast('Select Continuation or Reversal.',true);if(!edit.postTrade.trim())return showToast('Enter your post-trade review.',true);const r=Number(edit.r),rr=Number(edit.rr);if(!edit.date||!edit.instrument.trim()||!edit.outcome||edit.r===''||!Number.isFinite(r)||!Number.isFinite(rr)||rr<=0||(edit.outcome==='Win'?r<=0:edit.outcome==='Loss'?r>=0:r!==0))return showToast('Enter date, instrument, valid R:R and matching outcome / realised R.',true);edit.r=r;edit.rr=rr;edit.notes[3]=edit.entryReason;edit.notes[4]=edit.stopReason;edit.notes[5]=edit.targetReason;edit.notes[6]=edit.postTrade;const i=draft.researchTrades.findIndex(x=>x.id===edit.id);if(i<0)draft.researchTrades.push(edit);else draft.researchTrades[i]=edit;await researchSave();};
 function detailPage(i,journal=false,stage=modelStage(draft)){
  const source=journal?linkedJournalTrades(stage)[i]:draft.researchTrades[i];if(!source)return;const list=journal?linkedJournalTrades(stage):(draft.researchTrades||[]).filter(x=>x.stage===source.stage);
  if(!journal){edit=JSON.parse(JSON.stringify(source));btInit();}const x=journal?source:edit;
  const val=v=>v==null||v===''?'—':E(String(v));const images=v=>[v].flat(Infinity).filter(z=>typeof z==='string').map(playImage).join('');
  const chart=v=>`<div class="td-chart">${images(v)||'<span>No chart recorded</span>'}</div>`;
  const panel=(title,body,cls='')=>`<section class="td-panel ${cls}"><h3>${title}</h3>${body}</section>`;
- const note=v=>`<p class="td-note">${val(v)}</p>`;
+ const note=v=>{const text=String(v??'').trim();return text?`<div class="td-note">${text.split(/\r?\n[ \t]*\r?\n(?:[ \t]*\r?\n)*/).map(p=>`<p>${E(p)}</p>`).join('')}</div>`:'<p class="td-note td-note-empty">—</p>';};
  const table=a=>`<dl>${a.map(([k,v])=>`<dt>${k}</dt><dd>${val(v)}</dd>`).join('')}</dl>`;
  const frames=journal?[{timeframe:'HTF',analysis:x.htfNotes,charts:x.charts?.htf},{timeframe:'MTF',analysis:x.mtfNotes,charts:x.charts?.mtf}]:x.higherFrames;
- const execution=journal?{timeframe:x.timeframe,analysis:x.ltfNotes,charts:x.charts?.ltf}:x.execution;
+ const execution=journal?{timeframe:x.timeframe||'LTF',analysis:x.ltfNotes,charts:x.charts?.ltf}:x.execution;
  const final=journal?x.charts?.ltf:x.sharedReasonChart.charts;
  const result=journal?formatCurrency(Number(x.pnl)||0):`${x.outcome||''} · ${x.r??'—'}R`;
  const ratio=x.rr==null?'—':String(x.rr).includes(':')?String(x.rr):'1:'+x.rr;
@@ -4302,16 +4325,16 @@ function detailPage(i,journal=false,stage=modelStage(draft)){
  const steps=Array.isArray(x.executionSteps)?x.executionSteps:[];
 
  const priorReview=journal?x.postTrade||x.notes?.[6]||x.postTradeNotes:x.postTrade;
- const topFrames=frames.filter(f=>f.timeframe||f.analysis||images(f.charts));
- const frameCard=f=>`<article class="td-frame-card"><h4>${val(f.timeframe)}</h4>${images(f.charts)?chart(f.charts):''}${note(f.analysis)}</article>`;
- const entryBlock=panel('Entry timeframe · '+val(execution?.timeframe),`<div class="td-execution ${images(execution?.charts)?'':'td-no-image'}">${images(execution?.charts)?chart(execution.charts):''}${note(execution?.analysis)}</div>`,'td-entry-panel');
+ const topFrames=tjCombinedFrames(frames,execution).filter(tjFrameHasContent);
+ const frameCard=f=>`<article class="td-frame-card ${images(f.charts)?'td-has-chart':''}"><h4>${val(f.timeframe)}</h4>${images(f.charts)?chart(f.charts):''}${String(f.analysis??'').trim()?note(f.analysis):''}</article>`;
+
  const avoid=!journal&&(x.avoidReason||images(x.reasonCharts.avoidReason.charts))?`<div class="td-review-row"><div><h4>Reason not to enter</h4>${note(x.avoidReason)}</div>${images(x.reasonCharts.avoidReason.charts)?chart(x.reasonCharts.avoidReason.charts):''}</div>`:'';
- const reviewImages=x.postTradeChart?.charts;
+ const reviewImages=tjPostReviewCharts(x);
  const root=bx('playbookBody');root.innerHTML=`<div class="td-shell tj-ex-detail"><main class="td-main">
  <header class="td-header"><div><button type="button" class="btn-sm" onclick="researchTab('Examples')">‹ Back to Examples</button><h2>Example ${idx+1} · ${val(x.instrument||x.pair)}</h2><p>${val(draft.name)}</p></div><button class="btn-primary" onclick="${action}">${journal?'View / edit Journal trade':'Edit Example'}</button></header>
  <div class="td-meta">${[['Date',x.date],['Setup',x.setupType||x.situation||draft.name],['Session',x.session],['Direction',direction],['R:R',ratio],['Result',result]].map(([k,v])=>`<div><small>${k}</small><strong>${val(v)}</strong></div>`).join('')}</div>
- ${panel('Entry Checklist',`<div class="tj-check-read-status">${E(tjChecklistSummary(x))}</div>${tjChecklistRead(x)}`,'tj-check-detail')}
- <div class="td-analysis-pair">${panel('Higher timeframe analysis',`<div class="td-frames">${topFrames.map(frameCard).join('')||'<p>No timeframe analysis recorded</p>'}</div>`,'td-htf-panel')}${entryBlock}</div>
+ <section class="td-panel tj-check-detail"><header class="td-check-heading"><h3>Entry Checklist</h3><span class="tj-check-read-status">${E(tjChecklistSummary(x))}</span></header>${tjChecklistRead(x)}</section>
+ ${topFrames.length?panel('Timeframe analysis',`<div class="td-frames">${topFrames.map(frameCard).join('')}</div>`,'td-htf-panel'):''}
  ${steps.length?panel('Execution breakdown',`<div class="td-frames">${steps.map((st,k)=>frameCard({timeframe:st.title||'Step '+(k+1),charts:st.charts,analysis:st.analysis})).join('')}</div>`):''}
  ${panel('Trade details',`<div class="td-trade-layout ${images(final)?'':'td-no-image'}"><div class="td-reasons"><div class="td-reason-grid">${[['Entry',x.entryReason||x.entry],['Stop-loss',x.stopReason||x.stopLoss],['Target',x.targetReason||x.takeProfit]].map(([k,v])=>`<article><h4>${k}</h4>${note(v)}</article>`).join('')}</div></div>${images(final)?chart(final):''}</div>${avoid}<div class="td-review-row tj-integrated-review"><div><h4>Post-trade review</h4>${note(priorReview)}</div>${images(reviewImages)?chart(reviewImages):''}</div>`,'td-trade-panel')}
  </main></div>`;
@@ -4756,6 +4779,40 @@ body.tj-models-active .workspace-container:has(#modelsSection .tj-overgrid){
 #modelsSection .tj-check-gallery{padding:5px 8px;border-top:1px solid var(--tj-line)}
 #modelsSection .tj-check-editor .tj-check-count{font-variant-numeric:tabular-nums}
 @media(max-width:570px){#modelsSection .tj-check-grid{grid-template-columns:1fr}}
+</style>
+
+<style id="tj-professional-example-report">
+/* The report uses full-width sections, flat text, and one unified timeframe list. */
+#modelsSection .tj-ex-detail .td-main>section.td-panel{box-sizing:border-box;align-self:stretch!important;width:100%;min-width:0;padding:11px 12px}
+#modelsSection .tj-ex-detail .td-main{gap:9px}
+#modelsSection .tj-ex-detail .td-panel h3{font-size:14px;font-weight:650;letter-spacing:.01em;margin-bottom:10px;padding-bottom:8px}
+#modelsSection .tj-ex-detail .td-check-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--td-border);padding-bottom:8px;margin-bottom:8px}
+#modelsSection .tj-ex-detail .td-check-heading h3{border:0;padding:0;margin:0}
+#modelsSection .tj-ex-detail .td-check-heading .tj-check-read-status{margin:0;font-size:12px;white-space:nowrap}
+#modelsSection .tj-ex-detail .tj-check-grid,#modelsSection .tj-check-editor .tj-check-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 18px}
+#modelsSection .tj-ex-detail .tj-check-item,#modelsSection .tj-check-editor label.tj-check-item{background:transparent;border:0;border-radius:0;padding:4px 0;font-size:13px;line-height:1.45;align-items:flex-start}
+#modelsSection .tj-ex-detail .tj-check-mark{border:0;border-radius:0;background:transparent;color:var(--text-muted);font-weight:600;line-height:1}
+#modelsSection .tj-ex-detail .tj-check-mark:empty{border:1px solid var(--text-muted);border-radius:3px;width:12px!important;height:12px!important;min-width:12px!important;min-height:12px!important;margin:4px 3px 0 0!important}
+#modelsSection .tj-ex-detail .tj-check-item.is-checked .tj-check-mark{background:transparent;border:0;color:#22c55e;font-size:16px}
+#modelsSection .tj-ex-detail .td-frames{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start}
+#modelsSection .tj-ex-detail .td-frames article.td-frame-card{flex:1 1 min(100%,330px);min-width:0;padding:0;background:transparent;border:0;border-radius:0}
+#modelsSection .tj-ex-detail .td-frame-card h4{margin:0 0 7px;font-size:13px;font-weight:700}
+#modelsSection .tj-ex-detail .td-frame-card .td-chart{margin-bottom:8px}
+#modelsSection .tj-ex-detail .td-note{font-size:13px;line-height:1.52;white-space:normal;margin:0;min-width:0}
+#modelsSection .tj-ex-detail .td-note p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
+#modelsSection .tj-ex-detail .td-note p:last-child{margin-bottom:0}
+#modelsSection .tj-ex-detail .td-note-empty{color:var(--text-muted)}
+#modelsSection .tj-ex-detail .td-reason-grid article{padding:0 10px 0 0;background:transparent;border:0;border-radius:0}
+#modelsSection .tj-ex-detail .td-reason-grid article+article{padding-left:10px;border-left:1px solid var(--td-border)}
+#modelsSection .tj-ex-detail .td-reason-grid article h4{font-size:13px;font-weight:650;margin:0 0 7px}
+#modelsSection .tj-ex-detail .td-review-row{gap:13px;padding-top:10px;margin-top:12px}
+#modelsSection .tj-ex-detail .td-review-row h4{margin-bottom:7px}
+#modelsSection .tj-ex-detail .td-frames article.td-has-chart:only-child{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 16px;align-items:start}
+#modelsSection .tj-ex-detail .td-frames article.td-has-chart:only-child h4{grid-column:1/-1;margin:0}
+#modelsSection .tj-ex-detail .td-frames article.td-has-chart:only-child:not(:has(.td-note)) .td-chart{grid-column:1/-1}
+@media(max-width:1000px){#modelsSection .tj-ex-detail .tj-check-grid,#modelsSection .tj-check-editor .tj-check-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){#modelsSection .tj-ex-detail .td-frames article.td-has-chart:only-child{display:block}#modelsSection .tj-ex-detail .td-frames article.td-has-chart:only-child h4{margin-bottom:7px}}
+@media(max-width:570px){#modelsSection .tj-ex-detail .tj-check-grid,#modelsSection .tj-check-editor .tj-check-grid{grid-template-columns:1fr}#modelsSection .tj-ex-detail .td-reason-grid article+article{padding:9px 0 0;border-left:0;border-top:1px solid var(--td-border)}}
 </style>
 </body>
 </html>
