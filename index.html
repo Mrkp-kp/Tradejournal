@@ -4451,7 +4451,7 @@ function renderExampleGallery(){
   const tone=missed||incomplete?'neutral':norm.outcome==='Win'?'positive':norm.outcome==='Loss'?'negative':'neutral';
   const checklist=tjChecklistSummary(x).replace(/ checked$/,'');
   const meta=[String(x.instrument||x.pair||'').trim(),String(x.date||'').slice(0,10)].filter(Boolean).join(' · ');
-  return `<article class="tj-example-list-row" role="row">
+  return `<article class="tj-example-list-row" role="row" data-tj-outcome="${tone}">
    <div class="tj-list-cell tj-list-name" role="cell"><strong>Example ${number}</strong>${meta?`<small>${E(meta)}</small>`:''}</div>
    <div class="tj-list-cell" role="cell" data-label="Direction"><span>${E(direction)}</span></div>
    <div class="tj-list-cell" role="cell" data-label="Result"><strong data-tone="${tone}">${E(result==='Unknown'?'Not recorded':result)}</strong></div>
@@ -5798,7 +5798,7 @@ body.tj-models-active .kp-mobile-controls > .kp-avatar {display:none!important}
    const header=!!name;
    bar.hidden=!header;
    body.classList.toggle('tj-model-header-active',header);
-   if(header){title.textContent=name.textContent;title.title=name.textContent;stage.textContent=line?.textContent.trim()||'';stage.title=stage.textContent;}
+   if(header){title.textContent=name.textContent;title.title=name.textContent;stage.textContent=line?.textContent.trim()||'';stage.title=stage.textContent;stage.dataset.tjStage=line?.querySelector('[data-tj-stage]')?.dataset.tjStage||'';}
    const fit=!!overview?.querySelector(':scope > .tj-model-framework');
    if(fit)overview.querySelectorAll('.tj-framework-card:not(.tj-framework-illustration),.tj-model-checklist').forEach(panel=>{panel.tabIndex=0;const label=panel.querySelector('h3')?.textContent;if(label)panel.setAttribute('aria-label',label)});
    body.classList.toggle('tj-overview-fit',fit);
@@ -10858,6 +10858,81 @@ html:not(.light) #tjResearchStages.tj-stage-header[role="tablist"]>button[role="
  #modelsSection #tjResearchStages[role="tablist"]{gap:16px!important;overflow-x:auto;scrollbar-width:none;margin:0 0 10px!important;padding:0!important}
  #modelsSection #tjResearchStages[role="tablist"]>[role="tab"]{min-height:40px!important;padding:0 2px!important;font-size:13px!important}
 }
+</style>
+
+
+<style id="tj-evidence-colour-system">
+/* Stage identity is independent from trade outcome. Keep the palette muted. */
+html:not(.light) :is(#modelsSection,#tjResearchStages,#tjModelTopLine) [data-tj-stage="Backtesting"]{
+ --tj-stage-ink:#a6c7ef!important;--tj-stage-dot:#6d9fd9!important;--tj-stage-soft:#152332!important;--tj-stage-line:#34516d!important;--tj-stage-start:#1b3046!important;--tj-stage-end:#1b3046!important
+}
+html:not(.light) :is(#modelsSection,#tjResearchStages,#tjModelTopLine) [data-tj-stage="Forward Testing"]{
+ --tj-stage-ink:#e0c47c!important;--tj-stage-dot:#c8a650!important;--tj-stage-soft:#292419!important;--tj-stage-line:#60502b!important;--tj-stage-start:#38301d!important;--tj-stage-end:#38301d!important
+}
+html:not(.light) :is(#modelsSection,#tjResearchStages,#tjModelTopLine) [data-tj-stage="Live Models"]{
+ --tj-stage-ink:#9bd3b4!important;--tj-stage-dot:#70b48e!important;--tj-stage-soft:#172b22!important;--tj-stage-line:#385b48!important;--tj-stage-start:#203a2d!important;--tj-stage-end:#203a2d!important
+}
+html:not(.light) #tjResearchStages.tj-stage-header[role="tablist"]>button[role="tab"][data-tj-stage],
+html:not(.light) #modelsSection #tjResearchStages[role="tablist"]>button[role="tab"][data-tj-stage]{
+ color:var(--tj-stage-ink)!important;
+}
+html:not(.light) #tjResearchStages.tj-stage-header[role="tablist"]>button[role="tab"][data-tj-stage][aria-selected="true"],
+html:not(.light) #modelsSection #tjResearchStages[role="tablist"]>button[role="tab"][data-tj-stage][aria-selected="true"]{
+ color:var(--tj-stage-ink)!important;border-bottom-color:var(--tj-stage-dot)!important;
+}
+html:not(.light) #modelsSection .tj-overview .tj-overnav button[data-tj-stage]{color:var(--tj-stage-ink)!important}
+html:not(.light) #modelsSection .tj-overview .tj-overnav button[data-tj-stage][aria-current="page"]{color:var(--tj-stage-ink)!important;border-bottom-color:var(--tj-stage-dot)!important}
+html:not(.light) #tjModelTopLine .tj-header-model-stage[data-tj-stage]:not([data-tj-stage=""]){color:var(--tj-stage-ink)!important}
+html:not(.light) #modelsSection .tj-stage-badge[data-tj-stage]{background:var(--tj-stage-soft)!important;color:var(--tj-stage-ink)!important;border-color:var(--tj-stage-line)!important}
+html:not(.light) #modelsSection #tjResearchList>.tj-model-card[data-tj-stage]{border-top-color:var(--tj-stage-dot)!important}
+html:not(.light) #modelsSection #tjResearchList>.tj-model-card[data-tj-stage]:hover{border-color:var(--tj-stage-line)!important;border-top-color:var(--tj-stage-dot)!important}
+html:not(.light) #modelsSection .tj-example-section[data-tj-stage]{border-color:var(--tj-stage-line)!important;border-left:2px solid var(--tj-stage-dot)!important}
+html:not(.light) #modelsSection .tj-example-section[data-tj-stage]>header{background:var(--tj-stage-soft)!important;border-bottom-color:var(--tj-stage-line)!important}
+html:not(.light) #modelsSection .tj-example-section[data-tj-stage]>header h3,
+html:not(.light) #modelsSection .tj-example-section[data-tj-stage]>header .tj-example-count{color:var(--tj-stage-ink)!important}
+html:not(.light) #modelsSection .tj-example-section[data-tj-stage]>header button.btn-primary,
+html:not(.light) #modelsSection #tjResearchList>.tj-model-card[data-tj-stage] button.btn-primary{
+ background:var(--tj-stage-start)!important;color:var(--tj-stage-ink)!important;border-color:var(--tj-stage-line)!important;
+}
+html:not(.light) #modelsSection .tj-example-section[data-tj-stage]>header button.btn-primary:hover,
+html:not(.light) #modelsSection #tjResearchList>.tj-model-card[data-tj-stage] button.btn-primary:hover{border-color:var(--tj-stage-dot)!important;filter:brightness(1.12)}
+/* The complete row communicates the saved outcome, even in a different stage. */
+html:not(.light) #modelsSection .tj-example-list-row[data-tj-outcome="positive"]{
+ --tj-outcome-bg:#14271e;--tj-outcome-border:#365a45;--tj-outcome-accent:#78b993;--tj-outcome-text:#b9d9c5;--tj-outcome-muted:#99b9a5;--tj-outcome-result:#94d8ac;--tj-outcome-button:#203b2d;
+}
+html:not(.light) #modelsSection .tj-example-list-row[data-tj-outcome="negative"]{
+ --tj-outcome-bg:#2e1b21;--tj-outcome-border:#75414a;--tj-outcome-accent:#cf8189;--tj-outcome-text:#dfbfc2;--tj-outcome-muted:#c2a0a5;--tj-outcome-result:#eea8ae;--tj-outcome-button:#44272e;
+}
+html.light #modelsSection .tj-example-list-row[data-tj-outcome="positive"]{
+ --tj-outcome-bg:#e1f2e7;--tj-outcome-border:#a4c9ac;--tj-outcome-accent:#368252;--tj-outcome-text:#28553b;--tj-outcome-muted:#4d6e57;--tj-outcome-result:#206c3d;--tj-outcome-button:#d3ebda;
+}
+html.light #modelsSection .tj-example-list-row[data-tj-outcome="negative"]{
+ --tj-outcome-bg:#fae6e7;--tj-outcome-border:#d4a2a8;--tj-outcome-accent:#b95660;--tj-outcome-text:#74363d;--tj-outcome-muted:#85565b;--tj-outcome-result:#a03743;--tj-outcome-button:#f3d3d6;
+}
+html #modelsSection .tj-example-list-row:is([data-tj-outcome="positive"],[data-tj-outcome="negative"]){
+ background:var(--tj-outcome-bg)!important;border-color:var(--tj-outcome-border)!important;border-left:3px solid var(--tj-outcome-accent)!important;
+}
+html #modelsSection .tj-example-list-row:is([data-tj-outcome="positive"],[data-tj-outcome="negative"]):hover{border-color:var(--tj-outcome-accent)!important}
+html #modelsSection .tj-example-list-row:is([data-tj-outcome="positive"],[data-tj-outcome="negative"]) .tj-list-cell,
+html #modelsSection .tj-example-list-row:is([data-tj-outcome="positive"],[data-tj-outcome="negative"]) .tj-list-cell>strong,
+html #modelsSection .tj-example-list-row:is([data-tj-outcome="positive"],[data-tj-outcome="negative"]) .tj-list-cell>span{color:var(--tj-outcome-text)!important}
+html #modelsSection .tj-example-list-row:is([data-tj-outcome="positive"],[data-tj-outcome="negative"]) .tj-list-cell small,
+html #modelsSection .tj-example-list-row:is([data-tj-outcome="positive"],[data-tj-outcome="negative"]) .tj-list-cell::before{color:var(--tj-outcome-muted)!important}
+html #modelsSection .tj-example-list-row:is([data-tj-outcome="positive"],[data-tj-outcome="negative"]) .tj-list-cell strong[data-tone]{color:var(--tj-outcome-result)!important}
+html #modelsSection .tj-example-section[data-tj-stage] .tj-example-list-row:is([data-tj-outcome="positive"],[data-tj-outcome="negative"]) button.tj-list-view{
+ background:var(--tj-outcome-button)!important;color:var(--tj-outcome-result)!important;border-color:var(--tj-outcome-border)!important;box-shadow:none!important;
+}
+html #modelsSection .tj-example-section[data-tj-stage] .tj-example-list-row:is([data-tj-outcome="positive"],[data-tj-outcome="negative"]) button.tj-list-view:hover{border-color:var(--tj-outcome-accent)!important;filter:brightness(1.1)}
+/* Light theme: keep stages distinguishable without sacrificing contrast. */
+html.light :is(#modelsSection,#tjResearchStages,#tjModelTopLine) [data-tj-stage="Backtesting"]{--tj-stage-ink:#255c99;--tj-stage-dot:#3e77b5;--tj-stage-soft:#e7eff9;--tj-stage-line:#b5cce7}
+html.light :is(#modelsSection,#tjResearchStages,#tjModelTopLine) [data-tj-stage="Forward Testing"]{--tj-stage-ink:#856013;--tj-stage-dot:#b48b32;--tj-stage-soft:#faf0d8;--tj-stage-line:#dfca95}
+html.light :is(#modelsSection,#tjResearchStages,#tjModelTopLine) [data-tj-stage="Live Models"]{--tj-stage-ink:#276d44;--tj-stage-dot:#4b9466;--tj-stage-soft:#e3f2e8;--tj-stage-line:#b1d0bd}
+html.light #modelsSection .tj-example-section[data-tj-stage]>header{background:var(--tj-stage-soft)!important}
+html.light #modelsSection .tj-example-section[data-tj-stage]{border-left:2px solid var(--tj-stage-dot)!important}
+html.light #tjResearchStages[role="tablist"]>[role="tab"][data-tj-stage],
+html.light #modelsSection .tj-overview .tj-overnav button[data-tj-stage]{color:var(--tj-stage-ink)!important}
+html.light #tjResearchStages[role="tablist"]>[role="tab"][data-tj-stage][aria-selected="true"],
+html.light #modelsSection .tj-overview .tj-overnav button[data-tj-stage][aria-current="page"]{border-bottom-color:var(--tj-stage-dot)!important}
 </style>
 
 </body>
