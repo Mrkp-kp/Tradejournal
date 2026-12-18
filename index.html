@@ -1785,6 +1785,7 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
     }
     const tjSetupTagFields = [
       {key:'htfAlignment',label:'Higher timeframe trend',short:'HTF',values:[['Aligned','Aligned with HTF trend'],['Against','Against HTF trend'],['Neutral','Neutral / unclear']]},
+      {key:'mtfAlignment',label:'Medium timeframe trend',short:'MTF',values:[['Aligned','Aligned with MTF trend'],['Against','Against MTF trend'],['Neutral','Neutral / unclear']]},
       {key:'ltfAlignment',label:'Lower timeframe trend',short:'LTF',values:[['Aligned','Aligned with LTF trend'],['Against','Against LTF trend'],['Neutral','Neutral / unclear']]},
       {key:'setupValidity',label:'Setup validity',short:'Setup',values:[['Valid','Valid setup'],['Invalid','Invalid setup']]}
     ];
@@ -1817,6 +1818,16 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
       });
     }
     let slotImages = { htf: '', mtf: '', ltf: '' };
+    let tjTradeWriteBusy=false;
+    const tjSlotUploads=new WeakMap(),tjSlotUploadTokens=new WeakMap();
+    function tjSaveButtonState(root,selector){
+      const buttons=[...(root?.querySelectorAll(selector)||[])];
+      const states=buttons.map(b=>({b,text:b.textContent,disabled:b.disabled,aria:b.getAttribute('aria-busy')}));
+      for(const {b} of states){b.disabled=true;b.textContent='Saving…';b.setAttribute('aria-busy','true');}
+      return ()=>{for(const {b,text,disabled,aria} of states){b.disabled=disabled;b.textContent=text;if(aria===null)b.removeAttribute('aria-busy');else b.setAttribute('aria-busy',aria);}};
+    }
+    const tjCloneRecord=record=>typeof structuredClone==='function'?structuredClone(record):JSON.parse(JSON.stringify(record));
+
     let pendingJsonData = null;
 
     function uid(prefix = 'id') {
@@ -3290,22 +3301,26 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
    existing:Object.values(slotImages).filter(Boolean),valid:()=>form.classList.contains('open')&&slotImages===original,
    apply:rows=>{
     if(!form.classList.contains('open')||slotImages!==original)throw Error('The journal editor has changed.');
-    for(const r of rows){slotImages[r.dest]=r.data;refreshSlotPreview(r.dest);}
+    const tokens=tjSlotUploadTokens.get(original)||{};tjSlotUploadTokens.set(original,tokens);
+    for(const r of rows){tokens[r.dest]={};slotImages[r.dest]=r.data;refreshSlotPreview(r.dest);}
    }});
  }
 
-    function handleSlotFile(event, slot) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        slotImages[slot] = String(reader.result || '');
-        refreshSlotPreview(slot);
-      };
-      reader.readAsDataURL(file);
+    async function handleSlotFile(event, slot) {
+      const file=event.target.files?.[0];if(!file)return;
+      const target=slotImages,token={};
+      const tokens=tjSlotUploadTokens.get(target)||{};tokens[slot]=token;tjSlotUploadTokens.set(target,tokens);
+      tjSlotUploads.set(target,(tjSlotUploads.get(target)||0)+1);
+      try{
+        const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=reject;reader.readAsDataURL(file);});
+        const compact=await compressChartDataUrl(data,1600,.86);
+        if(slotImages===target&&tokens[slot]===token){target[slot]=compact;refreshSlotPreview(slot);}
+      }catch(e){if(slotImages===target&&tokens[slot]===token)showToast('Unable to read chart. Please select it again.',true);}
+      finally{tjSlotUploads.set(target,Math.max(0,(tjSlotUploads.get(target)||1)-1));}
     }
 
     function clearSlotFile(slot) {
+      const tokens=tjSlotUploadTokens.get(slotImages)||{};tokens[slot]={};tjSlotUploadTokens.set(slotImages,tokens);
       slotImages[slot] = '';
       const inp = document.getElementById(`t_${slot}File`);
       if (inp) inp.value = '';
@@ -3326,6 +3341,9 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
     }
 
     async function saveTrade() {
+      if(tjTradeWriteBusy)return;
+      if(tjSlotUploads.get(slotImages)>0)return showToast('Wait for the chart upload to finish.',true);
+      if(!cloudReady||!sbUser)return showToast('Sign in first.',true);
       const id = (document.getElementById('tradeId').value || '').trim() || uid('tr');
       const pair = (document.getElementById('tPair').value || '').trim().toUpperCase();
       const direction = document.getElementById('tDir').value || '';
@@ -3340,13 +3358,13 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
       if(evidenceStage===null)return showToast('Approve this model for Forward Testing before linking new Journal trades.',true);
       const setupType = document.getElementById('tSetupType').value;
       if(currentTradingAccount().archived && !trades.some(t=>t.id===id)) return showToast("Select an active trading account.",true);
-      const uploadedCharts = {
-        htf: await uploadChartIfNeeded(id, 'htf', slotImages.htf),
-        mtf: await uploadChartIfNeeded(id, 'mtf', slotImages.mtf),
-        ltf: await uploadChartIfNeeded(id, 'ltf', slotImages.ltf)
-      };
-
+      const modal=document.getElementById('tradeModalBackdrop'),owner=slotImages,user=sbUser.id;
+      tjTradeWriteBusy=true;const restore=tjSaveButtonState(modal,'button[onclick="saveTrade()"]');
+      document.getElementById('tradeId').value=id;
+      try{
+      const uploadedCharts = {...slotImages};
       const record = {
+        ...(previousTrade||{}),
         id,
         accountId: trades.find(t=>t.id===id)?.accountId || currentTradingAccount().id,
         savedOn: trades.find(t=>t.id===id)?.savedOn || dateToIso(new Date()),
@@ -3369,18 +3387,16 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
         charts: uploadedCharts
       };
 
-      const idx = trades.findIndex(t => t.id === id);
-      if (idx >= 0) {
-        trades[idx] = record;
-      } else {
-        trades.push(record);
-      }
-
-      saveStorage();
-      await upsertSingleRecordToCloud('trades', record, { trade_date: record.date||record.savedOn });
-      closeTradeModal();
+      await upsertSingleRecordToCloud('trades',record,()=>{
+        const idx=trades.findIndex(t=>t.id===id);
+        if(idx>=0)trades[idx]=record;else trades.push(record);
+      });
+      if(sbUser?.id!==user)throw Error('Account changed');
+      if(slotImages===owner)closeTradeModal();
       renderAll();
       showToast(tjJournalStatsReady(record)?'Trade saved.':'Trade saved as incomplete.');
+      }catch(e){showToast('Trade not confirmed saved: '+e.message+'. Retry Save Trade.',true);}
+      finally{tjTradeWriteBusy=false;restore();}
     }
 
     async function deleteTrade() {
@@ -4032,7 +4048,7 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
     }
 
     /* ==================== SUPABASE CLOUD SYNC ==================== */
-    let recoveringPassword=false; let kpMode="signin"; let cloudReady=false, cloudBusy=false, cloudError='', pending=Promise.resolve(), baseline={}, extras={}, saveTimer;
+    let recoveringPassword=false; let kpMode="signin"; let cloudReady=false, cloudBusy=false, cloudError='', pending=Promise.resolve(), baseline={}, extras={}, saveTimer,tjWritesInFlight=0;
     function tjModelNameKey(name){return String(name??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();}
     function tjUniqueModels(models=entryModels){
       const map=new Map(),withoutId=[];
@@ -4082,7 +4098,15 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
     async function signOutCloud(){try{await flushSave();const {error}=await sbClient.auth.signOut({scope:"local"});if(error)throw error;openCloudModal();}catch(e){status('Sign out blocked: '+e.message);}}
     async function uploadChartIfNeeded(recordId,slotName,dataOrUrl){return dataOrUrl||'';}
     
-    function compressChartDataUrl(dataUrl, maxDimension = 1600, quality = 0.84) {
+    function tjCompactChartCanvas(canvas,quality=.86,original=''){
+      const candidates=[];
+      for(const mime of ['image/webp','image/jpeg']){
+        try{const url=canvas.toDataURL(mime,quality);if(url.startsWith('data:'+mime+';'))candidates.push(url);}catch(_){}
+      }
+      if(typeof original==='string'&&/^data:image\/(png|jpeg|webp);/i.test(original))candidates.push(original);
+      return candidates.sort((a,b)=>a.length-b.length)[0]||canvas.toDataURL('image/png');
+    }
+    function compressChartDataUrl(dataUrl, maxDimension = 1600, quality = 0.86) {
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
@@ -4107,7 +4131,7 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
           try {
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            resolve(tjCompactChartCanvas(canvas,quality,dataUrl));
           } catch (_err) {
             resolve(dataUrl);
           }
@@ -4120,10 +4144,41 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
     async function checked(q){const {data,error}=await q;if(error)throw Error(error.message);return data;}
     async function readAll(table,user=sbUser.id){let out=[];for(let i=0;;i+=500){let rows=await checked(sbClient.from(table).select('*').eq('user_id',user).order(table==='kp_user_state'?'key':'id').range(i,i+499));out.push(...rows);if(rows.length<500)return out;}}
     async function syncNowFromCloud(notifyUser=true){if(!sbUser)throw Error('Sign in first');const user=sbUser.id;if(cloudReady)await flushSave();const [t,m,b,x]=await Promise.all(['trades','entry_models','chart_articles','kp_user_state'].map(table=>readAll(table,user)));if(sbUser?.id!==user)throw Error('Account changed during load');trades=t.map(r=>r.data);entryModels=m.map(r=>r.data);articles=b.map(r=>({...r.data,pages:normalizeBookPages(r.data)}));extras=Object.fromEntries(x.map(r=>[r.key,r.value]));baseline=Object.fromEntries(Object.entries(extras).map(([k,v])=>['extra:'+k,v]));for(const [table,items] of Object.entries(tables()))for(const item of items)baseline[table+':'+item.id]=JSON.stringify(item);status('Cloud data loaded');if(notifyUser)renderAll();}
-    window.addEventListener('beforeunload',e=>{if(cloudReady&&(Object.entries(tables()).some(([table,items])=>items.some(item=>baseline[table+':'+item.id]!==JSON.stringify(item)))||Object.entries(extras).some(([key,value])=>baseline['extra:'+key]!==value))){e.preventDefault();e.returnValue='';}});
+    window.addEventListener('beforeunload',e=>{if(cloudReady&&(tjWritesInFlight>0||Object.entries(tables()).some(([table,items])=>items.some(item=>baseline[table+':'+item.id]!==JSON.stringify(item)))||Object.entries(extras).some(([key,value])=>baseline['extra:'+key]!==value))){e.preventDefault();e.returnValue='';}});
     function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>flushSave().catch(()=>{}),250);}
-    async function flushSave(){clearTimeout(saveTimer);if(!cloudReady)return;const user=sbUser.id;const work=async()=>{if(sbUser?.id!==user)throw Error('Account changed');const snapshot=JSON.parse(JSON.stringify(tables()));const extraSnapshot={...extras};for(const [table,items] of Object.entries(snapshot))for(const item of items){const k=table+':'+item.id,v=JSON.stringify(item);if(baseline[k]===v)continue;await checked(sbClient.from(table).upsert({id:item.id,user_id:user,data:item,updated_at:new Date().toISOString(),...(table==='trades'?{trade_date:item.date||item.savedOn||dateToIso(new Date())}:{})}));baseline[k]=v;}for(const [key,value] of Object.entries(extraSnapshot)){if(baseline['extra:'+key]===value)continue;await checked(sbClient.from('kp_user_state').upsert({user_id:user,key,value,updated_at:new Date().toISOString()}));baseline['extra:'+key]=value;}status('Saved to cloud · '+new Date().toLocaleTimeString());};pending=pending.catch(()=>{}).then(work);try{await pending;}catch(e){status('UNSAVED: '+e.message);showToast('Cloud save failed. Open Account and retry.',true);throw e;}}
-    async function upsertSingleRecordToCloud(){if(!cloudReady)throw Error('Sign in first');await flushSave();}
+    function tjCloudRow(table,item,user){return {id:item.id,user_id:user,data:item,updated_at:new Date().toISOString(),...(table==='trades'?{trade_date:item.date||item.savedOn||dateToIso(new Date())}:{})};}
+    function tjAssertSaveAccount(user){if(!cloudReady||sbUser?.id!==user)throw Error('Account changed');}
+    async function flushSave(){
+      clearTimeout(saveTimer);if(!cloudReady)return;
+      const user=sbUser.id;const work=async()=>{
+        tjAssertSaveAccount(user);
+        // Compare serialized values once and clone only dirty records. Unchanged image-heavy models are not copied.
+        const changes=[];
+        for(const [table,items] of Object.entries(tables()))for(const item of items){
+          const k=table+':'+item.id,v=JSON.stringify(item);
+          if(baseline[k]!==v)changes.push({table,k,v});
+        }
+        const extraSnapshot={...extras};
+        for(const {table,k,v} of changes){if(baseline[k]===v)continue;tjAssertSaveAccount(user);const item=JSON.parse(v);await checked(sbClient.from(table).upsert(tjCloudRow(table,item,user)));tjAssertSaveAccount(user);baseline[k]=v;}
+        for(const [key,value] of Object.entries(extraSnapshot)){if(baseline['extra:'+key]===value)continue;tjAssertSaveAccount(user);await checked(sbClient.from('kp_user_state').upsert({user_id:user,key,value,updated_at:new Date().toISOString()}));tjAssertSaveAccount(user);baseline['extra:'+key]=value;}
+        status('Saved to cloud · '+new Date().toLocaleTimeString());
+      };pending=pending.catch(()=>{}).then(work);try{await pending;}catch(e){if(sbUser?.id===user){status('UNSAVED: '+e.message);showToast('Cloud save failed. Open Account and retry.',true);}throw e;}
+    }
+    async function upsertSingleRecordToCloud(table,record,onConfirmed=null){
+      if(!cloudReady||!sbUser)throw Error('Sign in first');
+      const user=sbUser.id,k=table+':'+record.id,v=JSON.stringify(record);
+      tjWritesInFlight++;
+      const work=async()=>{
+        tjAssertSaveAccount(user);
+        if(baseline[k]===v){if(typeof onConfirmed==='function')onConfirmed();return;}
+        const item=JSON.parse(v);
+        await checked(sbClient.from(table).upsert(tjCloudRow(table,item,user)));
+        tjAssertSaveAccount(user);baseline[k]=v;if(typeof onConfirmed==='function')onConfirmed();
+        status('Saved to cloud · '+new Date().toLocaleTimeString());
+      };
+      const job=pending.catch(()=>{}).then(work);pending=job;
+      try{await job;}catch(e){if(sbUser?.id===user)status('UNSAVED: '+e.message);throw e;}finally{tjWritesInFlight--;}
+    }
     async function deleteSingleRecordFromCloud(table,id){if(!cloudReady)throw Error('Sign in first');await flushSave();await checked(sbClient.from(table).delete().eq('id',id).eq('user_id',sbUser.id));delete baseline[table+':'+id];}
     function kpGet(key){return extras[key]??null;}function kpSet(key,value){if(!cloudReady)return;extras[key]=value;queueSave();}
     window.addEventListener('unhandledrejection',e=>{if(cloudReady)status('Operation failed: '+(e.reason?.message||e.reason));});
@@ -4567,7 +4622,7 @@ function visualCapture(){
 }
 window.tjVisualUpdate=()=>{visualCapture();const v=draft.visualPlan||{},host=document.getElementById('tjVisualChart'),out=document.getElementById('tjVisualRR');if(!host)return;host.innerHTML=markedModelChart(v);const levels=positionLevels(v);if(out)out.innerHTML=levels?positionPriceSummary(levels):'<span class="tj-framework-muted">Enter valid prices to add a position overlay. You can also upload an already annotated chart.</span>';};
 let modelUploadPending=0;
-window.tjVisualUpload=async input=>{const f=input.files[0],owner=draft;if(!f)return;if(f.size>8*1024*1024)return showToast('Image exceeds 8 MB',true);modelUploadPending++;try{const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=data});const cv=document.createElement('canvas'),scale=Math.min(1,1800/im.width);cv.width=im.width*scale;cv.height=im.height*scale;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);if(owner!==draft)return;(draft.visualPlan||={}).image=cv.toDataURL('image/jpeg',.88);tjVisualUpdate()}catch(e){showToast('Unable to read chart',true)}finally{modelUploadPending--;input.value=''}};
+window.tjVisualUpload=async input=>{const f=input.files[0],owner=draft;if(!f)return;if(f.size>8*1024*1024)return showToast('Image exceeds 8 MB',true);modelUploadPending++;try{const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=data});const cv=document.createElement('canvas'),scale=Math.min(1,1800/im.width);cv.width=im.width*scale;cv.height=im.height*scale;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);if(owner!==draft)return;(draft.visualPlan||={}).image=tjCompactChartCanvas(cv,.88,data);tjVisualUpdate()}catch(e){showToast('Unable to read chart',true)}finally{modelUploadPending--;input.value=''}};
 window.tjVisualRemove=()=>{if(draft.visualPlan)delete draft.visualPlan.image;tjVisualUpdate()};
 function capture(){
  visualCapture();const n=document.getElementById('researchName');if(n)draft.name=n.value;
@@ -4606,7 +4661,7 @@ openPlaybook=(id='',read=false)=>{const existing=tjUniqueModels().find(x=>x.id==
   researchEdit(-1,stage,x.id);
   const evidence=normalizedEvidence(x,false);
   const charts=k=>[x.charts?.[k]].flat(Infinity).filter(z=>typeof z==='string'&&z);
-  Object.assign(edit,{journalTradeId:x.id,date:String(x.date||'').slice(0,10),instrument:x.pair||x.instrument||'',direction:/short|sell/i.test(x.direction||'')?'Short':/long|buy/i.test(x.direction||'')?'Long':'',session:x.session||'',rr:evidence.rr??'',r:evidence.r??'',outcome:['Win','Loss'].includes(evidence.outcome)?evidence.outcome:'',setupType:x.setupType||'',checklistItems:x.checklistItems,checklistCompleted:x.checklistCompleted,htfAlignment:x.htfAlignment,ltfAlignment:x.ltfAlignment,setupValidity:x.setupValidity,
+  Object.assign(edit,{journalTradeId:x.id,date:String(x.date||'').slice(0,10),instrument:x.pair||x.instrument||'',direction:/short|sell/i.test(x.direction||'')?'Short':/long|buy/i.test(x.direction||'')?'Long':'',session:x.session||'',rr:evidence.rr??'',r:evidence.r??'',outcome:['Win','Loss'].includes(evidence.outcome)?evidence.outcome:'',setupType:x.setupType||'',checklistItems:x.checklistItems,checklistCompleted:x.checklistCompleted,htfAlignment:x.htfAlignment,mtfAlignment:x.mtfAlignment,ltfAlignment:x.ltfAlignment,setupValidity:x.setupValidity,
     higherFrames:[{timeframe:'HTF',analysis:x.htfNotes||'',charts:charts('htf')},{timeframe:'MTF',analysis:x.mtfNotes||'',charts:charts('mtf')},{timeframe:'1m',analysis:x.ltfNotes||'',charts:charts('ltf')}],
     entryReason:x.entryReason||'',stopReason:x.stopReason||'',targetReason:x.targetReason||'',postTrade:x.postTrade||x.postTradeNotes||'',postTradeChart:{charts:charts('ltf')}});
   backtestForm(-1);
@@ -4844,12 +4899,12 @@ function backtestForm(i){
   const stage=manualEvidenceStage(edit);
   bx('researchContent').innerHTML=`<div class="tj-ex-editor tj-quick-editor" data-tj-stage="${stage}">
   <header class="tj-ex-editor-head"><div><h2>${i<0?'Add Trade Example':'Edit Trade Example'}</h2><p>${tjStageBadge(stage)} · ${E(tjModelDisplayName(draft))}</p></div><div><button type="button" class="tj-smart-upload-trigger" onclick="tjOpenExampleSmartUpload()">Smart chart upload</button> <button type="button" onclick="researchTab('Examples')">Cancel</button> <button type="button" class="btn-primary" onclick="btCommit()">Save example</button></div></header>
-  ${section('Trade details',`<div class="tj-ex-meta">${input('Date','rxDate','date','date')}${input('Instrument','rxInstrument','instrument')}${select('Direction','btDirection','direction',['Long','Short'])}${select('Setup type','btSetupType','setupType',['Continuation','Reversal'])}${select('Session','btSession','session',['Asian','London','New York','London–New York Overlap'])}</div>`)}
+  ${section('Trade details',`<div class="tj-ex-meta">${input('Date','rxDate','date','date')}${input('Instrument','rxInstrument','instrument')}${select('Direction','btDirection','direction',['Long','Short'])}${select('Setup type','btSetupType','setupType',['Continuation','Reversal'])}${select('Session','btSession','session',['Asian','London','New York','London–New York Overlap'])}</div><div class="tj-setup-form-grid">${tjSetupTagSelects(edit,'btTag_')}</div>`)}
   ${section('Market context and direction',`<div class="tj-ex-frame-grid">${edit.higherFrames.map(btFrame).join('')}</div>`,'<button type="button" onclick="btAddFrame()">+ Add chart</button>')}
   ${tjChecklistEditor().replace('Entry Checklist','Pre-trade Checklist')}
   ${section('Execution review',`<div class="tj-quick-review">${reviewFields.map(([key,label,opts])=>choiceGroup(key,label,opts,edit[key])).join('')}</div><p class="tj-quick-note">All fields are optional. No Entry and incomplete results stay visible in Examples, but are excluded from setup statistics.</p><div class="tj-ex-result">${input('Planned R:R (1 : reward)','rxRR','rr','number','min="0.01" step="any"')}</div>${btUploadControl(edit.sharedReasonChart,'shared',true)}`)}
   ${section('Post-trade review',`<div class="tj-ex-review-layout"><div>${choiceGroup('outcome','Outcome',['Win','Loss'],edit.outcome)}${edit.outcome==='Breakeven'?'<p class="tj-quick-note">Historical flat result retained unless you select Win or Loss.</p>':''}${area('Review notes','btPostTrade','postTrade')}</div>${btUploadControl(edit.postTradeChart,'postTrade',true)}</div>`)}
-  ${optional('Additional notes and context',`<div class="tj-setup-form-grid">${tjSetupTagSelects(edit,'btTag_')}</div>${area('Notes','rxAdditionalNotes','additionalNotes')}${input('Condition labels','rxConditions','conditions')}<div class="tj-ex-reason-fields">${btFields.map(([k,l])=>area(l==='SL'?'Stop-loss':l,'bt_'+k,k)).join('')}</div>${btUploadControl(edit.reasonCharts.avoidReason,'avoidReason',true)}`,Boolean(edit.additionalNotes||edit.conditions||edit.entryReason||edit.stopReason||edit.targetReason||edit.avoidReason))}
+  ${optional('Additional notes and context',`${area('Notes','rxAdditionalNotes','additionalNotes')}${input('Condition labels','rxConditions','conditions')}<div class="tj-ex-reason-fields">${btFields.map(([k,l])=>area(l==='SL'?'Stop-loss':l,'bt_'+k,k)).join('')}</div>${btUploadControl(edit.reasonCharts.avoidReason,'avoidReason',true)}`,Boolean(edit.additionalNotes||edit.conditions||edit.entryReason||edit.stopReason||edit.targetReason||edit.avoidReason))}
   ${optional('Additional execution charts',`<div class="tj-ex-frame-grid">${edit.executionSteps.map((f,j)=>`<article class="tj-ex-frame"><div class="tj-ex-frame-head"><h4>Execution chart</h4><button type="button" onclick="tdRemoveStep(${j})">Remove</button></div><div class="tj-ex-frame-body"><div>${field('Title',`<input data-btf="step${j}" data-key="title" value="${E(f.title||'')}">`)}${field('Notes',`<textarea data-btf="step${j}" data-key="analysis">${E(f.analysis||'')}</textarea>`)}</div>${btUploadControl(f,'step'+j,true)}</div></article>`).join('')}</div><button type="button" onclick="tdAddStep()">+ Add chart</button>`,edit.executionSteps.length>0)}
   <footer class="tj-ex-editor-foot"><button type="button" onclick="researchTab('Examples')">Cancel</button> <button class="btn-primary" type="button" onclick="btCommit()">Save example</button></footer></div>`;
  }
@@ -4857,8 +4912,9 @@ window.tdAddStep=()=>{if(btPending)return;btCapture();edit.executionSteps.push({
 window.btAddFrame=()=>{if(btPending)return;btCapture();edit.higherFrames.push({timeframe:'',analysis:'',charts:[]});backtestForm(btIndex)};
 window.btRemoveFrame=j=>{if(btPending)return;btCapture();edit.higherFrames.splice(j,1);backtestForm(btIndex)};
 window.btRemoveChart=(j,k)=>{if(btPending)return;btCapture();btFrameAt(j).charts.splice(k,1);backtestForm(btIndex)};
-window.btUpload=async(j,input)=>{const target=edit,f=btFrameAt(j);btPending++;try{for(const file of input.files){if(file.size>8*1024*1024){showToast('Image exceeds 8 MB',true);continue}const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});const im=await new Promise((res,rej)=>{const a=new Image();a.onload=()=>res(a);a.onerror=rej;a.src=data});const c=document.createElement('canvas'),scale=Math.min(1,1400/im.width);c.width=Math.max(1,im.width*scale);c.height=Math.max(1,im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.78);(f.charts||=[]).push(url);}if(edit===target&&bx('btCharts'+j))bx('btCharts'+j).innerHTML=btCharts(f,j);}catch(e){showToast('Chart upload failed',true)}finally{btPending--;input.value=''}};
+window.btUpload=async(j,input)=>{const target=edit,f=btFrameAt(j);btPending++;try{for(const file of input.files){if(file.size>8*1024*1024){showToast('Image exceeds 8 MB',true);continue}const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});const im=await new Promise((res,rej)=>{const a=new Image();a.onload=()=>res(a);a.onerror=rej;a.src=data});const c=document.createElement('canvas'),scale=Math.min(1,1400/im.width);c.width=Math.max(1,im.width*scale);c.height=Math.max(1,im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const url=tjCompactChartCanvas(c,.84,data);(f.charts||=[]).push(url);}if(edit===target&&bx('btCharts'+j))bx('btCharts'+j).innerHTML=btCharts(f,j);}catch(e){showToast('Chart upload failed',true)}finally{btPending--;input.value=''}};
  window.btCommit=async()=>{
+  if(modelWriteBusy)return;
   if(btPending)return showToast('Wait for chart uploads to finish',true);
   btCapture();
   if(!draft.researchTrades.some(x=>x.id===edit.id)&&manualEvidenceStage(edit)!=='Backtesting'&&!linkedJournalTrades(manualEvidenceStage(edit)).some(t=>t.id===edit.journalTradeId))return showToast('Log the trade in the Journal first.',true);
@@ -4923,30 +4979,32 @@ window.researchView=i=>detailPage(i);
 let modelWriteBusy=false;
 async function tjPersistResearchRecord(record){
  const user=sbUser.id;
- const work=async()=>{
-  if(sbUser?.id!==user||!cloudReady)throw Error('Account changed');
-  await checked(sbClient.from('entry_models').upsert({id:record.id,user_id:user,data:record,updated_at:new Date().toISOString()}));
-  if(sbUser?.id!==user)throw Error('Account changed');
-  tjReplaceModelRecord(record);
-  baseline['entry_models:'+record.id]=JSON.stringify(record);
- };
- const job=pending.catch(()=>{}).then(work);pending=job;await job;
+ // Keep the confirmed collection separate from editable draft objects; update before the next queued save.
+ await upsertSingleRecordToCloud('entry_models',record,()=>tjReplaceModelRecord(tjCloneRecord(record)));
+ tjAssertSaveAccount(user);
 }
 window.researchSave=async()=>{
  if(modelWriteBusy)return showToast('Please wait for the current model save.',true);
  if(modelUploadPending)return showToast('Wait for the chart upload to finish.',true);
  capture();
  if(!cloudReady)return showToast('Sign in first',true);
- const original=draft,record=JSON.parse(JSON.stringify(draft));record.name=String(record.name||'').trim();
+ const original=draft,record=tjCloneRecord(draft);record.name=String(record.name||'').trim();
  const existing=tjUniqueModels().find(x=>x.id===record.id);
  // Existing separately saved duplicates remain editable so they can be reviewed
  // or renamed. New models and renamed models may not reuse another model name.
  if((!existing||tjModelNameKey(existing.name)!==tjModelNameKey(record.name))&&tjSameNamedModel(record))return showToast('A model with this name already exists. Open it or choose a different name.',true);
  if(existing&&modelStage(existing)!==modelStage(record))return showToast('This model has already moved to another stage. Reopen it before saving.',true);
  modelWriteBusy=true;
- try{await tjPersistResearchRecord(record);renderAll();if(draft===original){draft=record;if(tab==='Model')overviewEditing=false;render();}showToast('Saved to Supabase');}
- catch(e){showToast('Save failed: '+e.message,true);}
- finally{modelWriteBusy=false;}
+ const restore=tjSaveButtonState(document.getElementById('playbookBody'),'button[onclick="btCommit()"],button[onclick="researchSave()"]');
+ try{
+   await tjPersistResearchRecord(record);
+   // The active editor can render its next page directly; no need to rebuild the hidden model grid.
+   if(draft===original&&document.getElementById('modelEditorBackdrop')?.classList.contains('open')){draft=record;if(tab==='Model')overviewEditing=false;render();}
+   else renderAll();
+   showToast('Saved to cloud');
+ }
+ catch(e){showToast('Save not confirmed: '+e.message+'. Retry Save.',true);}
+ finally{modelWriteBusy=false;restore();}
 };
 window.researchPromote=async()=>{
  if(modelWriteBusy)return showToast('Please wait for the current model save.',true);
@@ -10610,7 +10668,7 @@ function loadImage(file){
 function compress(img){
  const scale=Math.min(1,1400/img.naturalWidth,2200/img.naturalHeight),c=document.createElement('canvas');
  c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=c.getContext('2d');ctx.fillStyle='#111';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
- return c.toDataURL('image/jpeg',.78);
+ return tjCompactChartCanvas(c,.84);
 }
 function cropHeader(img,wide){
  const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');
@@ -10982,6 +11040,16 @@ html:not(.light) #tjEvidenceTypeField .tj-auto-evidence[data-tj-stage="Forward T
 html:not(.light) #tjEvidenceTypeField .tj-auto-evidence[data-tj-stage="Live Models"]{color:#9bd3b4;background:#172b22;border-color:#385b48}
 html.light #tjEvidenceTypeField .tj-auto-evidence[data-tj-stage="Forward Testing"]{color:#856013;background:#faf0d8;border-color:#dfca95}
 html.light #tjEvidenceTypeField .tj-auto-evidence[data-tj-stage="Live Models"]{color:#276d44;background:#e3f2e8;border-color:#b1d0bd}
+</style>
+
+
+<style id="tj-compact-save-and-mtf">
+.tj-setup-form-grid,.tj-setup-tags{grid-template-columns:repeat(4,minmax(0,1fr))}
+#modelsSection .tj-setup-detail .tj-setup-tags,#modelsSection .tj-ex-detail .td-main:has(.tj-quick-summary:not(:empty))>.tj-setup-detail .tj-setup-tags{grid-template-columns:repeat(4,minmax(0,1fr))}
+#modelsSection .tj-ex-section .tj-setup-form-grid{margin-top:8px;padding-top:8px}
+#modelsSection button[aria-busy="true"],#tradeModalBackdrop button[aria-busy="true"]{cursor:wait!important;opacity:.72!important}
+@media(max-width:1050px){.tj-setup-form-grid,.tj-setup-tags,#modelsSection .tj-setup-detail .tj-setup-tags,#modelsSection .tj-ex-detail .td-main:has(.tj-quick-summary:not(:empty))>.tj-setup-detail .tj-setup-tags{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.tj-setup-form-grid{grid-template-columns:1fr}}
 </style>
 
 </body>
