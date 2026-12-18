@@ -1635,7 +1635,7 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
 </div>
 </div>
 <!-- ==================== SUPABASE CLOUD SYNC MODAL ==================== -->
-<div class="modal-backdrop" id="cloudModalBackdrop" onclick="if(event.target===this)closeCloudModal()"><div class="modal-panel kp-account-panel"><aside class="auth-story"><div class="auth-wordmark">Trade<span>Journal</span></div><div class="auth-story-main"><div class="auth-kicker">YOUR TRADING WORKSPACE</div><h1>Trade with evidence.<br>Not assumptions.</h1><p>Discover your edge, validate your models and build consistency.</p><svg viewBox="0 0 340 130" aria-hidden="true"><path d="M0 110H340 M0 75H340 M0 40H340" stroke="#818cf8" opacity=".16"/><path d="M0 110 L35 94 L65 102 L100 62 L130 80 L165 52 L195 66 L230 29 L260 43 L300 12 L340 20 L340 130 L0 130Z" fill="#6366f1" opacity=".12"/><path d="M0 110 L35 94 L65 102 L100 62 L130 80 L165 52 L195 66 L230 29 L260 43 L300 12 L340 20" fill="none" stroke="#a5b4fc" stroke-width="2.5" stroke-linejoin="round"/></svg><small>Illustrative chart · not performance data</small></div><div class="auth-story-foot">Journal &nbsp; / &nbsp; Entry Models</div></aside><div class="auth-content"><div class="flex justify-between items-center"><strong class="text-xl auth-mobile-brand">TradeJournal</strong><button id="kpAccountClose" class="btn-sm" onclick="closeCloudModal()">✕</button></div><p class="auth-eyebrow">EVIDENCE CREATES EDGE</p><h2 id="kpAuthTitle" class="text-2xl font-bold mt-5 mb-3">Sign in</h2><div id="cloudAuthForm"><p class="auth-intro">Your research and trading journal, in one place.</p><div class="kp-auth-tabs"><button type="button" data-auth="signin" onclick="kpAuthMode('signin')">Log in</button><button type="button" data-auth="signup" onclick="kpAuthMode('signup')">Sign up</button></div><form id="kpAuthForm" onsubmit="event.preventDefault();kpSubmitAuth()"><div id="kpNameWrap" hidden><label>Full name</label><input id="kpFullName" autocomplete="name"></div><label for="sbEmailInput">Email address</label><input id="sbEmailInput" placeholder="you@example.com" type="email" autocomplete="email" required><div id="kpPasswordWrap"><label for="sbPasswordInput">Password</label><input id="sbPasswordInput" placeholder="Enter your password" type="password" autocomplete="current-password"></div><div id="kpConfirmWrap" hidden><label>Confirm password</label><input id="kpConfirmPassword" type="password" autocomplete="new-password"></div><button id="kpAuthSubmit" class="btn-primary mt-4" type="submit">Sign in</button></form><div class="auth-links"><button class="btn-sm" onclick="kpAuthMode('forgot')">Forgot password?</button><button class="btn-sm" onclick="kpResend()">Resend verification</button></div></div><div id="kpReset" hidden><label>New password</label><input id="kpNewPassword" type="password" autocomplete="new-password"><label>Confirm new password</label><input id="kpResetConfirm" type="password" autocomplete="new-password"><button class="btn-primary mt-3" onclick="finishReset()">Update password</button></div><div id="cloudSignedInBox" style="display:none;flex-direction:column;gap:12px"><div class="kp-profile-head"><span class="kp-avatar" aria-hidden="true">U</span><div><strong>My Profile</strong><div id="cloudUserEmail"></div></div></div><label>Full name</label><input id="kpProfileName"><label>Location (optional)</label><input id="kpProfileLocation"><button class="btn-sm" onclick="kpSaveProfile()">Save profile</button><button class="btn-sm" onclick="kpChangePassword()">Change password</button><h3 class="font-bold mt-3">Cloud workspace</h3><div class="flex flex-wrap gap-2"><button class="btn-sm" onclick="syncNowFromCloud(true).catch(e=>status(e.message))">Sync now</button><button class="btn-sm" onclick="flushSave().catch(()=>{})">Retry save</button><button class="btn-sm" onclick="exportJSON()">Export JSON</button><button class="btn-sm" onclick="triggerImportJSON()">Import JSON</button><button class="btn-sm" onclick="exportCSV()">Export CSV</button></div><button id="signOutBtn" class="btn-danger btn-sm" onclick="signOutCloud()">Sign out</button></div><div class="mt-5 p-3 rounded-xl border border-slate-700" role="status" aria-live="polite"><strong id="cloudSessionStateText">Connecting</strong><p id="cloudLastSyncText" class="text-sm text-slate-400">Sign in to access your workspace.</p></div></div></div></div>
+<div class="modal-backdrop" id="cloudModalBackdrop" onclick="if(event.target===this)closeCloudModal()"><div class="modal-panel kp-account-panel"><aside class="auth-story"><div class="auth-wordmark">Trade<span>Journal</span></div><div class="auth-story-main"><div class="auth-kicker">YOUR TRADING WORKSPACE</div><h1>Trade with evidence.<br>Not assumptions.</h1><p>Discover your edge, validate your models and build consistency.</p><svg viewBox="0 0 340 130" aria-hidden="true"><path d="M0 110H340 M0 75H340 M0 40H340" stroke="#818cf8" opacity=".16"/><path d="M0 110 L35 94 L65 102 L100 62 L130 80 L165 52 L195 66 L230 29 L260 43 L300 12 L340 20 L340 130 L0 130Z" fill="#6366f1" opacity=".12"/><path d="M0 110 L35 94 L65 102 L100 62 L130 80 L165 52 L195 66 L230 29 L260 43 L300 12 L340 20" fill="none" stroke="#a5b4fc" stroke-width="2.5" stroke-linejoin="round"/></svg><small>Illustrative chart · not performance data</small></div><div class="auth-story-foot">Journal &nbsp; / &nbsp; Entry Models</div></aside><div class="auth-content"><div class="flex justify-between items-center"><strong class="text-xl auth-mobile-brand">TradeJournal</strong><button id="kpAccountClose" class="btn-sm" onclick="closeCloudModal()">✕</button></div><p class="auth-eyebrow">EVIDENCE CREATES EDGE</p><h2 id="kpAuthTitle" class="text-2xl font-bold mt-5 mb-3">Sign in</h2><div id="cloudAuthForm"><p class="auth-intro">Your research and trading journal, in one place.</p><div class="kp-auth-tabs"><button type="button" data-auth="signin" onclick="kpAuthMode('signin')">Log in</button><button type="button" data-auth="signup" onclick="kpAuthMode('signup')">Sign up</button></div><form id="kpAuthForm" onsubmit="event.preventDefault();kpSubmitAuth()"><div id="kpNameWrap" hidden><label>Full name</label><input id="kpFullName" autocomplete="name"></div><label for="sbEmailInput">Email address</label><input id="sbEmailInput" placeholder="you@example.com" type="email" autocomplete="email" required><div id="kpPasswordWrap"><label for="sbPasswordInput">Password</label><input id="sbPasswordInput" placeholder="Enter your password" type="password" autocomplete="current-password"></div><div id="kpConfirmWrap" hidden><label>Confirm password</label><input id="kpConfirmPassword" type="password" autocomplete="new-password"></div><button id="kpAuthSubmit" class="btn-primary mt-4" type="submit">Sign in</button></form><div class="auth-links"><button class="btn-sm" onclick="kpAuthMode('forgot')">Forgot password?</button><button class="btn-sm" onclick="kpResend()">Resend verification</button></div></div><div id="kpReset" hidden><label>New password</label><input id="kpNewPassword" type="password" autocomplete="new-password"><label>Confirm new password</label><input id="kpResetConfirm" type="password" autocomplete="new-password"><button class="btn-primary mt-3" onclick="finishReset()">Update password</button></div><div id="cloudSignedInBox" style="display:none;flex-direction:column;gap:12px"><div class="kp-profile-head"><span class="kp-avatar" aria-hidden="true">U</span><div><strong>My Profile</strong><div id="cloudUserEmail"></div></div></div><label>Full name</label><input id="kpProfileName"><label>Location (optional)</label><input id="kpProfileLocation"><button class="btn-sm" onclick="kpSaveProfile()">Save profile</button><button class="btn-sm" onclick="kpChangePassword()">Change password</button><h3 class="font-bold mt-3">Cloud workspace</h3><div class="flex flex-wrap gap-2"><button class="btn-sm" onclick="syncNowFromCloud(true).catch(e=>status(e.message))">Sync now</button><button class="btn-sm" onclick="flushSave().catch(()=>{});tjSchedulePatchSync(0)">Retry save</button><button class="btn-sm" onclick="exportJSON()">Export JSON</button><button class="btn-sm" onclick="triggerImportJSON()">Import JSON</button><button class="btn-sm" onclick="exportCSV()">Export CSV</button></div><button id="signOutBtn" class="btn-danger btn-sm" onclick="signOutCloud()">Sign out</button></div><div class="mt-5 p-3 rounded-xl border border-slate-700" role="status" aria-live="polite"><strong id="cloudSessionStateText">Connecting</strong><p id="cloudLastSyncText" class="text-sm text-slate-400">Sign in to access your workspace.</p><p id="tjPatchAccountStatus" hidden style="color:#d8b66f;font-size:13px;margin-top:6px"></p><button id="tjPatchRecovery" class="btn-sm" hidden onclick="tjDownloadExampleRecovery()">Download example recovery copy</button></div></div></div></div>
 <!-- ==================== HIGH-IMPACT NEWS SCHEDULE MODAL ==================== -->
 <div class="modal-backdrop" id="newsModalBackdrop" onclick="if(event.target===this) closeNewsModal()">
 <div class="modal-panel" style="max-width:740px;">
@@ -4049,6 +4049,154 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
 
     /* ==================== SUPABASE CLOUD SYNC ==================== */
     let recoveringPassword=false; let kpMode="signin"; let cloudReady=false, cloudBusy=false, cloudError='', pending=Promise.resolve(), baseline={}, extras={}, saveTimer,tjWritesInFlight=0;
+    // Fast example saves: a small, user-scoped cloud recovery record is committed first.
+    // The existing entry_models row is consolidated later, without changing the database schema.
+    const tjExamplePatchPrefix='tj_example_patch_v1:';
+    let tjExamplePatches=new Map(),tjPatchSaving=0,tjPatchSyncBusy=false,tjPatchTimer=null,tjPatchRetry=0,tjPatchConflicts=new Set(),tjCloudLoading=false;
+    function tjExampleHash(value){
+      const canonical=JSON.stringify(value??null,(_key,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+      let a=2166136261,b=2654435761;
+      for(let i=0;i<canonical.length;i++){const n=canonical.charCodeAt(i);a=Math.imul(a^n,16777619);b=Math.imul(b^n,2246822519);}
+      return canonical.length.toString(36)+'-'+(a>>>0).toString(36)+'-'+(b>>>0).toString(36);
+    }
+    function tjModelHasPatches(id){return [...tjExamplePatches.values()].some(p=>p.modelId===id);}
+    function tjReadExamplePatch(row){
+      try{const p=typeof row.value==='string'?JSON.parse(row.value):row.value;
+        if(row.key.startsWith(tjExamplePatchPrefix)&&p?.version===1&&typeof p.modelId==='string'&&p.example?.id&&typeof p.base==='string'&&p.next===tjExampleHash(p.example))return {...p,key:row.key};
+      }catch(_e){}return null;
+    }
+    function tjPatchOrder(a,b){return String(a.createdAt).localeCompare(String(b.createdAt))||a.key.localeCompare(b.key);}
+    function tjMergeExamplePatches(model,patches){
+      const examples=(model.researchTrades||[]).slice(),applied=[],conflicts=[],groups=new Map();let changed=false;
+      for(const p of patches){if(!groups.has(p.example.id))groups.set(p.example.id,[]);groups.get(p.example.id).push(p);}
+      for(const [id,group] of groups){
+        const ordered=group.slice().sort(tjPatchOrder);
+        let index=examples.findIndex(e=>e.id===id),current=index<0?null:examples[index],hash=tjExampleHash(current);
+        // Reconcile by dependencies, not clock ordering (two saves may share a timestamp).
+        const remaining=ordered.slice();
+        const take=p=>{remaining.splice(remaining.indexOf(p),1);applied.push(p.key);};
+        // A previous upload can have succeeded despite a lost acknowledgement. Trace
+        // only the chain of changes that led to the exact current example.
+        let reached=remaining.filter(p=>p.next===hash).at(-1);
+        while(reached){const parentHash=reached.base;take(reached);reached=remaining.filter(p=>p.next===parentHash).at(-1);}
+        for(;;){
+          const identical=remaining.filter(p=>p.next===hash);
+          if(identical.length){for(const p of identical)take(p);}
+          const p=remaining.find(p=>p.base===hash);if(!p)break;
+          current=p.example;hash=p.next;changed=true;take(p);
+          if(index<0){index=examples.length;examples.push(current);}else examples[index]=current;
+        }
+        for(const p of remaining)conflicts.push(p.key);
+      }
+      return {record:{...model,researchTrades:examples},applied,conflicts,changed};
+    }
+    function tjPatchStatus(){
+      const count=tjExamplePatches.size;
+      const message=tjPatchConflicts.size?'Example sync conflict · recovery copy saved in cloud. Open Account.':count?'Cloud saved · '+count+' example'+(count===1?'':'s')+' syncing to model':'';
+      document.querySelectorAll('[data-tj-patch-status]').forEach(el=>{el.hidden=!message;el.textContent=message;});
+      const el=document.getElementById('tjPatchAccountStatus');if(el){el.hidden=!message;el.textContent=message;}
+      const recovery=document.getElementById('tjPatchRecovery');if(recovery)recovery.hidden=!count;
+    }
+    function tjOverlayExampleModel(id,raw){
+      const group=[...tjExamplePatches.values()].filter(p=>p.modelId===id);
+      for(const p of group)tjPatchConflicts.delete(p.key);
+      if(!raw){for(const p of group)tjPatchConflicts.add(p.key);return;}
+      if(!group.length){tjReplaceModelRecord(raw);return;}
+      const result=tjMergeExamplePatches(raw,group);
+      for(const key of result.conflicts)tjPatchConflicts.add(key);
+      tjReplaceModelRecord(result.record);
+    }
+    function tjLoadExamplePatches(rows){
+      tjExamplePatches=new Map();tjPatchConflicts=new Set();tjPatchRetry=0;
+      for(const row of rows){const p=tjReadExamplePatch(row);if(p)tjExamplePatches.set(p.key,p);}
+      const ids=new Set([...tjExamplePatches.values()].map(p=>p.modelId));
+      for(const id of ids){const raw=entryModels.find(m=>m.id===id);tjOverlayExampleModel(id,raw);}
+      tjPatchStatus();
+    }
+    function tjClearExamplePatches(){clearTimeout(tjPatchTimer);tjExamplePatches.clear();tjPatchConflicts.clear();tjPatchRetry=0;tjPatchStatus();}
+    function tjDownloadExampleRecovery(){
+      const payload=[...tjExamplePatches.values()].map(({key,modelId,example,createdAt,base,next})=>({key,modelId,example,createdAt,base,next}));
+      if(!payload.length)return showToast('No pending example recovery copies.');
+      const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download='TradeJournal-pending-examples.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+    async function tjBoundedCloud(build,ms=18000){
+      const controller=new AbortController();let timer;
+      try{
+        const q=build();const result=typeof q.abortSignal==='function'?q.abortSignal(controller.signal):q;
+        return await Promise.race([checked(result),new Promise((_resolve,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('Cloud request timed out. Your changes were not confirmed. Retry.'));},ms);})]);
+      }finally{clearTimeout(timer);}
+    }
+    function tjSchedulePatchSync(delay=4500){
+      clearTimeout(tjPatchTimer);
+      if(!cloudReady||!sbUser||!tjExamplePatches.size||tjPatchSyncBusy)return;
+      tjPatchTimer=setTimeout(()=>tjSyncExamplePatches(),delay);
+    }
+    async function tjCommitExamplePatch(modelId,example,previous){
+      if(!cloudReady||!sbUser)throw Error('Sign in first');
+      if(tjCloudLoading)throw Error('Cloud data is refreshing. Retry in a moment.');
+      const user=sbUser.id,model=entryModels.find(m=>m.id===modelId);
+      if(!model)throw Error('Save the entry model before adding an example');
+      const current=(model.researchTrades||[]).find(x=>x.id===example.id)||null;
+      const base=tjExampleHash(previous),next=tjExampleHash(example);
+      if(tjExampleHash(current)===next)return model;
+      if(tjExampleHash(current)!==base)throw Error('This example changed. Keep your current details and reopen the latest example.');
+      // Deterministic key makes retries idempotent even if a response was lost.
+      const key=tjExamplePatchPrefix+modelId+':'+example.id+':'+base+':'+next;
+      const old=tjExamplePatches.get(key);
+      const patch=old||{version:1,modelId,example:tjCloneRecord(example),base,next,createdAt:new Date().toISOString(),key};
+      tjPatchSaving++;clearTimeout(tjPatchTimer);
+      try{
+        const {key:ignored,...payload}=patch;
+        await tjBoundedCloud(()=>sbClient.from('kp_user_state').upsert({user_id:user,key,value:JSON.stringify(payload),updated_at:new Date().toISOString()}));
+        tjAssertSaveAccount(user);tjExamplePatches.set(key,patch);
+        // Render the delta immediately; the large entry-model record has not been uploaded here.
+        const latest=entryModels.find(m=>m.id===modelId)||model;
+        const merged=tjMergeExamplePatches(latest,[patch]);
+        if(merged.conflicts.length){tjPatchConflicts.add(key);tjPatchStatus();throw Error('Example recovery copy is saved, but another edit conflicts. Open Account to download it.');}
+        tjReplaceModelRecord(merged.record);tjPatchStatus();status('Example saved to cloud');
+        return merged.record;
+      }finally{tjPatchSaving--;tjSchedulePatchSync();}
+    }
+    async function tjSyncExamplePatches(){
+      if(tjPatchSyncBusy||tjPatchSaving||tjCloudLoading||!cloudReady||!sbUser||!tjExamplePatches.size){tjSchedulePatchSync();return;}
+      tjPatchSyncBusy=true;const user=sbUser.id;
+      let retry=false;
+      const work=async()=>{
+        const ids=[...new Set([...tjExamplePatches.values()].map(p=>p.modelId))];
+        for(const id of ids){
+          tjAssertSaveAccount(user);
+          const group=[...tjExamplePatches.values()].filter(p=>p.modelId===id);
+          if(!group.length)continue;
+          // Fetch the current model and compare its timestamp before replacing it.
+          // A concurrently edited model will never be blindly overwritten.
+          const row=await tjBoundedCloud(()=>sbClient.from('entry_models').select('id,data,updated_at').eq('id',id).eq('user_id',user).maybeSingle(),35000);
+          tjAssertSaveAccount(user);
+          if(!row?.data||!row.updated_at){for(const p of group)tjPatchConflicts.add(p.key);continue;}
+          const merged=tjMergeExamplePatches(row.data,group);
+          for(const p of group)tjPatchConflicts.delete(p.key);
+          for(const key of merged.conflicts)tjPatchConflicts.add(key);
+          if(!merged.applied.length){tjOverlayExampleModel(id,row.data);continue;}
+          if(merged.changed){
+            const result=await tjBoundedCloud(()=>sbClient.from('entry_models').update({data:merged.record,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',user).eq('updated_at',row.updated_at).select('id'),35000);
+            tjAssertSaveAccount(user);
+            if(!Array.isArray(result)||result.length!==1){retry=true;continue;}
+          }
+          baseline['entry_models:'+id]=JSON.stringify(merged.record);
+          // Delete only disposable recovery rows after their exact examples are confirmed in the model.
+          await tjBoundedCloud(()=>sbClient.from('kp_user_state').delete().eq('user_id',user).in('key',merged.applied));
+          tjAssertSaveAccount(user);
+          for(const key of merged.applied){tjExamplePatches.delete(key);tjPatchConflicts.delete(key);}
+          tjOverlayExampleModel(id,merged.record);tjPatchStatus();
+        }
+      };
+      const job=Promise.resolve().then(work);
+      try{await job;if(sbUser?.id===user){tjPatchRetry=retry?tjPatchRetry+1:0;status(tjExamplePatches.size?'Example recovery copies saved to cloud':'All examples synced to model');}}
+      catch(e){retry=true;if(sbUser?.id===user){tjPatchRetry++;status('Examples saved; background sync will retry. '+e.message);}}
+      finally{tjPatchSyncBusy=false;tjPatchStatus();if(sbUser?.id===user&&tjExamplePatches.size){const todo=[...tjExamplePatches.keys()].some(key=>!tjPatchConflicts.has(key));if(todo||retry)tjSchedulePatchSync(Math.min(60000,4500*Math.pow(2,Math.min(tjPatchRetry,4))));}}
+    }
+    window.addEventListener('online',()=>tjSchedulePatchSync(500));
+
     function tjModelNameKey(name){return String(name??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();}
     function tjUniqueModels(models=entryModels){
       const map=new Map(),withoutId=[];
@@ -4085,17 +4233,17 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
       return [...groups.values()].map(group=>group.slice().sort((a,b)=>evidence(b)-evidence(a)));
     }
     const tables=()=>({trades,entry_models:tjUniqueModels(),chart_articles:articles});
-    const status=(msg)=>{cloudError=msg; document.getElementById('cloudLastSyncText').textContent=msg; updateCloudBadge();};
+    const status=(msg)=>{cloudError=msg; document.getElementById('cloudLastSyncText').textContent=msg; updateCloudBadge();tjPatchStatus();};
     function updateCloudBadge(){document.getElementById("kpAccountClose").hidden=!cloudReady;document.getElementById("kpAuthTitle").textContent=sbUser?"Your account":({signin:"Sign in",signup:"Create your account",forgot:"Recover your password"}[kpMode]||"Sign in");document.querySelectorAll(".kp-avatar").forEach(b=>b.textContent=(sbUser?.user_metadata?.full_name?.trim()||sbUser?.email||"U").charAt(0).toUpperCase());document.getElementById('cloudStatusDot').textContent=sbUser?(cloudReady?'Account':'Loading'):'Sign in';document.getElementById('cloudAuthForm').style.display=sbUser?'none':'grid';document.getElementById('cloudSignedInBox').style.display=sbUser?'flex':'none';document.getElementById('cloudUserEmail').textContent=sbUser?.email||'';document.getElementById('signOutBtn').style.display=sbUser?'inline-flex':'none';document.getElementById('cloudSessionStateText').textContent=cloudReady?'Cloud workspace': 'Sign in to access your workspace';document.querySelector('.main-column').inert=!cloudReady;}
     function openCloudModal(){updateCloudBadge();document.getElementById("kpProfileName").value=sbUser?.user_metadata?.full_name||"";document.getElementById("kpProfileLocation").value=sbUser?.user_metadata?.location||"";document.getElementById('cloudModalBackdrop').classList.add('open');}
     function closeCloudModal(){if(cloudReady)document.getElementById('cloudModalBackdrop').classList.remove('open');}
-    async function initSupabaseClient(){let initialising=true;try{sbClient=window.supabase.createClient(sbConfig.url,sbConfig.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});sbClient.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recoveringPassword=true;sbUser=session?.user;cloudReady=false;document.getElementById('kpReset').hidden=false;openCloudModal();return;}if(event==='SIGNED_OUT'){recoveringPassword=false;clearTimeout(saveTimer);cloudReady=false;sbUser=null;trades=[];entryModels=[];articles=[];extras={};baseline={};openCloudModal();return;}if(!initialising && event!=='INITIAL_SESSION' && !recoveringPassword && session?.user && (!cloudReady||sbUser?.id!==session.user.id)){setTimeout(()=>activate(session.user),0);}});const {data,error}=await sbClient.auth.getSession();if(error)throw error;if(data.session&&!recoveringPassword&&!location.hash.includes('type=recovery'))await activate(data.session.user);else if(!recoveringPassword)openCloudModal();}catch(e){status(e.message);openCloudModal();}finally{initialising=false;const boot=document.getElementById('kpBoot');document.documentElement.classList.remove('kp-starting');boot?.remove();}}
-    async function activate(user){if(cloudBusy||recoveringPassword||(cloudReady&&sbUser?.id===user.id))return;cloudBusy=true;cloudReady=false;sbUser=user;try{await syncNowFromCloud(false);if(sbUser?.id!==user.id)return;cloudReady=true;updateCloudBadge();switchSection('trades');closeCloudModal();fetchLiveEconomicNews();}catch(e){status('Load failed: '+e.message);openCloudModal();}finally{cloudBusy=false;}}
+    async function initSupabaseClient(){let initialising=true;try{sbClient=window.supabase.createClient(sbConfig.url,sbConfig.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});sbClient.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recoveringPassword=true;sbUser=session?.user;cloudReady=false;document.getElementById('kpReset').hidden=false;openCloudModal();return;}if(event==='SIGNED_OUT'){recoveringPassword=false;clearTimeout(saveTimer);cloudReady=false;sbUser=null;tjClearExamplePatches();trades=[];entryModels=[];articles=[];extras={};baseline={};openCloudModal();return;}if(!initialising && event!=='INITIAL_SESSION' && !recoveringPassword && session?.user && (!cloudReady||sbUser?.id!==session.user.id)){setTimeout(()=>activate(session.user),0);}});const {data,error}=await sbClient.auth.getSession();if(error)throw error;if(data.session&&!recoveringPassword&&!location.hash.includes('type=recovery'))await activate(data.session.user);else if(!recoveringPassword)openCloudModal();}catch(e){status(e.message);openCloudModal();}finally{initialising=false;const boot=document.getElementById('kpBoot');document.documentElement.classList.remove('kp-starting');boot?.remove();}}
+    async function activate(user){if(cloudBusy||recoveringPassword||(cloudReady&&sbUser?.id===user.id))return;cloudBusy=true;cloudReady=false;sbUser=user;try{await syncNowFromCloud(false);if(sbUser?.id!==user.id)return;cloudReady=true;updateCloudBadge();tjSchedulePatchSync();switchSection('trades');closeCloudModal();fetchLiveEconomicNews();}catch(e){status('Load failed: '+e.message);openCloudModal();}finally{cloudBusy=false;}}
     async function signInCloud(){try{const {data,error}=await sbClient.auth.signInWithPassword({email:document.getElementById('sbEmailInput').value.trim(),password:document.getElementById('sbPasswordInput').value});if(error)throw error;await activate(data.user);}catch(e){status(e.message);}}
     async function signUpCloud(){try{const password=document.getElementById('sbPasswordInput').value;if(password.length<8)throw Error('Use at least 8 characters');if(password!==document.getElementById("kpConfirmPassword").value)throw Error("Passwords do not match");const {error}=await sbClient.auth.signUp({email:document.getElementById('sbEmailInput').value.trim(),password,options:{data:{full_name:document.getElementById("kpFullName").value.trim()},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;status('Check your email to verify your account.');}catch(e){status(e.message);}}
     async function resetCloud(){try{const {error}=await sbClient.auth.resetPasswordForEmail(document.getElementById('sbEmailInput').value.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;status('Check your email for the reset link.');}catch(e){status(e.message);}}
     async function finishReset(){try{const password=document.getElementById('kpNewPassword').value;if(password.length<8)throw Error('Use at least 8 characters');if(password!==document.getElementById("kpResetConfirm").value)throw Error("Passwords do not match");const {data,error}=await sbClient.auth.updateUser({password});if(error)throw error;document.getElementById('kpReset').hidden=true;recoveringPassword=false;await activate(data.user);}catch(e){status(e.message);}}
-    async function signOutCloud(){try{await flushSave();const {error}=await sbClient.auth.signOut({scope:"local"});if(error)throw error;openCloudModal();}catch(e){status('Sign out blocked: '+e.message);}}
+    async function signOutCloud(){try{if(tjPatchSaving)throw Error('Wait for the current example save');await flushSave();const {error}=await sbClient.auth.signOut({scope:"local"});if(error)throw error;openCloudModal();}catch(e){status('Sign out blocked: '+e.message);}}
     async function uploadChartIfNeeded(recordId,slotName,dataOrUrl){return dataOrUrl||'';}
     
     function tjCompactChartCanvas(canvas,quality=.86,original=''){
@@ -4143,8 +4291,22 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
 
     async function checked(q){const {data,error}=await q;if(error)throw Error(error.message);return data;}
     async function readAll(table,user=sbUser.id){let out=[];for(let i=0;;i+=500){let rows=await checked(sbClient.from(table).select('*').eq('user_id',user).order(table==='kp_user_state'?'key':'id').range(i,i+499));out.push(...rows);if(rows.length<500)return out;}}
-    async function syncNowFromCloud(notifyUser=true){if(!sbUser)throw Error('Sign in first');const user=sbUser.id;if(cloudReady)await flushSave();const [t,m,b,x]=await Promise.all(['trades','entry_models','chart_articles','kp_user_state'].map(table=>readAll(table,user)));if(sbUser?.id!==user)throw Error('Account changed during load');trades=t.map(r=>r.data);entryModels=m.map(r=>r.data);articles=b.map(r=>({...r.data,pages:normalizeBookPages(r.data)}));extras=Object.fromEntries(x.map(r=>[r.key,r.value]));baseline=Object.fromEntries(Object.entries(extras).map(([k,v])=>['extra:'+k,v]));for(const [table,items] of Object.entries(tables()))for(const item of items)baseline[table+':'+item.id]=JSON.stringify(item);status('Cloud data loaded');if(notifyUser)renderAll();}
-    window.addEventListener('beforeunload',e=>{if(cloudReady&&(tjWritesInFlight>0||Object.entries(tables()).some(([table,items])=>items.some(item=>baseline[table+':'+item.id]!==JSON.stringify(item)))||Object.entries(extras).some(([key,value])=>baseline['extra:'+key]!==value))){e.preventDefault();e.returnValue='';}});
+    async function syncNowFromCloud(notifyUser=true){
+      if(!sbUser)throw Error('Sign in first');if(tjPatchSaving)throw Error('Wait for the current example save.');if(cloudReady&&tjPatchSyncBusy)throw Error('Examples are cloud saved and model sync is running. Try Sync now again shortly.');
+      const user=sbUser.id;tjCloudLoading=true;clearTimeout(tjPatchTimer);
+      try{
+        if(cloudReady)await flushSave();
+        const [t,m,b,x]=await Promise.all(['trades','entry_models','chart_articles','kp_user_state'].map(table=>readAll(table,user)));
+        if(sbUser?.id!==user)throw Error('Account changed during load');
+        trades=t.map(r=>r.data);entryModels=m.map(r=>r.data);articles=b.map(r=>({...r.data,pages:normalizeBookPages(r.data)}));
+        extras=Object.fromEntries(x.filter(r=>!r.key.startsWith(tjExamplePatchPrefix)).map(r=>[r.key,r.value]));
+        baseline=Object.fromEntries(Object.entries(extras).map(([k,v])=>['extra:'+k,v]));
+        for(const [table,items] of Object.entries(tables()))for(const item of items)baseline[table+':'+item.id]=JSON.stringify(item);
+        tjLoadExamplePatches(x.filter(r=>r.key.startsWith(tjExamplePatchPrefix)));
+        status('Cloud data loaded');if(notifyUser)renderAll();
+      }finally{tjCloudLoading=false;tjSchedulePatchSync();}
+    }
+    window.addEventListener('beforeunload',e=>{if(cloudReady&&(tjWritesInFlight>0||tjPatchSaving>0||Object.entries(tables()).some(([table,items])=>items.some(item=>!(table==='entry_models'&&tjModelHasPatches(item.id))&&baseline[table+':'+item.id]!==JSON.stringify(item)))||Object.entries(extras).some(([key,value])=>baseline['extra:'+key]!==value))){e.preventDefault();e.returnValue='';}});
     function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>flushSave().catch(()=>{}),250);}
     function tjCloudRow(table,item,user){return {id:item.id,user_id:user,data:item,updated_at:new Date().toISOString(),...(table==='trades'?{trade_date:item.date||item.savedOn||dateToIso(new Date())}:{})};}
     function tjAssertSaveAccount(user){if(!cloudReady||sbUser?.id!==user)throw Error('Account changed');}
@@ -4155,21 +4317,24 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
         // Compare serialized values once and clone only dirty records. Unchanged image-heavy models are not copied.
         const changes=[];
         for(const [table,items] of Object.entries(tables()))for(const item of items){
+          if(table==='entry_models'&&tjModelHasPatches(item.id))continue;
           const k=table+':'+item.id,v=JSON.stringify(item);
           if(baseline[k]!==v)changes.push({table,k,v});
         }
         const extraSnapshot={...extras};
-        for(const {table,k,v} of changes){if(baseline[k]===v)continue;tjAssertSaveAccount(user);const item=JSON.parse(v);await checked(sbClient.from(table).upsert(tjCloudRow(table,item,user)));tjAssertSaveAccount(user);baseline[k]=v;}
+        for(const {table,k,v} of changes){if(baseline[k]===v)continue;tjAssertSaveAccount(user);const item=JSON.parse(v);if(table==='entry_models'&&tjModelHasPatches(item.id))continue;await checked(sbClient.from(table).upsert(tjCloudRow(table,item,user)));tjAssertSaveAccount(user);baseline[k]=v;}
         for(const [key,value] of Object.entries(extraSnapshot)){if(baseline['extra:'+key]===value)continue;tjAssertSaveAccount(user);await checked(sbClient.from('kp_user_state').upsert({user_id:user,key,value,updated_at:new Date().toISOString()}));tjAssertSaveAccount(user);baseline['extra:'+key]=value;}
         status('Saved to cloud · '+new Date().toLocaleTimeString());
       };pending=pending.catch(()=>{}).then(work);try{await pending;}catch(e){if(sbUser?.id===user){status('UNSAVED: '+e.message);showToast('Cloud save failed. Open Account and retry.',true);}throw e;}
     }
     async function upsertSingleRecordToCloud(table,record,onConfirmed=null){
       if(!cloudReady||!sbUser)throw Error('Sign in first');
+      if(table==='entry_models'&&tjModelHasPatches(record.id))throw Error('Examples are cloud saved and syncing. Retry the model change after synchronization.');
       const user=sbUser.id,k=table+':'+record.id,v=JSON.stringify(record);
       tjWritesInFlight++;
       const work=async()=>{
         tjAssertSaveAccount(user);
+        if(table==='entry_models'&&tjModelHasPatches(record.id))throw Error('Examples are syncing. Retry the model change later.');
         if(baseline[k]===v){if(typeof onConfirmed==='function')onConfirmed();return;}
         const item=JSON.parse(v);
         await checked(sbClient.from(table).upsert(tjCloudRow(table,item,user)));
@@ -4179,7 +4344,7 @@ html:not(.light) .premium-top{background:#0a0b18}html:not(.light) .premium-tab.a
       const job=pending.catch(()=>{}).then(work);pending=job;
       try{await job;}catch(e){if(sbUser?.id===user)status('UNSAVED: '+e.message);throw e;}finally{tjWritesInFlight--;}
     }
-    async function deleteSingleRecordFromCloud(table,id){if(!cloudReady)throw Error('Sign in first');await flushSave();await checked(sbClient.from(table).delete().eq('id',id).eq('user_id',sbUser.id));delete baseline[table+':'+id];}
+    async function deleteSingleRecordFromCloud(table,id){if(table==='entry_models'&&tjModelHasPatches(id))throw Error('Wait until the examples have synced before deleting a model');if(!cloudReady)throw Error('Sign in first');await flushSave();await checked(sbClient.from(table).delete().eq('id',id).eq('user_id',sbUser.id));delete baseline[table+':'+id];}
     function kpGet(key){return extras[key]??null;}function kpSet(key,value){if(!cloudReady)return;extras[key]=value;queueSave();}
     window.addEventListener('unhandledrejection',e=>{if(cloudReady)status('Operation failed: '+(e.reason?.message||e.reason));});
     
@@ -4539,6 +4704,8 @@ function renderExampleGallery(){
  const tagFilters=`<div class="tj-setup-filters">${tjSetupTagFields.map(f=>`<label><span>${f.short==='Setup'?'Setup validity':f.short+' trend'}</span><select aria-label="Filter by ${f.label}" onchange="tjGalleryTagFilter('${f.key}',this.value)"><option value="">All</option>${[...f.values,['Unrecorded','Not recorded']].map(([v,label])=>`<option value="${v}" ${galleryTagFilters[f.key]===v?'selected':''}>${label}</option>`).join('')}</select></label>`).join('')}${Object.values(galleryTagFilters).some(Boolean)?'<button type="button" onclick="tjGalleryClearTags()">Clear tags</button>':''}</div>`;
   const section=(title,items,phase,empty)=>`<section class="tj-example-section" data-tj-stage="${phase}"><header><div class="tj-example-section-title"><h3>${title}</h3><span class="tj-example-count">${items.length}</span></div>${phase==='Backtesting'?'<button type="button" class="btn-primary" onclick="researchEdit(-1,\'Backtesting\')">+ Add Example</button>':''}</header><div class="tj-example-list" role="table" aria-label="${E(title)}"><div class="tj-example-list-header" role="row">${['Example','Direction','Result','R:R','Checklist','Action'].map(h=>`<span role="columnheader">${h}</span>`).join('')}</div>${cards(items)||'<p class="tj-gallery-empty">'+(items.length?'No examples match this filter.':empty)+'</p>'}</div></section>`;
   shell.insertAdjacentHTML('beforeend',`<div class="tj-gallery tj-two-example-sections">${stageMenu}<div class="tj-gallery-filterbar">${tagFilters}<div class="tj-gallery-filters">${filterOptions.map(f=>`<button type="button" class="${galleryFilter===f?'btn-primary':''}" onclick="tjGalleryFilter('${f}')">${f} (${f==='All'?all.length:all.filter(({x})=>classify(x)===f).length})</button>`).join('')}</div></div>${section(titles[galleryStage],all,galleryStage,empty[galleryStage])}</div><div id="researchContent"></div>`);
+
+ const patchStatus=document.createElement('p');patchStatus.dataset.tjPatchStatus='';patchStatus.setAttribute('role','status');patchStatus.style.cssText='color:#d8b66f;font-size:12px;margin:6px 0;';shell.insertBefore(patchStatus,shell.children[3]||null);tjPatchStatus();
 
 }
 window.tjGalleryStage=stage=>{if(!availableModelStages().includes(stage))return;galleryStage=stage;galleryFilter='All';galleryTagFilters={};renderExampleGallery()};
@@ -4924,9 +5091,19 @@ window.btUpload=async(j,input)=>{const target=edit,f=btFrameAt(j);btPending++;tr
   edit.stage=manualEvidenceStage(edit);edit.r=r;edit.rr=rr!==null?rr:rawRR||null;
   edit.statsPending=r===null;
   edit.notes[3]=edit.entryReason;edit.notes[4]=edit.stopReason;edit.notes[5]=edit.targetReason;edit.notes[6]=edit.postTrade;
-  const i=draft.researchTrades.findIndex(x=>x.id===edit.id);
-  if(i<0)draft.researchTrades.push(edit);else draft.researchTrades[i]=edit;
-  await researchSave();
+  if(!cloudReady||!sbUser)return showToast('Sign in first.',true);
+  const original=draft,modelId=draft.id,example=tjCloneRecord(edit);
+  const prior=draft.researchTrades.find(x=>x.id===example.id)||null;
+  modelWriteBusy=true;
+  const restore=tjSaveButtonState(document.getElementById('playbookBody'),'button[onclick="btCommit()"]');
+  try{
+    const saved=await tjCommitExamplePatch(modelId,example,prior);
+    if(draft===original&&document.getElementById('modelEditorBackdrop')?.classList.contains('open')){
+      draft={...draft,researchTrades:saved.researchTrades.slice()};tab='Examples';renderExampleGallery();
+    }else renderAll();
+    showToast('Example saved to cloud.');
+  }catch(e){showToast('Example save not confirmed: '+e.message,true);}
+  finally{modelWriteBusy=false;restore();}
  };
 function detailPage(i,journal=false,stage=modelStage(draft)){
  const source=journal?linkedJournalTrades(stage)[i]:draft.researchTrades[i];if(!source)return;
@@ -4988,6 +5165,7 @@ window.researchSave=async()=>{
  if(modelUploadPending)return showToast('Wait for the chart upload to finish.',true);
  capture();
  if(!cloudReady)return showToast('Sign in first',true);
+ if(tjModelHasPatches(draft.id))return showToast('Examples are saved and syncing. Retry the model change after synchronization.',true);
  const original=draft,record=tjCloneRecord(draft);record.name=String(record.name||'').trim();
  const existing=tjUniqueModels().find(x=>x.id===record.id);
  // Existing separately saved duplicates remain editable so they can be reviewed
@@ -5009,6 +5187,7 @@ window.researchSave=async()=>{
 window.researchPromote=async()=>{
  if(modelWriteBusy)return showToast('Please wait for the current model save.',true);
  capture();
+ if(tjModelHasPatches(draft.id))return showToast('Examples are saved and syncing. Wait before promoting.',true);
  const i=phases.indexOf(modelStage(draft));if(i<0||i===2)return;
  if(!draft.name.trim())return showToast('Enter model name',true);
  if(!cloudReady)return showToast('Sign in first',true);
