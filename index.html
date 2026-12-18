@@ -4418,19 +4418,28 @@ function renderExampleGallery(){
  renderOverview();const root=document.getElementById('playbookBody'),shell=root.querySelector('.tj-overview');
  while(shell.children.length>3)shell.lastElementChild.remove();
  const classify=x=>{const v=String(x.setupType||'').trim().toLowerCase();return /reversal/.test(v)&&!/continuation/.test(v)?'Reversal':/continuation/.test(v)&&!/reversal/.test(v)?'Continuation':'Unclassified'};
- const firstImage=(...v)=>v.flat(Infinity).find(z=>typeof z==='string'&&/^(https?:\/\/|data:image\/)/i.test(z));
  if(galleryFilter==='Unclassified'&&!all.some(({x})=>classify(x)==='Unclassified'))galleryFilter='All';
- const cards=items=>items.map((item,i)=>({...item,number:i+1,type:classify(item.x)})).filter(o=>(galleryFilter==='All'||o.type===galleryFilter)&&tjSetupTagsMatch(o.x,galleryTagFilters)).map(({x,index,stage:tradeStage,number,type,manual})=>{
-  const image=firstImage(tjPostReviewCharts(x),!manual?x.charts?.ltf:null),direction=String(x.direction||x.side||'');
-  const short=/short|sell/i.test(direction),long=/long|buy/i.test(direction),rr=String(x.rr??x.plannedRR??''),ratio=rr?(rr.includes(':')?rr:'1:'+rr):'—';
+ const cards=items=>items.map((item,i)=>({...item,number:i+1,type:classify(item.x)})).filter(o=>(galleryFilter==='All'||o.type===galleryFilter)&&tjSetupTagsMatch(o.x,galleryTagFilters)).map(({x,index,stage:tradeStage,number,manual})=>{
+  const rawDirection=String(x.direction||x.side||'');
+  const direction=/short|sell/i.test(rawDirection)?'Short':/long|buy/i.test(rawDirection)?'Long':rawDirection||'—';
+  const rr=String(x.rr??x.plannedRR??'').trim(),ratio=rr?(rr.includes(':')?rr:'1:'+rr):'—';
   const view=manual?'researchView('+index+')':"researchJournalTrade("+index+",'"+tradeStage+"')";
-  const norm=normalizedEvidence(x,manual),result=norm.outcome;
-   const resultText=x.entryDecision==='No Entry'?'No Entry'+(result==='Unknown'?'':' · hypothetical '+result):norm.r!==null?(quickClassification(x)||result)+' · '+norm.r+'R':quickClassification(x)||result;
-  return `<article class="tj-example-card"><header><strong><span class="${short?'tj-down':'tj-up'}">${short?'↘':long?'↗':''}</span> Example ${number}${direction?' · '+E(direction):''}</strong><span class="tj-ratio">R:R ${E(ratio)}</span></header><div class="tj-example-image">${image?playImage(image):'<span>No post-trade chart uploaded</span>'}</div><div class="tj-example-info"><strong class="tj-example-result ${result==='Win'?'tj-up':result==='Loss'?'tj-down':''}">${E(resultText)}</strong><span>${E(type==='Unclassified'?'':type)}</span></div>${tjSetupTagChips(x)}${quickSummary(x)}<div class="tj-check-gallery">Checklist: ${E(tjChecklistSummary(x))}</div><footer><small>${E(x.date||'')} ${E(x.instrument||x.pair||'')}</small><button type="button" onclick="${view}">View</button>${manual?'<button type="button" onclick="researchEdit('+index+')">Edit</button>':`<button type="button" onclick="researchDocumentJournal(${index},'${tradeStage}')">Document</button>`}</footer></article>`;
+  const norm=normalizedEvidence(x,manual),missed=x.entryDecision==='No Entry',result=missed?'No Entry':quickClassification(x)||norm.outcome;
+  const tone=missed?'neutral':norm.outcome==='Win'?'positive':norm.outcome==='Loss'?'negative':'neutral';
+  const checklist=tjChecklistSummary(x).replace(/ checked$/,'');
+  const meta=[String(x.instrument||x.pair||'').trim(),String(x.date||'').slice(0,10)].filter(Boolean).join(' · ');
+  return `<article class="tj-example-list-row" role="row">
+   <div class="tj-list-cell tj-list-name" role="cell"><strong>Example ${number}</strong>${meta?`<small>${E(meta)}</small>`:''}</div>
+   <div class="tj-list-cell" role="cell" data-label="Direction"><span>${E(direction)}</span></div>
+   <div class="tj-list-cell" role="cell" data-label="Result"><strong data-tone="${tone}">${E(result==='Unknown'?'Not recorded':result)}</strong></div>
+   <div class="tj-list-cell tj-list-ratio" role="cell" data-label="R:R"><span>${E(ratio)}</span></div>
+   <div class="tj-list-cell" role="cell" data-label="Checklist"><span>${E(checklist)}</span></div>
+   <div class="tj-list-cell tj-list-action" role="cell"><button type="button" class="btn-primary tj-list-view" onclick="${view}" aria-label="View example ${number}"><span class="tj-eye-icon" aria-hidden="true"></span> View</button></div>
+  </article>`;
  }).join('');
  const filterOptions=['All','Continuation','Reversal',...(all.some(({x})=>classify(x)==='Unclassified')?['Unclassified']:[])];
  const tagFilters=`<div class="tj-setup-filters">${tjSetupTagFields.map(f=>`<label><span>${f.short==='Setup'?'Setup validity':f.short+' trend'}</span><select aria-label="Filter by ${f.label}" onchange="tjGalleryTagFilter('${f.key}',this.value)"><option value="">All</option>${[...f.values,['Unrecorded','Not recorded']].map(([v,label])=>`<option value="${v}" ${galleryTagFilters[f.key]===v?'selected':''}>${label}</option>`).join('')}</select></label>`).join('')}${Object.values(galleryTagFilters).some(Boolean)?'<button type="button" onclick="tjGalleryClearTags()">Clear tags</button>':''}</div>`;
-  const section=(title,items,phase,empty)=>`<section class="tj-example-section" data-tj-stage="${phase}"><header><div class="tj-example-section-title"><h3>${title}</h3><span class="tj-example-count">${items.length}</span></div>${`<button type="button" class="btn-primary" onclick="researchEdit(-1,'${phase}')">+ Add Example</button>`}</header><div class="tj-gallery-grid">${cards(items)||'<p class="tj-gallery-empty">'+(items.length?'No examples match this filter.':empty)+'</p>'}</div></section>`;
+  const section=(title,items,phase,empty)=>`<section class="tj-example-section" data-tj-stage="${phase}"><header><div class="tj-example-section-title"><h3>${title}</h3><span class="tj-example-count">${items.length}</span></div>${`<button type="button" class="btn-primary" onclick="researchEdit(-1,'${phase}')">+ Add Example</button>`}</header><div class="tj-example-list" role="table" aria-label="${E(title)}"><div class="tj-example-list-header" role="row">${['Example','Direction','Result','R:R','Checklist','Action'].map(h=>`<span role="columnheader">${h}</span>`).join('')}</div>${cards(items)||'<p class="tj-gallery-empty">'+(items.length?'No examples match this filter.':empty)+'</p>'}</div></section>`;
   shell.insertAdjacentHTML('beforeend',`<div class="tj-gallery tj-two-example-sections"><div class="tj-gallery-filterbar">${tagFilters}<div class="tj-gallery-filters">${filterOptions.map(f=>`<button type="button" class="${galleryFilter===f?'btn-primary':''}" onclick="tjGalleryFilter('${f}')">${f} (${f==='All'?all.length:all.filter(({x})=>classify(x)===f).length})</button>`).join('')}</div></div>${section('Backtested Examples',backtested,'Backtesting','No backtested examples recorded.')}${section('Forward-tested Examples',forward,'Forward Testing','No forward-testing evidence recorded.')}${section('Live Examples',live,'Live Models','No live examples recorded.')}</div><div id="researchContent"></div>`);
 
 }
@@ -4600,7 +4609,135 @@ function btUploadControl(f,j,multiple=false){
   return `<article class="tj-ex-frame tj-quick-frame"><div class="tj-ex-frame-head"><h4>${heading}</h4>${j>=3?`<button type="button" onclick="btRemoveFrame(${j})">Remove</button>`:''}</div><div class="tj-ex-frame-body"><div>${context?choiceGroup(context[0],'Market context and direction',contextChoices,edit[context[0]]):''}${timeframeControl('example'+j,f.timeframe||'','Timeframe')}<details ${f.analysis?'open':''}><summary>Notes (optional)</summary>${btField('Observation',`<textarea data-btf="${j}" data-key="analysis">${E(f.analysis||'')}</textarea>`)}</details></div>${btUploadControl(f,j,true)}</div></article>`;
  }
 function btCharts(f,j){return (f.charts||[]).map((v,k)=>`<div class="tj-ex-thumb"><button type="button" class="tj-ex-preview" onclick="tjExampleExpand(this.querySelector('img'))" aria-label="Expand chart">${playImage(v)}</button><button type="button" class="tj-ex-remove" onclick="btRemoveChart('${j}',${k})" aria-label="Remove chart">×</button></div>`).join('');}
-window.tjExampleExpand=img=>{if(!img)return;const d=document.createElement('dialog');d.className='td-lightbox';const b=document.createElement('button');b.textContent='Close ×';b.onclick=()=>d.close();const im=img.cloneNode();im.removeAttribute('tabindex');im.removeAttribute('loading');d.append(b,im);document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();};
+// These drawing helpers operate on normalized image coordinates, not database objects.
+function tjChartSegmentDistance(p,a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/den)):0;
+ return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);
+}
+function tjChartHitStroke(stroke,p,rx,ry){
+ if(!stroke?.points?.length)return false;
+ const a=stroke.points.map(q=>({x:q.x/rx,y:q.y/ry})),target={x:p.x/rx,y:p.y/ry};
+ if(a.length===1)return Math.hypot(a[0].x-target.x,a[0].y-target.y)<=1;
+ return a.some((q,i)=>i>0&&tjChartSegmentDistance(target,a[i-1],q)<=1);
+}
+function tjChartNewSession(){return {zoom:1,fit:1,tx:0,ty:0,mode:'pan',strokes:[],history:[],gesture:null,width:0,height:0,ready:false};}
+function tjChartSnapshot(state){state.history.push(state.strokes.map(s=>({color:s.color,width:s.width,points:s.points.map(p=>({...p}))})));if(state.history.length>100)state.history.shift();}
+function tjChartUndo(state){if(!state.history.length)return false;state.strokes=state.history.pop();return true;}
+function tjChartClear(state){state.strokes=[];state.history=[];state.gesture=null;}
+function tjChartZoomAt(state,next,x,y){
+ const old=state.fit*state.zoom;next=Math.max(0.5,Math.min(10,next));const scale=state.fit*next;
+ state.tx=x-(x-state.tx)*scale/old;state.ty=y-(y-state.ty)*scale/old;state.zoom=next;
+}
+window.tjExampleExpand=img=>{
+ if(!img)return;
+ const source=img.currentSrc||img.getAttribute('src');if(!source)return;
+ // Opening again always constructs a new in-memory session.
+ const prior=document.querySelector('dialog.tj-chart-workbench');if(prior?.open)prior.close();
+ const d=document.createElement('dialog');d.className='tj-chart-workbench';d.setAttribute('aria-label','Chart viewer');
+ d.innerHTML=`<div class="tj-viewer-shell"><header class="tj-viewer-head"><div><h2>Chart viewer</h2><p>Drawings are temporary and disappear when you close this chart.</p></div><button type="button" class="tj-viewer-close" data-action="close" aria-label="Close chart viewer">Close ×</button></header>
+ <div class="tj-viewer-toolbar" role="toolbar" aria-label="Chart tools">
+  <div class="tj-viewer-toolgroup tj-viewer-zoom"><button type="button" data-action="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><span data-role="zoom" aria-live="polite">100%</span><button type="button" data-action="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-action="fit">Fit</button></div>
+  <div class="tj-viewer-toolgroup"><button type="button" data-mode="pan" aria-pressed="true">Pan</button><button type="button" data-mode="pen" aria-pressed="false">Pen</button><button type="button" data-mode="eraser" aria-pressed="false">Eraser</button></div>
+  <div class="tj-viewer-toolgroup tj-viewer-pen-options"><label title="Pen colour">Colour <input type="color" value="#facc15" data-role="color" aria-label="Pen colour"></label><label>Width <select data-role="width" aria-label="Pen width"><option value="2">Thin</option><option value="4" selected>Medium</option><option value="7">Thick</option></select></label></div>
+  <div class="tj-viewer-toolgroup"><button type="button" data-action="undo" disabled>Undo</button><button type="button" data-action="reset">Reset</button><button type="button" data-action="fullscreen">Fullscreen</button></div>
+ </div>
+ <div class="tj-viewer-viewport" tabindex="0" data-mode="pan" aria-label="Chart preview. Use scroll to zoom, or drag to pan or draw."><div class="tj-viewer-loading">Loading chart…</div><div class="tj-viewer-stage" hidden><img alt="Uploaded trade chart" draggable="false"><canvas aria-label="Temporary drawing layer"></canvas></div></div>
+ <footer class="tj-viewer-footer"><span data-role="status">Pan · Drag the chart</span><span>Scroll to zoom · Esc to close</span></footer></div>`;
+ const q=selector=>d.querySelector(selector),shell=q('.tj-viewer-shell'),view=q('.tj-viewer-viewport'),stage=q('.tj-viewer-stage'),picture=q('img'),canvas=q('canvas'),ctx=canvas.getContext('2d'),loading=q('.tj-viewer-loading'),state=tjChartNewSession(),zoomLabel=q('[data-role="zoom"]'),status=q('[data-role="status"]'),color=q('[data-role="color"]'),penWidth=q('[data-role="width"]'),undo=q('[data-action="undo"]');
+ let closed=false,observer;
+ const modeText={pan:'Pan · Drag the chart',pen:'Pen · Draw on the chart',eraser:'Eraser · Drag over a drawing to remove it'};
+ const bounds=()=>({w:view.clientWidth,h:view.clientHeight});
+ const scale=()=>state.fit*state.zoom;
+ function clampPan(){
+  const {w,h}=bounds(),sw=state.width*scale(),sh=state.height*scale();
+  state.tx=sw<=w?(w-sw)/2:Math.max(w-sw,Math.min(0,state.tx));
+  state.ty=sh<=h?(h-sh)/2:Math.max(h-sh,Math.min(0,state.ty));
+ }
+ function applyTransform(){
+  if(!state.ready)return;clampPan();
+  stage.style.transform=`translate(${state.tx}px,${state.ty}px) scale(${scale()})`;
+  zoomLabel.textContent=Math.round(state.zoom*100)+'%';
+  q('[data-action="zoom-out"]').disabled=state.zoom<=0.50001;q('[data-action="zoom-in"]').disabled=state.zoom>=9.9999;
+ }
+ function centerFit(resetZoom=false){
+  if(!state.ready)return;
+  const {w,h}=bounds();if(!w||!h)return;
+  const previous=scale(),oldX=state.tx,oldY=state.ty,oldW=state.lastW||w,oldH=state.lastH||h;
+  state.fit=Math.min(w/state.width,h/state.height);
+  if(resetZoom){state.zoom=1;state.tx=(w-state.width*scale())/2;state.ty=(h-state.height*scale())/2;}
+  else{const px=(oldW/2-oldX)/previous,py=(oldH/2-oldY)/previous;state.tx=w/2-px*scale();state.ty=h/2-py*scale();}
+  state.lastW=w;state.lastH=h;applyTransform();
+ }
+ function zoomTo(next,point){if(!state.ready)return;const {w,h}=bounds(),p=point||{x:w/2,y:h/2};tjChartZoomAt(state,next,p.x,p.y);applyTransform();}
+ function draw(){
+  if(!ctx)return;ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(const stroke of state.strokes){
+   if(!stroke.points.length)continue;
+   ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=stroke.color;ctx.fillStyle=stroke.color;ctx.lineWidth=stroke.width*canvas.width;
+   const pts=stroke.points;ctx.beginPath();ctx.moveTo(pts[0].x*canvas.width,pts[0].y*canvas.height);
+   if(pts.length===1){ctx.arc(pts[0].x*canvas.width,pts[0].y*canvas.height,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();}
+   else{for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x*canvas.width,pts[i].y*canvas.height);ctx.stroke();}
+  }
+  undo.disabled=!state.history.length;
+ }
+ function setMode(mode){state.mode=mode;view.dataset.mode=mode;status.textContent=modeText[mode];d.querySelectorAll('[data-mode][aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));}
+ const local=e=>{const r=view.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+ function chartPoint(p,clamp=false){const x=(p.x-state.tx)/(state.width*scale()),y=(p.y-state.ty)/(state.height*scale());if(!clamp&&(x<0||x>1||y<0||y>1))return null;return {x:Math.max(0,Math.min(1,x)),y:Math.max(0,Math.min(1,y))};}
+ function eraseAt(point){
+  if(!point)return;const rx=12/(state.width*scale()),ry=12/(state.height*scale());
+  const next=state.strokes.filter(s=>!tjChartHitStroke(s,point,rx,ry));
+  if(next.length!==state.strokes.length){if(!state.gesture.saved){tjChartSnapshot(state);state.gesture.saved=true;}state.strokes=next;draw();}
+ }
+ function finish(e){
+  if(!state.gesture||state.gesture.id!==e.pointerId)return;
+  const id=state.gesture.id;state.gesture=null;
+  try{if(view.hasPointerCapture(id))view.releasePointerCapture(id);}catch(_){}
+ }
+ view.addEventListener('pointerdown',e=>{
+  if(!state.ready||state.gesture||e.button!==0)return;
+  const p=local(e),point=chartPoint(p);if(state.mode!=='pan'&&!point)return;
+  e.preventDefault();view.focus({preventScroll:true});state.gesture={id:e.pointerId,mode:state.mode,x:p.x,y:p.y,tx:state.tx,ty:state.ty,saved:false};view.setPointerCapture(e.pointerId);
+  if(state.mode==='pen'){tjChartSnapshot(state);const stroke={color:color.value,width:Number(penWidth.value)/(state.width*scale()),points:[point]};state.strokes.push(stroke);state.gesture.stroke=stroke;draw();}
+  else if(state.mode==='eraser')eraseAt(point);
+ });
+ view.addEventListener('pointermove',e=>{
+  const g=state.gesture;if(!g||g.id!==e.pointerId)return;const p=local(e);
+  if(g.mode==='pan'){state.tx=g.tx+p.x-g.x;state.ty=g.ty+p.y-g.y;applyTransform();}
+  else if(g.mode==='pen'){const events=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[e];for(const event of events.length?events:[e])g.stroke.points.push(chartPoint(local(event),true));draw();}
+  else eraseAt(chartPoint(p));
+ });
+ view.addEventListener('pointerup',finish);view.addEventListener('pointercancel',finish);view.addEventListener('lostpointercapture',finish);
+ view.addEventListener('wheel',e=>{if(!state.ready)return;e.preventDefault();if(state.gesture)return;zoomTo(state.zoom*Math.exp(-e.deltaY*(e.deltaMode===1?.04:.0015)),local(e));},{passive:false});
+ const fsElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ function toggleFullscreen(){
+  if(fsElement()===shell){const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit){try{Promise.resolve(exit.call(document)).catch(()=>{});}catch(_){}}return;}
+  const request=shell.requestFullscreen||shell.webkitRequestFullscreen;
+  const fallback=()=>{d.classList.toggle('tj-viewer-expanded');q('[data-action="fullscreen"]').textContent=d.classList.contains('tj-viewer-expanded')?'Exit fullscreen':'Fullscreen';centerFit();};
+  if(request){try{Promise.resolve(request.call(shell)).catch(fallback);}catch(_){fallback();}}else fallback();
+ }
+ function fullscreenChanged(){if(closed)return;q('[data-action="fullscreen"]').textContent=fsElement()===shell?'Exit fullscreen':'Fullscreen';centerFit();}
+ document.addEventListener('fullscreenchange',fullscreenChanged);document.addEventListener('webkitfullscreenchange',fullscreenChanged);
+ d.querySelectorAll('[data-mode][aria-pressed]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+ const handlers={'zoom-in':()=>zoomTo(state.zoom*1.25),'zoom-out':()=>zoomTo(state.zoom/1.25),fit:()=>centerFit(true),undo:()=>{if(state.gesture)return;if(tjChartUndo(state))draw();},reset:()=>{if(state.gesture)return;tjChartClear(state);draw();centerFit(true);},fullscreen:toggleFullscreen,close:()=>d.close()};
+ d.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',handlers[b.dataset.action]));
+ d.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();handlers.undo();}else if(e.key==='+'||e.key==='='){e.preventDefault();handlers['zoom-in']();}else if(e.key==='-'){e.preventDefault();handlers['zoom-out']();}});
+ function cleanup(){
+  if(closed)return;closed=true;tjChartClear(state);observer?.disconnect();
+  document.removeEventListener('fullscreenchange',fullscreenChanged);document.removeEventListener('webkitfullscreenchange',fullscreenChanged);
+  if(fsElement()===shell){const exit=document.exitFullscreen||document.webkitExitFullscreen;try{if(exit)Promise.resolve(exit.call(document)).catch(()=>{});}catch(_){}}
+  picture.onload=null;picture.onerror=null;d.remove();
+ }
+ d.addEventListener('close',cleanup,{once:true});
+ picture.onload=()=>{
+  if(closed)return;state.width=picture.naturalWidth;state.height=picture.naturalHeight;if(!state.width||!state.height)return;
+  const max=2400,factor=Math.min(1,max/Math.max(state.width,state.height));canvas.width=Math.max(1,Math.round(state.width*factor));canvas.height=Math.max(1,Math.round(state.height*factor));
+  stage.style.width=state.width+'px';stage.style.height=state.height+'px';stage.hidden=false;loading.hidden=true;state.ready=true;centerFit(true);draw();
+ };
+ picture.onerror=()=>{loading.textContent='This chart could not be loaded.';};
+ document.body.append(d);d.showModal();picture.src=source;
+ if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(()=>centerFit());observer.observe(view);}
+ requestAnimationFrame(()=>{if(!closed&&state.ready)centerFit(true);});
+};
 function btFrameAt(j){if(String(j).startsWith('step'))return edit.executionSteps[Number(String(j).slice(4))];return j==='entry'?edit.execution:j==='shared'?edit.sharedReasonChart:j==='postTrade'?edit.postTradeChart:btFields.some(([k])=>k===j)?edit.reasonCharts[j]:edit.higherFrames[Number(j)];}
  function btCapture(){
   tjChecklistCapture();
@@ -4680,7 +4817,7 @@ function detailPage(i,journal=false,stage=modelStage(draft)){
  const ratio=x.rr==null?'—':String(x.rr).includes(':')?String(x.rr):'1:'+x.rr;
  const idx=journal?i:list.findIndex(z=>z.id===source.id);
  const direction=x.direction||x.side||'';
- const action=journal?`researchJournalOriginal(${i},'${stage}')`:`researchEdit(${i})`;
+ const action=journal?`researchDocumentJournal(${i},'${stage}')`:`researchEdit(${i})`;
  const steps=Array.isArray(x.executionSteps)?x.executionSteps:[];
 
  const priorReview=journal?x.postTrade||x.notes?.[6]||x.postTradeNotes:x.postTrade;
@@ -4690,7 +4827,7 @@ function detailPage(i,journal=false,stage=modelStage(draft)){
  const avoid=!journal&&(x.avoidReason||images(x.reasonCharts.avoidReason.charts))?`<div class="td-review-row"><div><h4>Reason not to enter</h4>${note(x.avoidReason)}</div>${images(x.reasonCharts.avoidReason.charts)?chart(x.reasonCharts.avoidReason.charts):''}</div>`:'';
  const reviewImages=tjPostReviewCharts(x);
  const root=bx('playbookBody');root.dataset.tjStage=journal?stage:manualEvidenceStage(source);root.innerHTML=`<div class="td-shell tj-ex-detail"><main class="td-main">
- <header class="td-header"><div><button type="button" class="btn-sm" onclick="researchTab('Examples')">‹ Back to Examples</button><h2>Example ${idx+1} · ${val(x.instrument||x.pair)}</h2><p>${val(draft.name)} · ${tjStageBadge(journal?stage:manualEvidenceStage(source))}</p></div><button class="btn-primary" onclick="${action}">${journal?'View / edit Journal trade':'Edit Example'}</button></header>
+ <header class="td-header"><div><button type="button" class="btn-sm" onclick="researchTab('Examples')">‹ Back to Examples</button><h2>Example ${idx+1} · ${val(x.instrument||x.pair)}</h2><p>${val(draft.name)} · ${tjStageBadge(journal?stage:manualEvidenceStage(source))}</p></div><div class="tj-example-detail-actions">${journal?`<button type="button" onclick="researchJournalOriginal(${i},'${stage}')">Edit Journal Trade</button>`:''}<button class="btn-primary" type="button" onclick="${action}">Edit Example</button></div></header>
  <div class="td-meta">${[['Date',x.date],['Setup',x.setupType||x.situation||draft.name],['Session',x.session],['Direction',direction],['R:R',ratio],['Result',result]].map(([k,v])=>`<div><small>${k}</small><strong>${val(v)}</strong></div>`).join('')}</div>
  <div class="tj-setup-detail">${tjSetupTagChips(x)}</div>
  ${quickSummary(x)}
@@ -4702,7 +4839,7 @@ function detailPage(i,journal=false,stage=modelStage(draft)){
   ${x.additionalNotes?panel('Additional notes',note(x.additionalNotes)):''}
  </main></div>`;
  if(root._tdPackCleanup)root._tdPackCleanup();
- root.querySelectorAll('.td-shell img').forEach(img=>{img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Expand chart');img.onclick=()=>tjExampleExpand(img);img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};});
+ root.querySelectorAll('.td-shell img').forEach(img=>{img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Open chart viewer');img.title='Open chart viewer · zoom and draw';img.onclick=()=>tjExampleExpand(img);img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};});
 
 }
 window.researchJournalOriginal=window.researchJournalTrade;
@@ -5419,6 +5556,69 @@ html.light #modelsSection [data-tj-stage] button.btn-primary,html.light #modelsS
 #modelsSection .tj-model-framework .tj-model-checklist{margin:0}
 @media(max-width:900px){#modelsSection .tj-framework-top,#modelsSection .tj-model-editor-rules{grid-template-columns:1fr}#modelsSection .tj-framework-rules{grid-template-columns:1fr}#modelsSection .tj-framework-alignment-edit{grid-template-columns:1fr}}
 @media(max-width:620px){#modelsSection .tj-model-editor-meta,#modelsSection .tj-framework-conditions,#modelsSection .tj-framework-alignment{grid-template-columns:1fr}#modelsSection .tj-position-summary{grid-template-columns:repeat(2,1fr)}#modelsSection .tj-framework-card,#modelsSection .tj-model-edit-card{padding:13px!important}#modelsSection .tj-model-editor-head h2{font-size:21px}}
+</style>
+<style id="tj-example-list-and-workbench">
+/* Quiet, independently bordered rows with aligned columns and one primary action. */
+#modelsSection .tj-example-list{padding:14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+#modelsSection .tj-example-list-header,#modelsSection .tj-example-list-row{display:grid;grid-template-columns:minmax(155px,1.55fr) minmax(75px,.8fr) minmax(118px,1.2fr) minmax(68px,.72fr) minmax(88px,.9fr) minmax(96px,.88fr);column-gap:14px;align-items:center}
+#modelsSection .tj-example-list-header{color:var(--tj-muted);font-size:13px;font-weight:650;padding:0 15px 4px}
+#modelsSection .tj-example-list-row{border:1px solid var(--tj-line);border-radius:9px;background:var(--tj-inner);padding:13px 15px;min-height:74px;font-size:15px;line-height:1.4;transition:border-color .15s ease,background .15s ease}
+#modelsSection .tj-example-list-row:hover{border-color:var(--tj-stage-line)}
+#modelsSection .tj-list-cell{min-width:0;overflow-wrap:anywhere;color:var(--tj-ink)}
+#modelsSection .tj-list-cell strong{font-weight:650}
+#modelsSection .tj-list-cell strong[data-tone=positive]{color:var(--tj-positive)}
+#modelsSection .tj-list-cell strong[data-tone=negative]{color:var(--tj-negative)}
+#modelsSection .tj-list-cell strong[data-tone=neutral]{color:var(--tj-muted)}
+#modelsSection .tj-list-name{display:flex;flex-direction:column;gap:4px}
+#modelsSection .tj-list-name small{font-size:12px;line-height:1.4;color:var(--tj-muted)}
+#modelsSection .tj-list-ratio,#modelsSection .tj-list-cell:nth-child(5){font-variant-numeric:tabular-nums}
+#modelsSection .tj-list-action{display:flex;justify-content:flex-end}
+#modelsSection button.tj-list-view{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;width:100%;min-height:38px;font-size:14px!important;letter-spacing:0;white-space:nowrap;padding:8px 12px!important}
+.tj-eye-icon{display:inline-block;position:relative;width:14px;height:9px;border:1.4px solid currentColor;border-radius:75% 75%;flex:0 0 auto}
+.tj-eye-icon:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:currentColor;transform:translate(-50%,-50%)}
+#modelsSection .tj-example-detail-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#modelsSection .td-shell img[role=button]{cursor:zoom-in}
+@media(max-width:850px){
+ #modelsSection .tj-example-list-header{display:none}
+ #modelsSection .tj-example-list-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
+ #modelsSection .tj-list-name{grid-column:1/-1;border-bottom:1px solid var(--tj-line);padding-bottom:9px}
+ #modelsSection .tj-list-cell[data-label]::before{content:attr(data-label);display:block;color:var(--tj-muted);font-size:12px;font-weight:500;margin-bottom:3px}
+ #modelsSection .tj-list-action{grid-column:1/-1}
+ #modelsSection button.tj-list-view{width:auto;min-width:100px}
+}
+@media(max-width:480px){#modelsSection .tj-example-list{padding:8px;gap:8px}#modelsSection .tj-example-list-row{padding:12px}#modelsSection .tj-example-detail-actions{justify-content:flex-start}}
+/* Review-only chart tool window. There is no persistence of annotations. */
+dialog.tj-chart-workbench{position:fixed;inset:0;margin:auto;width:min(1400px,96vw);height:min(92dvh,1000px);max-width:none;max-height:none;padding:0;border:1px solid #394254;border-radius:13px;color:#e9edf5;background:#101722;overflow:hidden;box-shadow:0 22px 90px #0009;z-index:100001}
+dialog.tj-chart-workbench:not([open]){display:none}
+dialog.tj-chart-workbench::backdrop{background:rgba(3,6,12,.85)}
+dialog.tj-chart-workbench.tj-viewer-expanded{width:100vw;height:100dvh;border-radius:0;border:0}
+.tj-viewer-shell{width:100%;height:100%;display:flex;flex-direction:column;min-height:0;background:#101722;color:#e9edf5;overflow:hidden}
+.tj-viewer-shell:fullscreen{width:100vw;height:100dvh}
+.tj-viewer-head{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #293342}
+.tj-viewer-head h2{font-size:18px;font-weight:700;line-height:1.25;margin:0}
+.tj-viewer-head p{font-size:13px;color:#a8b5c6;margin:4px 0 0;line-height:1.35}
+.tj-viewer-shell button{font:600 14px/1.2 system-ui,sans-serif;min-height:36px;padding:8px 11px;border:1px solid #344155;border-radius:6px;background:#171f2c;color:#edf0f7;cursor:pointer;white-space:nowrap}
+.tj-viewer-shell button:hover:not(:disabled){border-color:#997bff;background:#27283e}
+.tj-viewer-shell button:focus-visible,.tj-viewer-shell input:focus-visible,.tj-viewer-shell select:focus-visible{outline:2px solid #9d82ff;outline-offset:2px}
+.tj-viewer-shell button[aria-pressed=true]{background:#6143d8;border-color:#886df8;color:white}
+.tj-viewer-shell button:disabled{opacity:.42;cursor:default}
+.tj-viewer-toolbar{padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #293342;flex:0 0 auto}
+.tj-viewer-toolgroup{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tj-viewer-toolgroup + .tj-viewer-toolgroup{border-left:1px solid #344155;padding-left:10px}
+.tj-viewer-zoom span{font-size:13px;font-variant-numeric:tabular-nums;min-width:51px;text-align:center;color:#c7d1df}
+.tj-viewer-zoom button:first-child,.tj-viewer-zoom button:nth-child(3){min-width:36px;font-size:19px;padding:6px}
+.tj-viewer-pen-options label{display:flex;align-items:center;gap:5px;font-size:13px;color:#aebacc}
+.tj-viewer-pen-options input[type=color]{width:31px;height:31px;border:1px solid #344155;border-radius:5px;padding:3px;background:#171f2c;cursor:pointer}
+.tj-viewer-pen-options select{color:#edf0f7;background:#171f2c;border:1px solid #344155;border-radius:6px;height:34px;padding:3px 7px;font-size:13px}
+.tj-viewer-viewport{position:relative;flex:1 1 0;min-height:0;background:#06090e;overflow:hidden;touch-action:none;user-select:none;outline:none;cursor:grab}
+.tj-viewer-viewport[data-mode=pen],.tj-viewer-viewport[data-mode=eraser]{cursor:crosshair}
+.tj-viewer-viewport[data-mode=pan]:active{cursor:grabbing}
+.tj-viewer-stage{position:absolute;top:0;left:0;transform-origin:0 0;line-height:0;pointer-events:none;will-change:transform}
+.tj-viewer-stage[hidden],.tj-viewer-loading[hidden]{display:none!important}
+.tj-viewer-stage img,.tj-viewer-stage canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border:0!important;margin:0!important;pointer-events:none;object-fit:fill}
+.tj-viewer-loading{position:absolute;inset:0;display:grid;place-content:center;font-size:15px;color:#a8b5c6}
+.tj-viewer-footer{flex:0 0 auto;display:flex;justify-content:space-between;gap:12px;color:#a8b5c6;font-size:12px;line-height:1.4;padding:9px 16px;border-top:1px solid #293342}
+@media(max-width:760px){dialog.tj-chart-workbench{width:100vw;height:100dvh;border-radius:0}.tj-viewer-head{padding:10px 12px}.tj-viewer-toolbar{gap:7px;padding:8px 10px}.tj-viewer-toolgroup+.tj-viewer-toolgroup{padding-left:0;border-left:0}.tj-viewer-shell button{min-height:36px;font-size:13px;padding:6px 8px}.tj-viewer-head p{font-size:12px}.tj-viewer-footer{font-size:11px;padding:6px 10px}}
 </style>
 </body>
 </html>
